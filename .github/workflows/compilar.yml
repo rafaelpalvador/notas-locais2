@@ -170,6 +170,10 @@ jobs:
           import android.content.pm.PackageManager
           import android.os.Build
           import android.os.Bundle
+          import android.view.View
+          import android.view.WindowManager
+          import androidx.core.view.ViewCompat
+          import androidx.core.view.WindowInsetsCompat
 
           class LnApp : Application() {
             override fun onCreate() {
@@ -179,6 +183,19 @@ jobs:
                 override fun onActivityResumed(a: Activity) {
                   if (asked) return
                   asked = true
+                  // teclado: encolhe a WebView em vez de empurrar a tela inteira para cima
+                  try {
+                    a.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                    val root = a.findViewById<View>(android.R.id.content)
+                    ViewCompat.setOnApplyWindowInsetsListener(root) { v, ins ->
+                      val ime = ins.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                      val nav = ins.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+                      val pad = if (ins.isVisible(WindowInsetsCompat.Type.ime())) maxOf(ime, nav) else 0
+                      if (v.paddingBottom != pad) v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, pad)
+                      ins
+                    }
+                    ViewCompat.requestApplyInsets(root)
+                  } catch (e: Throwable) {}
                   val want = mutableListOf<String>()
                   want.add("android.permission.RECORD_AUDIO")
                   if (Build.VERSION.SDK_INT >= 33) want.add("android.permission.NEARBY_WIFI_DEVICES")
