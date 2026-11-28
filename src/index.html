@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Marginália Notes</title>
 <style>
 :root{--on:#000;--chkb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l3 3 5-6' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chkw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l3 3 5-6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chk:var(--chkb);--bg:#eceef5;--sf:#fff;--ink:#1c1c1e;--mu:#6b6b74;--ln:#e3e3ea;--ac:#a86f00;--acs:#fff1bf;--hl:#ffe680;--cd:#f3f3f8;--gold:#ffcc00;--dim:transparent;--gp:100%;--fz:17px;--sh:0 12px 40px rgba(30,30,60,.10);--bd:rgba(0,0,0,.07);--k:#ad3da4;--s:#d12f1b;--c:#707f8c;--n:#272ad8;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","HarmonyOS Sans","Segoe UI",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -1128,6 +1128,9 @@ html[data-theme=amoled] :is(.tok-keyword,.tok-operatorKeyword){color:#c678dd}htm
  @keyframes scrimIn{from{opacity:0}to{opacity:1}}
  #sb .sh{padding-top:0!important;margin-top:0!important}
 }
+
+/* teclado no celular: a página não "sobe"; só a área visível encolhe */
+@media(max-width:760px){html.vvfix,html.vvfix body{height:var(--vvh,100%)!important;overflow:hidden!important;overscroll-behavior:none}html.vvfix #app{height:100%!important}}
 </style>
 </head>
 <body data-m="view" data-v="n">
@@ -5358,6 +5361,14 @@ if(!UI.st)UI.st='vidro';
   const nb=$('#ln');if(nb)nb.click();else newNote();
   setTimeout(()=>{if(a==='draw')$('#ad').click();else if(a==='rec'){const r=document.querySelector('#mbb [data-mb=rec]');if(r)r.click()}},250)});
  addEventListener('resize',()=>render());setTimeout(render,700)})();
+
+/* Celular: impede que o teclado empurre a tela (título e barra de cima sumindo) */
+(function(){const vv=window.visualViewport,H=document.documentElement,mq=matchMedia('(max-width:760px)');if(!vv)return;
+ let raf=0;const fix=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!mq.matches){H.classList.remove('vvfix');return}H.classList.add('vvfix');H.style.setProperty('--vvh',Math.round(vv.height)+'px');
+  if(scrollY||vv.offsetTop||document.scrollingElement.scrollTop){window.scrollTo(0,0);document.scrollingElement.scrollTop=0}
+  const a=$('#app');if(a&&a.scrollTop)a.scrollTop=0;
+  const ae=document.activeElement;if(ae&&ae.id==='ti'){const mn=$('#mn');if(mn&&mn.scrollTop)mn.scrollTop=0}})};
+ vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix);addEventListener('scroll',fix,{passive:true});document.addEventListener('focusin',()=>{fix();setTimeout(fix,250);setTimeout(fix,600)});fix()})();
 
 boot();
 </script>
