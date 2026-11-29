@@ -1145,6 +1145,49 @@ html[data-theme=amoled] :is(.tok-keyword,.tok-operatorKeyword){color:#c678dd}htm
  body.mlay #fs{field-sizing:content;width:auto!important}
  body.mlay #cmw .cm-content{padding-left:16px!important;padding-right:16px!important}body.mlay #pv{padding-left:16px!important;padding-right:16px!important}
 }
+
+/* ===== Menu da pasta (cores do app) ===== */
+#xm{background:color-mix(in srgb,var(--sf) 96%,var(--ink))!important;border:1px solid var(--bd)!important;border-radius:24px!important;color:var(--ink)}
+#xm b{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:650}
+#xm #xmn{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;border:0!important;border-radius:14px!important;padding:12px 14px!important;font-size:16px;color:var(--ink)}
+#xm .fxa{display:flex!important;flex-direction:column!important;gap:0!important;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:16px;overflow:hidden;margin:12px 0!important}
+#xm .fxa button{display:flex!important;align-items:center;gap:12px;background:none!important;border:0!important;border-radius:0!important;padding:14px 16px!important;font-size:16px!important;font-weight:500!important;text-align:left!important;color:var(--ink)!important;grid-column:auto!important}
+#xm .fxa button+button{border-top:1px solid var(--bd)!important}
+#xm .fxa button::before{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:.85}
+#xm #xms{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z'/%3E%3Cpath d='M12 11v5M9.5 13.5h5'/%3E%3C/svg%3E")}
+#xm #xmr{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 20l4-1 11-11-3-3L5 16z'/%3E%3C/svg%3E")}
+#xm #xmd{color:#e5484d!important;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E")}
+#xm .swr{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:16px;padding:12px!important;gap:10px!important;justify-content:flex-start}
+#xm .fsw{width:32px!important;height:32px!important;border:2px solid transparent!important;box-shadow:none!important}
+#xm .fsw.on,#xm .fsw:focus-visible{border-color:var(--ink)!important}
+#xm .fsn{background:color-mix(in srgb,var(--ink) 10%,transparent)!important;color:var(--mu)!important;font-size:13px!important}
+#xm .fhue{display:flex;align-items:center;gap:12px;margin:12px 0 8px;padding:0 4px}
+#xm .fhp{width:32px;height:32px;border-radius:50%;flex:none;border:2px solid var(--bd)}
+#xm #fch{flex:1;-webkit-appearance:none;appearance:none;height:14px;border-radius:999px;background:linear-gradient(90deg,hsl(0 70% 58%),hsl(60 70% 58%),hsl(120 70% 58%),hsl(180 70% 58%),hsl(240 70% 58%),hsl(300 70% 58%),hsl(359 70% 58%));border:0!important;padding:0!important}
+#xm #fch::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid rgba(0,0,0,.35);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#xm .fcx{display:flex;gap:8px;align-items:center}
+#xm .fcx #fct{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;border:0!important;border-radius:12px!important;padding:11px 12px!important;color:var(--ink);font-size:14px}
+#xm .fcx #fcok{background:var(--ac)!important;color:var(--on-ac,#fff)!important;border:0!important;border-radius:12px!important;font-weight:600}
+/* ===== Ajustes: cores da identidade ===== */
+.stbox{background:var(--bg)!important;border-color:var(--bd)!important}
+.stbox nav{background:var(--bg)!important}
+.stbox .sts{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;border:0!important;border-radius:999px!important}
+.stbox nav>button{background:color-mix(in srgb,var(--sf) 92%,var(--ink))!important;border-radius:0!important;margin:0!important;color:var(--ink)!important}
+.stbox nav>button+button{border-top:1px solid var(--bd)!important}
+.stbox nav>button:first-of-type{border-radius:18px 18px 0 0!important}.stbox nav>button:last-of-type{border-radius:0 0 18px 18px!important}
+.stbox nav>button>svg:first-child{box-sizing:border-box;width:32px!important;height:32px!important;padding:6px;border-radius:10px;background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac);stroke:var(--ac)!important;flex:none}
+.stbox nav>button.on{background:color-mix(in srgb,var(--ac) 16%,var(--sf))!important}
+html[data-theme=amoled] .stbox nav>button{background:#121214!important}
+.stbox .str{background:color-mix(in srgb,var(--sf) 92%,var(--ink))!important;border-color:var(--bd)!important}
+html[data-theme=amoled] .stbox .str{background:#121214!important}
+/* ===== Seletor de pasta (folha) ===== */
+.fpk{display:flex;flex-direction:column;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:18px;overflow:hidden}
+.fpk button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);font-size:16px;padding:13px 16px;text-align:left;border-radius:0;width:100%}
+.fpk button+button{border-top:1px solid var(--bd)}.fpk button:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.fpk .fd{width:10px;height:10px;border-radius:50%;flex:none;background:var(--fc,var(--mu))}
+.fpk .fn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fpk .ok{color:var(--ac);font-weight:700}
+#ts{background:color-mix(in srgb,var(--sf) 90%,var(--ink))!important;color:var(--ink)!important;border:1px solid var(--bd);border-radius:999px!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}#ts button{color:var(--ac)!important}
 </style>
 </head>
 <body data-m="view" data-v="n">
@@ -4112,9 +4155,9 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#st
 if(!Array.isArray(ST.fcCustom))ST.fcCustom=[];
 const _openFx17=openFx;openFx=function(btn,f){_openFx17.apply(this,arguments);{const m0=$('#xm'),inp=m0.querySelector('#xmn');if(inp&&!m0.querySelector('.fxa')){const w=document.createElement('div');w.className='fxa';['#xms','#xmr','#xmd'].forEach(q=>{const b0=m0.querySelector(q);if(b0)w.appendChild(b0)});inp.after(w)}}const m=$('#xm'),sw=m.querySelector('.swr');if(!sw)return;const cur0=FCLR[f]||'';
  ST.fcCustom.forEach(c=>{if(!FCP.includes(c))sw.querySelector('.fsn').insertAdjacentHTML('beforebegin','<button class="fsw" data-fcl="'+esc(c)+'" style="background:'+esc(c)+'" title="'+esc(c)+'" aria-label="'+esc(c)+'"></button>')});
- sw.insertAdjacentHTML('afterend','<div class="fcx"><input type="color" id="fcc" value="'+(/^#[0-9a-f]{6}$/i.test(cur0)?cur0:'#6d4aff')+'" aria-label="Escolher cor"><input id="fct" placeholder="#6d4aff, rgb(109,74,255) ou hsl(255 100% 65%)" value="'+esc(cur0)+'" aria-label="Código da cor"><button id="fcok">Aplicar</button></div>');
+ sw.insertAdjacentHTML('afterend','<div class="fhue"><span class="fhp" id="fhp" style="background:'+(cur0||'#8b5cf6')+'"></span><input type="range" id="fch" min="0" max="359" value="265" aria-label="Tom da cor"></div><div class="fcx"><input id="fct" placeholder="#6d4aff, rgb(109,74,255) ou hsl(255 100% 65%)" value="'+esc(cur0)+'" aria-label="Código da cor"><button id="fcok">Aplicar</button></div>');
  m.style.top=Math.max(6,Math.min(innerHeight-m.offsetHeight-6,parseFloat(m.style.top)||0))+'px'};
-document.addEventListener('input',e=>{if(e.target.id==='fcc'){$('#fct').value=e.target.value}});
+document.addEventListener('input',e=>{if(e.target.id==='fch'){const c='hsl('+e.target.value+' 70% 58%)';$('#fct').value=c;const p=$('#fhp');if(p)p.style.background=c}});
 document.addEventListener('click',e=>{if(e.target.id!=='fcok')return;e.stopPropagation();const v=$('#fct').value.trim(),f=$('#xm').dataset.f;if(!v)return;
  if(!(window.CSS&&CSS.supports('color',v))){toast('Cor inválida. Exemplos: #ff8800, rgb(255,136,0), hsl(30 100% 50%)');return}
  FCLR[f]=v;fsv();if(!FCP.includes(v)&&!ST.fcCustom.includes(v)){ST.fcCustom.unshift(v);ST.fcCustom=ST.fcCustom.slice(0,12);stSave()}$('#xm').hidden=true;renderSB();toast('Cor aplicada à pasta')},true);
@@ -5384,6 +5427,18 @@ if(!UI.st)UI.st='vidro';
   const a=$('#app');if(a&&a.scrollTop)a.scrollTop=0;
   const ae=document.activeElement;if(ae&&ae.id==='ti'){const mn=$('#mn');if(mn&&mn.scrollTop)mn.scrollTop=0}})};
  vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix);addEventListener('scroll',fix,{passive:true});document.addEventListener('focusin',()=>{fix();setTimeout(fix,250);setTimeout(fix,600)});fix()})();
+
+/* Seletor de pasta em folha (substitui a lista nativa do Android) e marca a cor atual da pasta */
+(function(){const fs=$('#fs');if(!fs)return;const mob=()=>matchMedia('(max-width:760px)').matches;
+ function open(){const n=cur();if(!n)return;const L=[['','Raiz']].concat(S.folders.slice().sort((a,b)=>a.localeCompare(b,'pt')).map(f=>[f,f]));
+  const m=sheet('fpkm','Mover para pasta','<div class="fpk">'+L.map(([f])=>{const d=f?f.split('/').length-1:0,nm=f?f.split('/').pop():'Raiz',c=f&&FCLR[f];
+   return '<button data-fp="'+esc(f)+'" style="padding-left:'+(16+d*18)+'px"><span class="fd"'+(c?' style="--fc:'+esc(c)+'"':'')+'></span><span class="fn">'+esc(nm)+'</span>'+(f===(n.folder||'')?'<span class="ok">✓</span>':'')+'</button>'}).join('')+'</div>');
+  m.querySelector('.fpk').onclick=e=>{const b=e.target.closest('[data-fp]');if(!b)return;m.hidden=true;fs.value=b.dataset.fp;fs.dispatchEvent(new Event('change',{bubbles:true}));toast('Nota em: '+(b.dataset.fp||'Raiz'))}}
+ ['mousedown','touchstart','pointerdown'].forEach(k=>fs.addEventListener(k,e=>{if(!mob()||fs.disabled)return;e.preventDefault();e.stopPropagation()},{capture:true,passive:false}));
+ let lastO=0;const op=e=>{if(!mob()||fs.disabled)return;e.preventDefault();if(Date.now()-lastO<500)return;lastO=Date.now();open()};
+ fs.addEventListener('touchend',op,{capture:true,passive:false});fs.addEventListener('click',op,true);
+ fs.addEventListener('keydown',e=>{if(mob()&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open()}});
+ const _ofx=openFx;openFx=function(btn,f){const r=_ofx.apply(this,arguments);const c=FCLR[f]||'';document.querySelectorAll('#xm .fsw').forEach(b=>b.classList.toggle('on',b.dataset.fcl===c));return r}})();
 
 boot();
 </script>
