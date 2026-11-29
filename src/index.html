@@ -1159,7 +1159,7 @@ html[data-theme=amoled] :is(.tok-keyword,.tok-operatorKeyword){color:#c678dd}htm
 #xm #xmd{color:#e5484d!important;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E")}
 #xm .swr{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:16px;padding:12px!important;gap:10px!important;justify-content:flex-start}
 #xm .fsw{width:32px!important;height:32px!important;border:2px solid transparent!important;box-shadow:none!important}
-#xm .fsw.on,#xm .fsw:focus-visible{border-color:var(--ink)!important}
+#xm .fsw.on{border-color:var(--ink)!important;box-shadow:0 0 0 2px var(--bg) inset!important}#xm .fsn:not(.on){border-color:transparent!important}
 #xm .fsn{background:color-mix(in srgb,var(--ink) 10%,transparent)!important;color:var(--mu)!important;font-size:13px!important}
 #xm .fhue{display:flex;align-items:center;gap:12px;margin:12px 0 8px;padding:0 4px}
 #xm .fhp{width:32px;height:32px;border-radius:50%;flex:none;border:2px solid var(--bd)}
@@ -5349,7 +5349,7 @@ if(!UI.st)UI.st='vidro';
   m.querySelector('.fmtg').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;const t=document.querySelector('#mm [data-pg=bg] [data-v="'+b.dataset.bg+'"]');if(t)t.click();m.hidden=true;const x=$('#mm');if(x)x.hidden=true}}
  $('#hmm').addEventListener('click',e=>{const b=e.target.closest('[data-hm]');if(!b)return;const a=b.dataset.hm;$('#hmm').hidden=true;
   setTimeout(()=>{if(a==='fav')$('#fv').click();else if(a==='lock')$('#lkm').click();else if(a==='bg')bgSheet();else if(a==='rem')$('#remb').click();else if(a==='share')fmtSheet();else if(a==='print')$('#prn').click();else if(a==='toc')$('#tocb').click();
-   else if(a==='more'){const x=$('#mm');if(x){x.hidden=false;x.classList.add('mmo')}}else if(a==='del')$('#dl').click()},0)});
+   else if(a==='more'){const x=$('#mm');if(x){x.hidden=false;x.classList.add('mmo')}}else if(a==='del'){const n=cur();if(!n)return;askConfirm('Mover "'+(n.title||'Sem título')+'" para a lixeira?').then(ok=>{if(!ok)return;const d=$('#dl');d.dataset.c=1;d.click();toast('Nota movida para a lixeira')})}},0)});
  /* linha "Hoje 00:29 · 5 630 caracteres" */
  if(matchMedia('(max-width:760px)').matches){const ti=$('#ti');if(ti)ti.placeholder='Título'}
  const sub=$('#bar .sub');if(sub&&!$('#mmeta')){sub.insertAdjacentHTML('afterbegin','<span id="mmeta"></span>')}
@@ -5439,6 +5439,16 @@ if(!UI.st)UI.st='vidro';
  fs.addEventListener('touchend',op,{capture:true,passive:false});fs.addEventListener('click',op,true);
  fs.addEventListener('keydown',e=>{if(mob()&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open()}});
  const _ofx=openFx;openFx=function(btn,f){const r=_ofx.apply(this,arguments);const c=FCLR[f]||'';document.querySelectorAll('#xm .fsw').forEach(b=>b.classList.toggle('on',b.dataset.fcl===c));return r}})();
+
+/* Revisão: botão ✕ de todo painel inferior fecha; cor da pasta aplica, marca e fecha */
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.popxb');if(!x)return;e.preventDefault();e.stopPropagation();const p=x.closest('.pop');if(p)p.hidden=true},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#xm [data-fcl]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const f=$('#xm').dataset.f;if(!f)return;
+ if(t.dataset.fcl)FCLR[f]=t.dataset.fcl;else delete FCLR[f];fsv();renderSB();document.querySelectorAll('#xm .fsw').forEach(b=>b.classList.toggle('on',b===t));
+ setTimeout(()=>{$('#xm').hidden=true;toast(t.dataset.fcl?'Cor aplicada à pasta':'Cor removida da pasta')},180)},true);
+window.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#fcok')))return;const ft=$('#fct'),h=$('#fch');if(ft&&!ft.value.trim()&&h)ft.value='hsl('+h.value+' 70% 58%)'},true);
+
+/* Revisão: na lixeira não mostrar Cartões/Tabela/Quadro */
+(function(){const _g=go;go=function(){const r=_g.apply(this,arguments);if(view&&view.t==='tr')document.querySelectorAll('#lv .dbm,#lv .lvm-seg').forEach(x=>x.remove());if(view&&view.t==='tr'){document.querySelectorAll('#lv .lh button').forEach(b=>{if(/^(Cartões|Tabela|Quadro)$/.test(b.textContent.trim())){const p=b.parentElement;if(p&&[...p.children].every(c=>/^(Cartões|Tabela|Quadro)$/.test(c.textContent.trim())))p.remove();else b.remove()}})}return r}})();
 
 boot();
 </script>
