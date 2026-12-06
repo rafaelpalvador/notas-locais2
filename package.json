@@ -3,12 +3,15 @@
  "private": true,
  "version": "0.1.0",
  "scripts": {
-  "dev": "tauri dev",
-  "build": "tauri build",
+  "dev": "node scripts/build-web.mjs && tauri dev",
+  "build": "node scripts/build-web.mjs && tauri build",
+  "build:web": "node scripts/build-web.mjs",
+  "check:web": "node scripts/build-web.mjs --check",
+  "test:e2e": "python3 tests/e2e.py",
   "tauri": "tauri",
   "android:init": "tauri android init",
-  "android:dev": "tauri android dev",
-  "android:build": "tauri android build --apk",
+  "android:dev": "node scripts/build-web.mjs && tauri android dev",
+  "android:build": "node scripts/build-web.mjs && tauri android build --apk",
   "android:open": "tauri android dev --open"
  },
  "devDependencies": {

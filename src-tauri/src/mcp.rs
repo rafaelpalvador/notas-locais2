@@ -122,7 +122,7 @@ fn save(root: &Path, note: &Note) -> Result<(), String> {
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let old = find(root, &note.id);
     let mut path = dir.join(format!("{}.md", safe(&note.title)));
-    if path.exists() && old.as_ref() != Some(&path) { path = dir.join(format!("{} ({}).md", safe(&note.title), &note.id[..note.id.len().min(4)])); }
+    if path.exists() && old.as_ref() != Some(&path) { let short: String = note.id.chars().take(4).collect(); path = dir.join(format!("{} ({}).md", safe(&note.title), short)); }
     fs::write(&path, render(note)).map_err(|e| e.to_string())?;
     if let Some(o) = old { if o != path { let _ = fs::remove_file(o); } }
     Ok(())
@@ -190,7 +190,7 @@ fn call(name: &str, a: &Value) -> Result<String, String> {
                 let score = words.iter().map(|w| if t.contains(w.as_str()) { 10 } else { 0 } + b.matches(w.as_str()).count()).sum();
                 let body: Vec<char> = n.body.chars().collect(); let bf: Vec<char> = b.chars().collect();
                 let w0: Vec<char> = words[0].chars().collect();
-                let pos = (0..bf.len().saturating_sub(w0.len().saturating_sub(1))).find(|&i| bf[i..].starts_with(&w0)).unwrap_or(0);
+                let pos = (0..bf.len().saturating_sub(w0.len().saturating_sub(1))).find(|&i| bf[i..].starts_with(&w0)).unwrap_or(0).min(body.len());
                 let (s0, s1) = (pos.saturating_sub(70), (pos + 130).min(body.len()));
                 let snip: String = body.get(s0..s1).map(|c| c.iter().collect::<String>()).unwrap_or_default().replace('\n', " ");
                 hits.push((score, n, snip));
@@ -235,10 +235,17 @@ fn call(name: &str, a: &Value) -> Result<String, String> {
             let done = a.get("include_done").and_then(|v| v.as_bool()).unwrap_or(false);
             let mut out = vec![];
             for n in notes.iter().filter(|n| in_folder(n, gs("folder")) && !locked(n)) {
-                let ts: Vec<String> = n.body.lines().filter(|l| { let t = l.trim_start(); t.starts_with("- [ ]") || t.starts_with("* [ ]") || (done && (t.starts_with("- [x]") || t.starts_with("- [X]"))) }).map(|l| format!("   {}", l.trim())).collect();
-                let todo = n.props.get("todo").map(|t| t != "x").unwrap_or(false);
-                if ts.is_empty() && !todo { continue; }
-                out.push(format!("{}{}", meta(n), if todo { " — (a nota é uma tarefa pendente)" } else { "" }));
+                let ts: Vec<String> = n.body.lines().filter(|l| {
+                    let t = l.trim_start();
+                    t.starts_with("- [ ]") || t.starts_with("* [ ]")
+                        || (done && (t.starts_with("- [x]") || t.starts_with("- [X]") || t.starts_with("* [x]") || t.starts_with("* [X]")))
+                }).map(|l| format!("   {}", l.trim())).collect();
+                let todo_prop = n.props.get("todo");
+                let todo_open = todo_prop.map(|t| t != "x").unwrap_or(false);
+                let todo_done = done && todo_prop.map(|t| t == "x").unwrap_or(false);
+                if ts.is_empty() && !todo_open && !todo_done { continue; }
+                let tag = if todo_open { " — (a nota é uma tarefa pendente)" } else if todo_done { " — (a nota é uma tarefa concluída)" } else { "" };
+                out.push(format!("{}{}", meta(n), tag));
                 out.extend(ts);
             }
             Ok(if out.is_empty() { "Nenhuma tarefa pendente.".into() } else { out.join("\n") })

@@ -58,6 +58,8 @@ pub(crate) fn safe(s: &str) -> String {
     if t.is_empty() { "Sem título".into() } else { t }
 }
 pub(crate) fn parse(text: &str, folder: &str, stem: &str) -> Note {
+    let norm = if text.contains('\r') { std::borrow::Cow::Owned(text.replace("\r\n", "\n").replace('\r', "\n")) } else { std::borrow::Cow::Borrowed(text) };
+    let text = norm.as_ref();
     let mut n = Note { title: stem.into(), folder: folder.into(), body: text.into(), ..Default::default() };
     if let Some(rest) = text.strip_prefix("---\n") {
         if let Some((fm, body)) = rest.split_once("\n---") {
@@ -66,20 +68,33 @@ pub(crate) fn parse(text: &str, folder: &str, stem: &str) -> Note {
                     let v = v.trim();
                     let v = v.strip_prefix('"').unwrap_or(v);
                     let v = v.strip_suffix('"').unwrap_or(v).replace("\\\"", "\"");
-                    match k.trim() { "id" => n.id = v, "title" => n.title = v, "created" => n.created = v, "updated" => n.updated = v, "tags" | "folder" => {}, key => { n.props.insert(key.to_string(), v); } }
+                    match k.trim() {
+                        "id" => n.id = v,
+                        "title" => n.title = v,
+                        "created" => n.created = v,
+                        "updated" => n.updated = v,
+                        "tags" => {
+                            let inner = v.trim().strip_prefix('[').and_then(|s| s.strip_suffix(']')).unwrap_or(&v);
+                            n.tags = inner.split(',').map(|t| t.trim().trim_matches('"').trim_start_matches('#').to_string()).filter(|t| !t.is_empty()).collect();
+                        }
+                        "folder" => {},
+                        key => { n.props.insert(key.to_string(), v); }
+                    }
                 }
             }
-            n.body = body.trim_start_matches('\n').to_string();
+            let b = body.strip_prefix("\n\n").or_else(|| body.strip_prefix('\n')).unwrap_or(body);
+            n.body = b.to_string();
         }
     }
     n
 }
 pub(crate) fn render(note: &Note) -> String {
-    let extra: String = note.props.iter().filter(|(k, _)| !k.is_empty() && !k.contains(':') && !k.contains('\n'))
-        .map(|(k, v)| format!("\n{}: \"{}\"", k, v.replace('"', "\\\""))).collect();
+    let clean_val = |s: &str| s.replace(['\r', '\n'], " ").replace('"', "\\\"");
+    let extra: String = note.props.iter().filter(|(k, _)| !k.is_empty() && !k.contains(':') && !k.contains('\n') && !k.contains('\r'))
+        .map(|(k, v)| format!("\n{}: \"{}\"", k, clean_val(v))).collect();
     format!(
         "---\nid: \"{}\"\ntitle: \"{}\"\ncreated: {}\nupdated: {}\ntags: [{}]{}\n---\n\n{}",
-        note.id, note.title.replace('"', "\\\""), note.created, note.updated, note.tags.join(", "), extra, note.body
+        clean_val(&note.id), clean_val(&note.title), clean_val(&note.created), clean_val(&note.updated), note.tags.join(", "), extra, note.body
     )
 }
 pub(crate) fn walk(dir: &Path, base: &Path, notes: &mut Vec<Note>, folders: &mut Vec<String>) {
@@ -104,7 +119,8 @@ pub(crate) fn find(dir: &Path, id: &str) -> Option<PathBuf> {
     for e in fs::read_dir(dir).ok()?.flatten() {
         let p = e.path();
         if p.is_dir() {
-            if e.file_name() == "assets" { continue; }
+            let name = e.file_name().to_string_lossy().to_string();
+            if name == "assets" || name.starts_with('.') { continue; }
             if let Some(x) = find(&p, id) { return Some(x); }
         } else if p.extension().map_or(false, |x| x == "md") {
             if let Ok(t) = fs::read_to_string(&p) {
@@ -132,7 +148,8 @@ fn save_note(app: tauri::AppHandle, note: Note) -> Result<(), String> {
     let old = find(&r, &note.id);
     let mut path = dir.join(format!("{}.md", safe(&note.title)));
     if path.exists() && old.as_ref() != Some(&path) {
-        path = dir.join(format!("{} ({}).md", safe(&note.title), &note.id[..note.id.len().min(4)]));
+        let short: String = note.id.chars().take(4).collect();
+        path = dir.join(format!("{} ({}).md", safe(&note.title), short));
     }
     let text = render(&note);
     fs::write(&path, text).map_err(|e| e.to_string())?;
@@ -471,8 +488,10 @@ mod lan {
                                 Some(m) if Some(m.trim().to_string()) != cur => mk(412, vec![], cur),
                                 _ => {
                                     if let Some(d) = p.parent() { let _ = fs::create_dir_all(d); }
-                                    let tmp = p.with_extension("tmp-up");
-                                    match fs::write(&tmp, &body).and_then(|_| fs::rename(&tmp, &p)) { Ok(_) => { let t = etag(&body); mk(if cur.is_some() { 204 } else { 201 }, vec![], Some(t)) } Err(_) => mk(500, vec![], None) }
+                                    static TMP_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+                                    let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+                                    let tmp = p.with_extension(format!("tmp-up-{seq}"));
+                                    match fs::write(&tmp, &body).and_then(|_| fs::rename(&tmp, &p)) { Ok(_) => { let t = etag(&body); mk(if cur.is_some() { 204 } else { 201 }, vec![], Some(t)) } Err(_) => { let _ = fs::remove_file(&tmp); mk(500, vec![], None) } }
                                 }
                             }
                         }

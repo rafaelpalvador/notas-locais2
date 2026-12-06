@@ -1,0 +1,26 @@
+{
+  "template": "web/index.template.html",
+  "out": "src/index.html",
+  "styles": [
+    "web/styles/01-core.css",
+    "web/styles/02-features.css",
+    "web/styles/03-editor-and-components.css",
+    "web/styles/04-table-grips.css",
+    "web/styles/05-themes-and-mobile.css"
+  ],
+  "scripts": [
+    "web/js/00-bus.js",
+    "web/js/01-core-and-export.js",
+    "web/js/02-properties-and-tables.js",
+    "web/js/03-i18n-fs-and-boot.js",
+    "web/js/04-workspace-and-kanban.js",
+    "web/js/05-tools-and-canvas.js",
+    "web/js/06-codemirror.js",
+    "web/js/07-search-and-settings.js",
+    "web/js/08-updates-reminders-db.js",
+    "web/js/09-sync-and-mcp.js",
+    "web/js/10-table-ux.js",
+    "web/js/11-mobile-and-polish.js",
+    "web/js/12-search-index-and-backlinks.js"
+  ]
+}
