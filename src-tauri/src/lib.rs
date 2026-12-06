@@ -551,6 +551,28 @@ fn mcp_info() -> McpInfo {
 #[tauri::command]
 fn mcp_install() -> Result<String, String> { mcp::install_claude_desktop(&mcp_command()) }
 
+#[tauri::command]
+fn win_ctrl(app: tauri::AppHandle, op: String) -> Result<bool, String> {
+    #[cfg(not(mobile))]
+    {
+        let win = app.get_webview_window("main").ok_or_else(|| "janela não encontrada".to_string())?;
+        match op.as_str() {
+            "min" => { win.minimize().map_err(|e| e.to_string())?; Ok(false) }
+            "max" => {
+                let is_max = win.is_maximized().unwrap_or(false);
+                if is_max { win.unmaximize().map_err(|e| e.to_string())?; Ok(false) }
+                else { win.maximize().map_err(|e| e.to_string())?; Ok(true) }
+            }
+            "close" => { win.close().map_err(|e| e.to_string())?; Ok(false) }
+            "drag" => { win.start_dragging().map_err(|e| e.to_string())?; Ok(false) }
+            "is_max" => Ok(win.is_maximized().unwrap_or(false)),
+            _ => Ok(false),
+        }
+    }
+    #[cfg(mobile)]
+    { let _ = (app, op); Ok(false) }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(not(mobile))]
@@ -558,7 +580,16 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![load_vault, save_note, delete_note, create_folder, save_asset, read_asset, set_vault, rename_folder, delete_folder, http_req, lan_discover, ext_open, ext_poll, ext_reveal, update_install, lan_start, lan_stop, lan_info, oauth_listen, oauth_poll, mcp_info, mcp_install])
+        .setup(|app| {
+            #[cfg(target_os = "linux")]
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.set_decorations(false);
+            }
+            #[cfg(not(target_os = "linux"))]
+            let _ = app;
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![load_vault, save_note, delete_note, create_folder, save_asset, read_asset, set_vault, rename_folder, delete_folder, http_req, lan_discover, ext_open, ext_poll, ext_reveal, update_install, lan_start, lan_stop, lan_info, oauth_listen, oauth_poll, mcp_info, mcp_install, win_ctrl])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }

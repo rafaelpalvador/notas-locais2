@@ -237,13 +237,14 @@ img.rimg{max-width:100%;height:auto;border-radius:12px;display:block;margin:6px 
  #mrec[hidden]{display:none}#mrec i{width:8px;height:8px;border-radius:50%;background:#fff;animation:recb 1s infinite}@keyframes recb{50%{opacity:.2}}
 }
 
-/* Tema AMOLED/OLED: preto puro, economiza bateria */
+/* Temas AMOLED/OLED: preto puro (#000), economiza bateria */
 :root[data-theme="amoled"]{--bg:#000;--sf:#0c0c0e;--ink:#f2f2f5;--mu:#8e8e96;--ln:#1f1f24;--ac:#0a84ff;--acs:#06223f;--hl:#0b3a66;--cd:#121216;--gold:#0a84ff;--dim:rgba(0,0,0,.7);--sh:0 10px 30px rgba(0,0,0,.8);--bd:rgba(255,255,255,.08);--k:#ff6ab3;--s:#ff8a7a;--c:#7a7a85;--n:#e0c56e;--tc-red-v:#ff7b72;--tc-orange-v:#ffa657;--tc-green-v:#56d364;--tc-blue-v:#79b8ff;--tc-purple-v:#d2a8ff;--tc-pink-v:#ff9bc6;--tc-gray-v:#a0a0ad;color-scheme:dark}
-html[data-theme=amoled],html[data-theme=amoled] body,html[data-theme=amoled] #app,html[data-theme=amoled] #mn,html[data-theme=amoled] #sb,html[data-theme=amoled] #ew,html[data-theme=amoled] #cmw,html[data-theme=amoled] .cm-editor,html[data-theme=amoled] #pv{background:#000!important;background-image:none!important}
-html[data-theme=amoled] #sb,html[data-theme=amoled] #mn{border-color:#1a1a1e!important;box-shadow:none!important}
-html[data-theme=amoled] #mtb{background:linear-gradient(#000 70%,transparent)!important}
-html[data-theme=amoled] :is(#mtb .mr,#mtb .mpill,#mbb .mpill){background:#161618!important;border-color:#232328!important;box-shadow:none!important}
-html[data-theme=amoled] :is(.tok-keyword,.tok-operatorKeyword){color:#c678dd}html[data-theme=amoled] :is(.tok-string,.tok-string2){color:#98c379}html[data-theme=amoled] .tok-comment{color:#7f848e}
+:root[data-theme="amoledp"]{--bg:#000;--sf:#0b0a0e;--ink:#f3f1fa;--mu:#918c9e;--ln:#1e1c26;--ac:#8B5CF6;--acs:#231640;--hl:#382266;--cd:#121018;--gold:#8B5CF6;--dim:rgba(0,0,0,.75);--sh:0 10px 30px rgba(0,0,0,.85);--bd:rgba(255,255,255,.08);--k:#c4a5ff;--s:#ff8a7a;--c:#7d7890;--n:#e5c07b;--tc-red-v:#ff7b72;--tc-orange-v:#ffa657;--tc-green-v:#56d364;--tc-blue-v:#79b8ff;--tc-purple-v:#d2a8ff;--tc-pink-v:#ff9bc6;--tc-gray-v:#a0a0ad;color-scheme:dark}
+:is(html[data-theme=amoled],html[data-theme=amoledp]),:is(html[data-theme=amoled],html[data-theme=amoledp]) :is(body,#app,#mn,#sb,#ew,#cmw,.cm-editor,#pv){background:#000!important;background-image:none!important}
+:is(html[data-theme=amoled],html[data-theme=amoledp]) :is(#sb,#mn){border-color:#1a1a1e!important;box-shadow:none!important}
+:is(html[data-theme=amoled],html[data-theme=amoledp]) #mtb{background:linear-gradient(#000 70%,transparent)!important}
+:is(html[data-theme=amoled],html[data-theme=amoledp]) :is(#mtb .mr,#mtb .mpill,#mbb .mpill){background:#161618!important;border-color:#232328!important;box-shadow:none!important}
+:is(html[data-theme=amoled],html[data-theme=amoledp]) :is(.tok-keyword,.tok-operatorKeyword){color:#c678dd}:is(html[data-theme=amoled],html[data-theme=amoledp]) :is(.tok-string,.tok-string2){color:#98c379}:is(html[data-theme=amoled],html[data-theme=amoledp]) .tok-comment{color:#7f848e}
 /* Celular v3: título mais alto (estilo Honor), meta e menu ⋯ em cartão */
 @media(max-width:760px){
  body.mlay #bar{padding-top:calc(58px + env(safe-area-inset-top,0px))!important}
@@ -283,7 +284,7 @@ html[data-theme=amoled] :is(.tok-keyword,.tok-operatorKeyword){color:#c678dd}htm
  .mlv h3{font-size:16px;font-weight:650;margin:22px 8px 10px;color:var(--ink)}
  .mlv .mlg{display:flex;flex-direction:column;gap:10px}
  .mlv .mc{display:block;width:100%;text-align:left;border:0;background:color-mix(in srgb,var(--sf) 92%,var(--ink));border-radius:22px;padding:16px 18px;color:var(--ink);position:relative;overflow:hidden}
- html[data-theme=amoled] .mlv .mc{background:#141416}
+ :is(html[data-theme=amoled],html[data-theme=amoledp]) .mlv .mc{background:#141416}
  .mlv .mc:active{transform:scale(.985)}
  .mlv .mc b{display:block;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .mlv .mc p{margin:6px 0 0;color:var(--mu);font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -397,9 +398,9 @@ html[data-theme=amoled] :is(.tok-keyword,.tok-operatorKeyword){color:#c678dd}htm
 .stbox nav>button:first-of-type{border-radius:18px 18px 0 0!important}.stbox nav>button:last-of-type{border-radius:0 0 18px 18px!important}
 .stbox nav>button>svg:first-child{box-sizing:border-box;width:32px!important;height:32px!important;padding:6px;border-radius:10px;background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac);stroke:var(--ac)!important;flex:none}
 .stbox nav>button.on{background:color-mix(in srgb,var(--ac) 16%,var(--sf))!important}
-html[data-theme=amoled] .stbox nav>button{background:#121214!important}
+:is(html[data-theme=amoled],html[data-theme=amoledp]) .stbox nav>button{background:#121214!important}
 .stbox .str{background:color-mix(in srgb,var(--sf) 92%,var(--ink))!important;border-color:var(--bd)!important}
-html[data-theme=amoled] .stbox .str{background:#121214!important}
+:is(html[data-theme=amoled],html[data-theme=amoledp]) .stbox .str{background:#121214!important}
 /* ===== Seletor de pasta (folha) ===== */
 .fpk{display:flex;flex-direction:column;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:18px;overflow:hidden}
 .fpk button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);font-size:16px;padding:13px 16px;text-align:left;border-radius:0;width:100%}
@@ -408,3 +409,57 @@ html[data-theme=amoled] .stbox .str{background:#121214!important}
 .fpk .fn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fpk .ok{color:var(--ac);font-weight:700}
 #ts{background:color-mix(in srgb,var(--sf) 90%,var(--ink))!important;color:var(--ink)!important;border:1px solid var(--bd);border-radius:999px!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}#ts button{color:var(--ac)!important}
+
+/* ===== APENAS LINUX DESKTOP: Opção 3 (Desktop Nativo + Barra de Título Integrada CSD) ===== */
+@media(min-width:761px){
+ html[data-os="linux"],html[data-os="linux"] body{background:var(--bg)!important;background-image:none!important}
+ html[data-os="linux"] body::before{display:none!important}
+ html[data-os="linux"] #app{padding:0!important;gap:0!important;background:var(--bg)!important}
+ html[data-os="linux"] #sb{border-radius:0!important;border:0!important;border-right:1px solid var(--ln)!important;background:var(--sf)!important;box-shadow:none!important;padding:10px 10px 12px}
+ html[data-os="linux"] #mn{border-radius:0!important;border:0!important;background:var(--bg)!important;box-shadow:none!important}
+ html[data-os="linux"]:is([data-theme="amoled"],[data-theme="amoledp"]) #sb{background:#000!important;border-right:1px solid #1c1c22!important}
+ /* cabeçalho da barra lateral: corrige corte no 'g' de marginália e espaça o botão '+' */
+ html[data-os="linux"] #sb .sh{gap:8px;padding:2px 2px 10px;align-items:center}
+ html[data-os="linux"] #sb .sh .brand{font-size:20px!important;line-height:1.3!important;overflow:visible!important;gap:8px}
+ html[data-os="linux"] .mrg-word.mrg2w{font-size:20px!important;line-height:1.3!important;padding-bottom:1px}
+ html[data-os="linux"] #sb .sh .sbtn{gap:4px;align-items:center}
+ html[data-os="linux"] #nn{border-radius:8px!important;width:30px;height:30px}
+ /* controles internos com raio desktop sutil (7–12px) no lugar de bolhas 26px */
+ html[data-os="linux"] button{border-radius:8px}
+ html[data-os="linux"] #sb .srch{border-radius:8px!important;height:36px;padding:0 10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--bd)}
+ html[data-os="linux"] #sb .srch input{padding:6px 0;font-size:13.5px}
+ html[data-os="linux"] #sb .it{border-radius:7px!important}
+ html[data-os="linux"] #sb .it.on{background:var(--acs);color:var(--ink);font-weight:600}
+ html[data-os="linux"] #sb .it.on small{color:var(--mu)}
+ html[data-os="linux"] #rn .it,html[data-os="linux"] #fvl .it{border-radius:8px!important;padding:8px 10px;margin:4px 0}
+ html[data-os="linux"] #nf{border-radius:8px!important}
+ html[data-os="linux"] .jsw{border-radius:8px!important;padding:2px}
+ html[data-os="linux"] .jsw button{border-radius:6px!important}
+ html[data-os="linux"] #ft{border-radius:10px!important;margin:6px 14px;padding:4px 8px;box-shadow:0 2px 10px rgba(0,0,0,.16)}
+ html[data-os="linux"] #ft .tm,html[data-os="linux"] .pop,html[data-os="linux"] #ap,html[data-os="linux"] #fp,html[data-os="linux"] #xm{border-radius:10px!important}
+ html[data-os="linux"] .stbox,html[data-os="linux"] .stmod .stbox,html[data-os="linux"] .mdl>*,html[data-os="linux"] #cfm>*,html[data-os="linux"] #askm>*{border-radius:12px!important}
+ html[data-os="linux"] .qn{border-radius:8px!important}
+ html[data-os="linux"] #ts{border-radius:10px!important;bottom:22px!important}
+ /* barra de abas + controles integrados da janela (CSD no Tauri Linux) */
+ html[data-os="linux"][data-csd="1"] #tabs{display:flex!important;align-items:center;min-height:38px;padding:0 6px 0 10px!important;gap:4px;background:color-mix(in srgb,var(--sf) 55%,var(--bg));border-bottom:1px solid var(--ln);user-select:none;-webkit-user-select:none;max-height:none!important;opacity:1!important;pointer-events:auto!important}
+ html[data-os="linux"][data-csd="1"] #tabs .tab{border-radius:7px;padding:5px 10px;margin:4px 0;font-size:12.5px}
+ html[data-os="linux"][data-csd="1"] #tabs #tabn{border-radius:7px;width:26px;height:26px;padding:0;display:inline-grid;place-items:center}
+ html[data-os="linux"][data-csd="1"]:not([data-max="1"]) #app{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent)}
+ html[data-os="linux"][data-csd="1"] #sb .sh{user-select:none;-webkit-user-select:none}
+}
+#lincsd{margin-left:auto;display:flex;align-items:center;gap:2px;flex:none;padding-left:12px}
+#lincsd button{width:30px;height:28px;padding:0;border-radius:6px!important;display:grid;place-items:center;background:transparent;color:var(--mu);border:0;flex:none}
+#lincsd button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+#lincsd button[data-wc="close"]:hover{background:#e5484d;color:#fff}
+/* bordas invisíveis de redimensionamento da janela sem moldura (CSD Linux) */
+.lrz{position:fixed;z-index:999;pointer-events:auto}
+html[data-max="1"] .lrz{display:none!important}
+.lrz-n{top:0;left:6px;right:6px;height:5px;cursor:ns-resize}
+.lrz-s{bottom:0;left:6px;right:6px;height:5px;cursor:ns-resize}
+.lrz-e{right:0;top:6px;bottom:6px;width:5px;cursor:ew-resize}
+.lrz-w{left:0;top:6px;bottom:6px;width:5px;cursor:ew-resize}
+.lrz-ne{top:0;right:0;width:8px;height:8px;cursor:nesw-resize}
+.lrz-nw{top:0;left:0;width:8px;height:8px;cursor:nwse-resize}
+.lrz-se{bottom:0;right:0;width:8px;height:8px;cursor:nwse-resize}
+.lrz-sw{bottom:0;left:0;width:8px;height:8px;cursor:nesw-resize}
+

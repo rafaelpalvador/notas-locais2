@@ -42,7 +42,7 @@ body.trzing{user-select:none;-webkit-user-select:none}body.trzing-c{cursor:col-r
 .gsel{box-shadow:inset 0 0 0 2px var(--ac);filter:brightness(.93)}
 /* v0.1.43: cor da letra e destaque ao passar o mouse */
 :root{--tc-red-v:#d1342b;--tc-orange-v:#d9730d;--tc-green-v:#1e8e3e;--tc-blue-v:#1a6ed8;--tc-purple-v:#8e44ad;--tc-pink-v:#d6336c;--tc-gray-v:#7a7a85}
-:root:is([data-theme="dark"],[data-theme="carbon"],[data-theme="monokai"],[data-theme="contrast"],[data-theme="lume"],[data-theme="amoled"],[data-theme="colchete"],[data-theme="colchetev"]){--tc-red-v:#ff7b72;--tc-orange-v:#ffa657;--tc-green-v:#56d364;--tc-blue-v:#79b8ff;--tc-purple-v:#d2a8ff;--tc-pink-v:#ff9bc6;--tc-gray-v:#a0a0ad}
+:root:is([data-theme="dark"],[data-theme="carbon"],[data-theme="monokai"],[data-theme="contrast"],[data-theme="lume"],[data-theme="amoled"],[data-theme="amoledp"],[data-theme="colchete"],[data-theme="colchetev"]){--tc-red-v:#ff7b72;--tc-orange-v:#ffa657;--tc-green-v:#56d364;--tc-blue-v:#79b8ff;--tc-purple-v:#d2a8ff;--tc-pink-v:#ff9bc6;--tc-gray-v:#a0a0ad}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){--tc-red-v:#ff7b72;--tc-orange-v:#ffa657;--tc-green-v:#56d364;--tc-blue-v:#79b8ff;--tc-purple-v:#d2a8ff;--tc-pink-v:#ff9bc6;--tc-gray-v:#a0a0ad}}
 .tc-red{color:var(--tc-red-v)}.tc-orange{color:var(--tc-orange-v)}.tc-green{color:var(--tc-green-v)}.tc-blue{color:var(--tc-blue-v)}.tc-purple{color:var(--tc-purple-v)}.tc-pink{color:var(--tc-pink-v)}.tc-gray{color:var(--tc-gray-v)}
 #cmw .cm-activeLine,#cmw .cm-line:hover{background:transparent!important}

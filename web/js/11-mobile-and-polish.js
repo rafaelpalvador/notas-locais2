@@ -375,4 +375,90 @@ window.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#fc
 /* Revisão: na lixeira não mostrar Cartões/Tabela/Quadro */
 (function(){const _g=go;go=function(){const r=_g.apply(this,arguments);if(view&&view.t==='tr')document.querySelectorAll('#lv .dbm,#lv .lvm-seg').forEach(x=>x.remove());if(view&&view.t==='tr'){document.querySelectorAll('#lv .lh button').forEach(b=>{if(/^(Cartões|Tabela|Quadro)$/.test(b.textContent.trim())){const p=b.parentElement;if(p&&[...p.children].every(c=>/^(Cartões|Tabela|Quadro)$/.test(c.textContent.trim())))p.remove();else b.remove()}})}return r}})();
 
+/* ===== Linux Desktop: visual nativo (Opção 3) + Barra de título integrada (CSD) ===== */
+(function(){
+ const isLinux=/Linux/i.test(navigator.platform||navigator.userAgent)&&!/Android/i.test(navigator.userAgent);
+ if(!isLinux)return;
+ const R=document.documentElement;
+ R.dataset.os='linux';
+ /* desativa transparência sem blur do WebKitGTK no Linux */
+ const _apLin=applyUI;
+ applyUI=function(){_apLin.apply(this,arguments);R.removeAttribute('data-real')};
+ R.removeAttribute('data-real');
+ /* placeholder mais limpo para a busca na barra lateral */
+ const qi=$('#q');if(qi&&(!qi.placeholder||qi.placeholder.length>26))qi.placeholder='Buscar notas…';
+
+ /* controles de janela integrados (CSD) apenas no app desktop Tauri Linux */
+ if(!AT)return;
+ R.dataset.csd='1';
+ const ICO={
+  min:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 8.5h10"/></svg>',
+  max:'<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg>',
+  unmax:'<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5" width="8" height="8" rx="1.2"/><path d="M5.5 5V3.5A1.2 1.2 0 0 1 6.7 2.3h6.1A1.2 1.2 0 0 1 14 3.5v6.1a1.2 1.2 0 0 1-1.2 1.2H11"/></svg>',
+  close:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+ };
+ let isMax=false;
+ const paintMax=()=>{
+  R.dataset.max=isMax?'1':'0';
+  const b=document.querySelector('#lincsd [data-wc="max"]');
+  if(b){b.innerHTML=isMax?ICO.unmax:ICO.max;b.title=isMax?'Restaurar janela':'Maximizar janela';b.setAttribute('aria-label',b.title)}
+ };
+ const mountCsd=()=>{
+  const tabs=$('#tabs');if(!tabs)return;
+  let box=tabs.querySelector('#lincsd');
+  if(!box){
+   box=document.createElement('div');box.id='lincsd';
+   box.innerHTML='<button type="button" data-wc="min" title="Minimizar" aria-label="Minimizar">'+ICO.min+'</button>'+
+    '<button type="button" data-wc="max" title="Maximizar janela" aria-label="Maximizar janela">'+ICO.max+'</button>'+
+    '<button type="button" data-wc="close" title="Fechar" aria-label="Fechar">'+ICO.close+'</button>';
+   tabs.appendChild(box);
+  }
+  paintMax();
+ };
+ const _trLin=tabsRender;
+ tabsRender=function(){const r=_trLin.apply(this,arguments);mountCsd();return r};
+ mountCsd();
+
+ const winOp=op=>AT.invoke('win_ctrl',{op}).catch(()=>false);
+ const syncMax=()=>{winOp('is_max').then(v=>{isMax=!!v;paintMax()})};
+ syncMax();
+ window.addEventListener('resize',()=>{clearTimeout(window.__lmaxT);window.__lmaxT=setTimeout(syncMax,120)});
+
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#lincsd [data-wc]');if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  const op=b.dataset.wc;
+  winOp(op).then(v=>{if(op==='max'){isMax=!!v;paintMax()}});
+ },true);
+
+ /* arrastar janela pela barra de abas ou topo da barra lateral + duplo clique maximiza */
+ const canDrag=e=>{
+  if(e.button!==0)return false;
+  const t=e.target;if(!t||!t.closest)return false;
+  if(t.closest('button,input,select,a,.tab,#lincsd'))return false;
+  return !!(t.closest('#tabs')||t.closest('#sb .sh'));
+ };
+ document.addEventListener('mousedown',e=>{
+  if(!canDrag(e))return;
+  if(e.detail>=2){e.preventDefault();winOp('max').then(v=>{isMax=!!v;paintMax()});return}
+  winOp('drag');
+ });
+
+ /* 8 bordas invisíveis para redimensionar a janela sem moldura no Linux (X11/Wayland) */
+ const DIRS=[['n','North'],['s','South'],['e','East'],['w','West'],['ne','NorthEast'],['nw','NorthWest'],['se','SouthEast'],['sw','SouthWest']];
+ DIRS.forEach(([k,dir])=>{
+  const d=document.createElement('div');d.className='lrz lrz-'+k;d.dataset.ldir=dir;
+  d.addEventListener('mousedown',e=>{
+   if(e.button!==0||isMax)return;
+   e.preventDefault();e.stopPropagation();
+   try{
+    const w=window.__TAURI__&&window.__TAURI__.window&&window.__TAURI__.window.getCurrentWindow&&window.__TAURI__.window.getCurrentWindow();
+    if(w&&typeof w.startResizeDragging==='function')w.startResizeDragging(dir).catch(()=>{});
+    else AT.invoke('plugin:window|start_resize_dragging',{label:'main',value:dir}).catch(()=>{});
+   }catch(err){}
+  });
+  document.body.appendChild(d);
+ });
+})();
+
 boot();
