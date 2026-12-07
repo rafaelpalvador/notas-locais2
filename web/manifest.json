@@ -21,6 +21,7 @@
     "web/js/09-sync-and-mcp.js",
     "web/js/10-table-ux.js",
     "web/js/11-mobile-and-polish.js",
-    "web/js/12-search-index-and-backlinks.js"
+    "web/js/12-search-index-and-backlinks.js",
+    "web/js/13-voice-ai.js"
   ]
 }

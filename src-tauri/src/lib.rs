@@ -215,7 +215,7 @@ async fn http_req(method: String, url: String, headers: std::collections::BTreeM
     use base64::Engine;
     let b64 = base64::engine::general_purpose::STANDARD;
     let m = reqwest::Method::from_bytes(method.as_bytes()).map_err(|e| e.to_string())?;
-    let mut cb = reqwest::Client::builder().timeout(std::time::Duration::from_secs(60));
+    let mut cb = reqwest::Client::builder().timeout(std::time::Duration::from_secs(180));
     // endereços locais (http://, Wi-Fi) nunca passam por proxy/VPN/antivírus do sistema
     if url.starts_with("http://") { cb = cb.no_proxy(); }
     let client = cb.build().map_err(|e| e.to_string())?;

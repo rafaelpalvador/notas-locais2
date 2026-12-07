@@ -461,8 +461,69 @@ def run_mobile_tests(browser, url: str):
         "Congelar 1.ª coluna no mobile deve ativar .tbl-fc",
     )
 
+    # 2. Gravador de voz mobile: iniciar -> pausar (inclusive fallback sem native pause!) -> retomar -> parar e salvar + IA de Voz
+    rec_res = page.evaluate("""async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      // Mock MediaRecorder simulando Android WebView onde pause() lança erro (testa fallback de segmentos!)
+      const fakeStream = { getTracks: () => [{ stop(){}, enabled: true, readyState: 'live' }], getAudioTracks: () => [{ stop(){}, enabled: true, readyState: 'live' }] };
+      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => fakeStream } });
+      window.MediaRecorder = class FakeMR {
+        static isTypeSupported() { return true; }
+        constructor(st, opts) { this.state = 'inactive'; this.mimeType = (opts && opts.mimeType) || 'audio/webm'; }
+        start() { this.state = 'recording'; }
+        pause() { throw new Error('NotSupportedError'); }
+        stop() {
+          this.state = 'inactive';
+          if (this.ondataavailable) this.ondataavailable({ data: new Blob(['AUDIO_DATA'], { type: this.mimeType }) });
+          if (this.onstop) this.onstop();
+        }
+      };
+
+      // Criar nota limpa e iniciar gravação pelo botão mobile
+      const n = mk('Nota de Voz', '', '# Reunião\\n\\n');
+      S.notes.unshift(n);
+      openId(n.id);
+      await wait(120);
+
+      document.querySelector('#mbb [data-mb=rec]').click();
+      await wait(150);
+      const started = !!REC && REC.state === 'recording' && !document.getElementById('mrec').hidden;
+
+      // Pausar pelo botão #mrec-p (forçando o fallback de segmentos Android)
+      document.getElementById('mrec-p').click();
+      await wait(150);
+      const paused = !!REC && REC.state === 'paused' && REC.pausedBySeg === true && document.getElementById('mrec').classList.contains('paused') && document.getElementById('mrec-p').textContent.includes('Retomar');
+
+      // Retomar pelo botão #mrec-p
+      document.getElementById('mrec-p').click();
+      await wait(150);
+      const resumed = !!REC && REC.state === 'recording' && !document.getElementById('mrec').classList.contains('paused');
+
+      // Simular fala captada ao vivo e parar pelo botão #mrec-s
+      REC.liveText = 'Hoje revisamos o orçamento do projeto. Preciso enviar a planilha para o João amanhã. Também vamos estudar o novo contrato.';
+      VoiceAI.setConfig({ provider: 'device', auto: true, mode: 'organize' });
+      document.getElementById('mrec-s').click();
+      await wait(600);
+
+      const stopped = !REC && document.getElementById('mrec').hidden;
+      const body = cur().body;
+      const hasAudioBlk = /```audio rec-/.test(body);
+      const hasOrganized = body.includes('### 📝 Resumo (Local)') && body.includes('- [ ] Preciso enviar a planilha');
+      const hasAiBtn = !!document.querySelector('.au .au-ai-btn');
+      const hasSettingsTab = typeof stPage === 'function' && stPage('voiceai').includes('Gemini Free');
+      return { started, paused, resumed, stopped, hasAudioBlk, hasOrganized, hasAiBtn, hasSettingsTab };
+    }""")
+    assert_true(rec_res["started"], f"Gravador mobile não iniciou: {rec_res}")
+    assert_true(rec_res["paused"], f"Gravador mobile não pausou (incluindo fallback Android): {rec_res}")
+    assert_true(rec_res["resumed"], f"Gravador mobile não retomou após pausa: {rec_res}")
+    assert_true(rec_res["stopped"], f"Gravador mobile não parou pelo botão #mrec-s: {rec_res}")
+    assert_true(rec_res["hasAudioBlk"], f"Bloco ```audio não foi inserido na nota: {rec_res}")
+    assert_true(rec_res["hasOrganized"], f"IA de Voz (organizador local) não inseriu resumo/tarefas: {rec_res}")
+    assert_true(rec_res["hasAiBtn"], f"Botão ✨ IA não apareceu no bloco de áudio: {rec_res}")
+    assert_true(rec_res["hasSettingsTab"], f"Aba Configurações → IA de Voz não registrada: {rec_res}")
+
     assert_eq(errors, [], f"Erros no console/página (Mobile): {errors}")
-    print("  ✓ Layout mobile, #tgbar sem overflow, fórmulas e 1.ª coluna fixa validados")
+    print("  ✓ Mobile: layout, gravador (pausar/retomar/parar + fallback Android) e IA de Voz validados")
     ctx.close()
 
 

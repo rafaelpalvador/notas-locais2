@@ -609,8 +609,11 @@ body.pdfmode #mn{position:relative}
 @media(max-width:760px){.prt{gap:2px;padding:4px 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.prt::-webkit-scrollbar{display:none}.prg{flex:none}.prt button span{display:none}.prg:last-child{margin-left:0}#pdfr .pv2{padding:12px 6px 50px;gap:18px}.psg{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;padding:10px}}
 /* áudio */
 .au{position:relative;border:1px solid var(--bd);border-radius:12px;padding:6px 10px 10px;background:var(--cd)}
-.aut{display:flex;align-items:center;gap:4px;margin-bottom:4px;font:12.5px var(--ui);color:var(--mu)}.aut .sp{flex:1}
-.aut button{border:0;background:none;color:var(--mu);padding:3px 7px;border-radius:6px;cursor:pointer;font:12.5px var(--ui)}.aut button:hover{background:rgba(120,120,128,.18);color:var(--ink)}.aut .dng:hover{color:#e5484d}
+.aut{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:4px;font:12.5px var(--ui);color:var(--mu)}.aut .sp{flex:1;min-width:8px}
+.aut button{border:0;background:none;color:var(--mu);padding:4px 7px;border-radius:6px;cursor:pointer;font:12.5px var(--ui)}.aut button:hover{background:rgba(120,120,128,.18);color:var(--ink)}.aut .dng:hover{color:#e5484d}
+.aut .au-ai-btn{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac);font-weight:600;padding:4px 9px}
+.aut .au-ai-btn:hover{background:color-mix(in srgb,var(--ac) 26%,transparent);color:var(--ac)}
+.aut .au-ai-btn:disabled{opacity:.55;cursor:wait}
 .aug{cursor:grab;touch-action:none;padding:2px 4px;border-radius:5px}.aug:hover{background:rgba(120,120,128,.18)}
 body.audrag,body.audrag *{cursor:grabbing!important;user-select:none}
 #cmw .cm-blk .au .aut{padding-right:38px}
@@ -1047,10 +1050,30 @@ img.rimg{max-width:100%;height:auto;border-radius:12px;display:block;margin:6px 
  body.mlay #pr{border:0!important;padding:0 16px!important;margin:0!important}
  body.mlay #pr summary{font-size:13px;padding:4px 0!important}
  #mbb [data-mb=rec].recing{background:#e5484d!important;color:#fff!important;animation:recp 1.2s ease-in-out infinite}
+ #mbb [data-mb=rec].recing.paused{background:#d97706!important;animation:none}
  @keyframes recp{50%{box-shadow:0 0 0 8px rgba(229,72,77,.18)}}
- #mrec{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kb,0px) + 82px + env(safe-area-inset-bottom,0px));z-index:43;background:#e5484d;color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;box-shadow:0 6px 18px rgba(229,72,77,.35);white-space:nowrap}
- #mrec[hidden]{display:none}#mrec i{width:8px;height:8px;border-radius:50%;background:#fff;animation:recb 1s infinite}@keyframes recb{50%{opacity:.2}}
+ body.mlay #mrec{bottom:calc(var(--kb,0px) + 82px + env(safe-area-inset-bottom,0px))}
+ body.mlay.mfmt #mrec{bottom:calc(var(--kb,0px) + 144px + env(safe-area-inset-bottom,0px))}
 }
+/* Gravador de voz flutuante (celular + computador): pausar, retomar, parar, descartar e ditado ao vivo */
+#mrec{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:92;background:color-mix(in srgb,var(--sf) 96%,var(--ink));color:var(--ink);border:1px solid var(--bd);border-radius:18px;padding:7px 10px;font-size:13.5px;font-weight:600;display:flex;flex-direction:column;gap:5px;box-shadow:0 10px 28px rgba(0,0,0,.32);max-width:calc(100vw - 20px)}
+#mrec[hidden]{display:none!important}
+#mrec .mrec-row{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#mrec .mrec-dot{width:9px;height:9px;border-radius:50%;background:#e5484d;flex:none;animation:recb 1s infinite}
+#mrec.paused .mrec-dot{background:#f59e0b;animation:none}
+@keyframes recb{50%{opacity:.25}}
+#mrec-t{font-variant-numeric:tabular-nums;min-width:38px}
+#mrec button{border:0;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:600;cursor:pointer;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);flex:none}
+#mrec #mrec-s{background:#e5484d;color:#fff}
+#mrec.paused #mrec-p{background:var(--ac);color:var(--on-ac,#fff)}
+#mrec #mrec-x{padding:6px 8px;color:var(--mu)}
+#mrec-live{font-size:12px;font-weight:400;color:var(--mu);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 4px 0;border-top:1px solid var(--bd)}
+#mrec-live[hidden]{display:none!important}
+.vai-box{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.vai-hint{font-size:12.5px;line-height:1.45;color:var(--mu);background:color-mix(in srgb,var(--ac) 10%,transparent);border:1px solid color-mix(in srgb,var(--ac) 26%,transparent);border-radius:10px;padding:10px 12px}
+.vai-hint a{color:var(--ac);font-weight:600}
+.vai-krow{display:flex;gap:6px;align-items:center;width:100%;max-width:340px}.vai-krow input{flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);font-size:13px}
+.vai-st{font-size:12.5px;color:var(--mu);margin-top:4px}.vai-st.ok{color:#30a46c}.vai-st.err{color:#e5484d}
 
 /* Temas AMOLED/OLED: preto puro (#000), economiza bateria */
 :root[data-theme="amoled"]{--bg:#000;--sf:#0c0c0e;--ink:#f2f2f5;--mu:#8e8e96;--ln:#1f1f24;--ac:#0a84ff;--acs:#06223f;--hl:#0b3a66;--cd:#121216;--gold:#0a84ff;--dim:rgba(0,0,0,.7);--sh:0 10px 30px rgba(0,0,0,.8);--bd:rgba(255,255,255,.08);--k:#ff6ab3;--s:#ff8a7a;--c:#7a7a85;--n:#e0c56e;--tc-red-v:#ff7b72;--tc-orange-v:#ffa657;--tc-green-v:#56d364;--tc-blue-v:#79b8ff;--tc-purple-v:#d2a8ff;--tc-pink-v:#ff9bc6;--tc-gray-v:#a0a0ad;color-scheme:dark}
@@ -1295,7 +1318,7 @@ html[data-max="1"] .lrz{display:none!important}
 </aside>
 <button id="lvm" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav id="tbr" aria-label="Navegação"><button data-t="n" class="on">Notas</button><button data-t="f">Pastas</button><button data-t="a">Ajustes</button></nav><button id="fab" aria-label="Nova nota">+</button>
 <div id="mtb" aria-label="Barra superior"><button class="mr" data-mt="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="msp"></span><span class="mpill"><button data-mt="undo" aria-label="Desfazer"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button data-mt="redo" aria-label="Refazer"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button></span><button class="mr" data-mt="find" aria-label="Buscar na nota"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="mr" data-mt="more" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button><button class="mr mok" data-mt="ok" aria-label="Concluir"><svg class="i-ok" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><svg class="i-rd" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-ed" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></button></div>
-<div id="mrec" hidden><i></i><span>Gravando 0:00</span> · toque para parar</div><div id="hmm" hidden role="menu"><div class="hr3"><button data-hm="fav"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg><span>Favorito</span></button><button data-hm="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><span>Trancar</span></button><button data-hm="bg"><svg viewBox="0 0 24 24"><path d="M5 4h14v6H5z"/><path d="M12 10v4M9 14h6v6H9z"/></svg><span>Fundo</span></button></div><div class="hl"><button data-hm="rem"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg>Lembrete</button><button data-hm="share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>Compartilhar / exportar</button><button data-hm="toc"><svg viewBox="0 0 24 24"><path d="M4 6h16M8 12h12M8 18h12"/></svg>Sumário</button><button data-hm="print"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Imprimir</button><button data-hm="more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Página, capa e mais…</button><button data-hm="del" class="dng"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Excluir</button></div></div>
+<div id="mrec" hidden role="region" aria-label="Gravador de voz"><div class="mrec-row"><i class="mrec-dot"></i><span id="mrec-t">0:00</span><button type="button" data-rcact="pause" id="mrec-p" title="Pausar gravação">⏸ Pausar</button><button type="button" data-rcact="stop" id="mrec-s" title="Parar e salvar">⏹ Parar</button><button type="button" data-rcact="cancel" id="mrec-x" title="Descartar gravação" aria-label="Descartar gravação">✕</button></div><div id="mrec-live" hidden></div></div><div id="hmm" hidden role="menu"><div class="hr3"><button data-hm="fav"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg><span>Favorito</span></button><button data-hm="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><span>Trancar</span></button><button data-hm="bg"><svg viewBox="0 0 24 24"><path d="M5 4h14v6H5z"/><path d="M12 10v4M9 14h6v6H9z"/></svg><span>Fundo</span></button></div><div class="hl"><button data-hm="rem"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg>Lembrete</button><button data-hm="share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>Compartilhar / exportar</button><button data-hm="toc"><svg viewBox="0 0 24 24"><path d="M4 6h16M8 12h12M8 18h12"/></svg>Sumário</button><button data-hm="print"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Imprimir</button><button data-hm="more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Página, capa e mais…</button><button data-hm="del" class="dng"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Excluir</button></div></div>
 <div id="mlt"><button class="mr" data-ml="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="msp"></span><button class="mr" data-ml="search" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="mr" data-ml="more" aria-label="Opções da lista"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button></div><div id="mlm" hidden></div><div id="mlb"><button data-mlb="draw" aria-label="Novo desenho"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></button><button class="mlp" data-mlb="new" aria-label="Nova nota"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-mlb="rec" aria-label="Nova gravação"><svg viewBox="0 0 24 24"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></svg></button></div><div id="mls" hidden><button data-mls="cancel">Cancelar</button><span></span><button data-mls="del" class="dng">Excluir</button></div>
 <div id="mbb" aria-label="Ferramentas"><button class="madd" data-mb="add" aria-label="Adicionar bloco"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span class="mpill"><button data-mb="fmt" aria-label="Formatação"><b>Aa</b></button><button data-mb="check" aria-label="Lista de tarefas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></button><button data-mb="img" aria-label="Imagem"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button><button data-mb="draw" aria-label="Desenho"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button><button data-mb="rec" aria-label="Gravar áudio"><svg viewBox="0 0 24 24"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></svg></button></span></div>
 <main id="mn">
@@ -1619,22 +1642,168 @@ function hydrate(){document.querySelectorAll(':is(#pv,.cmw-c) [data-a]').forEach
 async function attach(f){if(!/^(image|audio)\/|^application\/pdf$/.test(f.type))return;const ext=((f.name.match(/\.(\w+)$/)||[])[1]||f.type.split('/')[1]||'bin').toLowerCase().replace('jpeg','jpg'),name=Date.now().toString(36)+'.'+ext;
  try{await putA(name,f)}catch(e){$('#at').textContent='Falhou';setTimeout(()=>$('#at').textContent='Anexar',2000);return}
  const ed=$('#ed'),p=ed.selectionStart;ed.setRangeText(f.type==='application/pdf'?'\n```pdf '+name+'\n{}\n```\n':f.type[0]==='a'?'\n```audio '+name+'\n[]\n```\n':'\n!['+f.name.replace(/[\[\]()]/g,'')+'](assets/'+name+')\n',p,p,'end');ed.dispatchEvent(new Event('input'))}
-let REC=null;
-async function rec(){const b=$('#rc'),msg=t=>{b.textContent=t;setTimeout(()=>b.textContent='Gravar',2400)};
- if(REC){REC.mr.stop();return}
- if(!window.MediaRecorder||!navigator.mediaDevices)return msg('Sem suporte');
- let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return msg('Microfone indisponível')}
- let mr;try{mr=new MediaRecorder(st)}catch(e){st.getTracks().forEach(t=>t.stop());return msg('Sem suporte')}
- const ch=[];REC={mr,t0:Date.now(),marks:[],ls:null,name:'rec-'+Date.now()+'.'+(mr.mimeType.includes('mp4')?'m4a':'webm')};
- mr.ondataavailable=e=>ch.push(e.data);
- const iv=setInterval(()=>{if(!REC){clearInterval(iv);return}const q=((Date.now()-REC.t0)/1000)|0;b.textContent='● '+(q/60|0)+':'+String(q%60).padStart(2,'0')},500);
- mr.onstop=async()=>{clearInterval(iv);st.getTracks().forEach(t=>t.stop());const R=REC;REC=null;b.textContent='Gravar';if(!R)return;
-  const ed=$('#ed'),p=ed.selectionStart,cl=ed.value.slice(ed.value.lastIndexOf('\n',p-1)+1,p);if(cl.trim()&&R.ls!==null)R.marks.push([R.ls,cl.trim()]);
-  const name=R.name;
-  try{await putA(name,new Blob(ch,{type:mr.mimeType}))}catch(e){return msg('Falhou ao salvar')}
-  ed.setRangeText('\n```audio '+name+'\n'+JSON.stringify(R.marks)+'\n```\n',p,p,'end');ed.dispatchEvent(new Event('input'))};
- try{mr.start()}catch(e){clearInterval(iv);st.getTracks().forEach(t=>t.stop());REC=null;msg('Microfone indisponível')}}
-$('#ed').addEventListener('input',e=>{if(!REC)return;const ed=e.target,p=ed.selectionStart,t=(Date.now()-REC.t0)/1000;
+let REC=null,REC_BUSY=false,REC_IV=0;
+function recElapsed(){if(!REC)return 0;const extra=REC.state==='recording'?(Date.now()-REC.segStart):0;return Math.max(0,(REC.elapsedMs+extra)/1000)}
+function recPickMime(){
+ if(!window.MediaRecorder||typeof MediaRecorder.isTypeSupported!=='function')return{mime:'',ext:'webm'};
+ for(const [m,ext] of [['audio/webm;codecs=opus','webm'],['audio/mp4','m4a'],['audio/webm','webm'],['audio/ogg;codecs=opus','ogg']]){
+  try{if(MediaRecorder.isTypeSupported(m))return{mime:m,ext}}catch(e){}
+ }
+ return{mime:'',ext:'webm'};
+}
+function recPaint(){
+ const b=$('#rc'),mb=document.querySelector('#mbb [data-mb=rec]'),bar=$('#mrec'),tm=$('#mrec-t'),pb=$('#mrec-p'),lv=$('#mrec-live');
+ if(!REC){
+  if(b){b.textContent='Gravar';b.classList.remove('recing','paused')}
+  if(mb)mb.classList.remove('recing','paused');
+  if(bar){bar.hidden=true;bar.classList.remove('paused')}
+  if(lv){lv.hidden=true;lv.textContent=''}
+  return;
+ }
+ const sec=Math.floor(recElapsed()),txt=(sec/60|0)+':'+String(sec%60).padStart(2,'0'),paused=REC.state==='paused';
+ if(b){b.textContent=(paused?'⏸ ':'● ')+txt;b.classList.add('recing');b.classList.toggle('paused',paused)}
+ if(mb){mb.classList.add('recing');mb.classList.toggle('paused',paused)}
+ if(bar){bar.hidden=false;bar.classList.toggle('paused',paused)}
+ if(tm)tm.textContent=txt;
+ if(pb){pb.textContent=paused?'▶ Retomar':'⏸ Pausar';pb.title=paused?'Retomar gravação':'Pausar gravação'}
+ if(lv){const t=(REC.liveText||'').trim();lv.hidden=!t;if(t)lv.textContent=t.slice(-90)}
+}
+function recStartSegment(R){
+ const opts=R.mime?{mimeType:R.mime}:{};
+ let mr;try{mr=new MediaRecorder(R.st,opts)}catch(e){mr=new MediaRecorder(R.st)}
+ R.mr=mr;
+ if(!R.mime&&mr.mimeType){R.mime=mr.mimeType;R.ext=mr.mimeType.includes('mp4')?'m4a':mr.mimeType.includes('ogg')?'ogg':'webm'}
+ mr.ondataavailable=e=>{if(e&&e.data&&e.data.size>0)R.ch.push(e.data)};
+ mr.onerror=e=>{console.error('[rec]',e)};
+ try{mr.start(1000)}catch(e){mr.start()}
+}
+async function rec(){
+ const b=$('#rc'),msg=t=>{if(b){b.textContent=t;setTimeout(()=>{if(!REC&&b)b.textContent='Gravar'},2400)}toast(t)};
+ if(REC_BUSY)return;
+ if(REC){return recStop()}
+ if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Sem suporte para gravação neste aparelho');
+ REC_BUSY=true;
+ let st;
+ try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+ catch(e){
+  try{st=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e2){REC_BUSY=false;return msg('Microfone indisponível (verifique a permissão)')}
+ }
+ const picked=recPickMime(),tsId=Date.now();
+ const R={
+  st,mr:null,ch:[],mime:picked.mime,ext:picked.ext,
+  state:'recording',elapsedMs:0,segStart:Date.now(),t0:Date.now(),
+  marks:[],ls:null,noteId:curId,name:'rec-'+tsId+'.'+picked.ext,
+  pausedBySeg:false,liveText:''
+ };
+ try{recStartSegment(R)}
+ catch(e){st.getTracks().forEach(t=>{try{t.stop()}catch(_){}});REC_BUSY=false;return msg('Não foi possível iniciar o gravador')}
+ REC=R;REC_BUSY=false;
+ clearInterval(REC_IV);
+ REC_IV=setInterval(()=>{if(!REC){clearInterval(REC_IV);REC_IV=0;return}recPaint()},300);
+ recPaint();
+ if(window.AppBus)AppBus.emit('rec:start',R);
+}
+async function recPause(){
+ if(!REC||REC_BUSY)return;
+ const R=REC;
+ if(R.state==='recording'){
+  R.elapsedMs+=Math.max(0,Date.now()-R.segStart);
+  R.state='paused';
+  let nativeOk=false;
+  if(R.mr&&R.mr.state==='recording'&&typeof R.mr.pause==='function'){
+   try{R.mr.pause();nativeOk=R.mr.state==='paused'}catch(e){}
+  }
+  if(!nativeOk){
+   /* fallback universal para Android WebView que não suporta MediaRecorder.pause() */
+   R.pausedBySeg=true;
+   if(R.mr&&R.mr.state!=='inactive'){
+    await new Promise(res=>{
+     let done=false;const fin=()=>{if(done)return;done=true;res()};
+     const t=setTimeout(fin,800);
+     R.mr.onstop=()=>{clearTimeout(t);fin()};
+     try{R.mr.stop()}catch(e){clearTimeout(t);fin()}
+    });
+   }
+   try{R.st.getAudioTracks().forEach(tr=>{tr.enabled=false})}catch(e){}
+  }
+  recPaint();
+  if(window.AppBus)AppBus.emit('rec:pause',R);
+  toast('Gravação pausada');
+ }else if(R.state==='paused'){
+  REC_BUSY=true;
+  try{
+   if(!R.pausedBySeg&&R.mr&&R.mr.state==='paused'&&typeof R.mr.resume==='function'){
+    R.mr.resume();
+   }else{
+    /* garante que o microfone ainda está ativo ou reabre o stream */
+    const live=R.st&&R.st.getAudioTracks().some(tr=>tr.readyState==='live');
+    if(!live){R.st=await navigator.mediaDevices.getUserMedia({audio:true})}
+    else{R.st.getAudioTracks().forEach(tr=>{tr.enabled=true})}
+    R.pausedBySeg=false;
+    recStartSegment(R);
+   }
+   R.segStart=Date.now();
+   R.state='recording';
+  }catch(e){
+   REC_BUSY=false;toast('Não foi possível retomar o microfone');return;
+  }
+  REC_BUSY=false;
+  recPaint();
+  if(window.AppBus)AppBus.emit('rec:resume',R);
+  toast('Gravação retomada');
+ }
+}
+async function recStop(discard){
+ if(!REC||REC_BUSY)return;
+ REC_BUSY=true;
+ const R=REC;
+ if(R.state==='recording')R.elapsedMs+=Math.max(0,Date.now()-R.segStart);
+ clearInterval(REC_IV);REC_IV=0;
+ if(window.AppBus)AppBus.emit('rec:stopping',{R,discard:!!discard});
+ if(R.mr&&R.mr.state!=='inactive'){
+  await new Promise(res=>{
+   let done=false;const fin=()=>{if(done)return;done=true;res()};
+   const wd=setTimeout(fin,1500);
+   R.mr.onstop=()=>{clearTimeout(wd);fin()};
+   try{if(R.mr.state==='paused'&&typeof R.mr.requestData==='function')R.mr.requestData()}catch(_){}
+   try{R.mr.stop()}catch(e){clearTimeout(wd);fin()}
+  });
+ }
+ try{R.st.getTracks().forEach(t=>{try{t.stop()}catch(_){}})}catch(_){}
+ REC=null;REC_BUSY=false;recPaint();
+ if(discard){
+  if(window.AppBus)AppBus.emit('rec:cancel',R);
+  toast('Gravação descartada');
+  return;
+ }
+ const mime=R.mime||(R.ch[0]&&R.ch[0].type)||'audio/webm';
+ const ext=mime.includes('mp4')?'m4a':mime.includes('ogg')?'ogg':(R.ext||'webm');
+ const name=R.name.replace(/\.[a-z0-9]+$/i,'.'+ext);
+ const blob=new Blob(R.ch,{type:mime});
+ if(!blob.size){toast('Nenhum áudio captado');return}
+ try{await putA(name,blob)}catch(e){toast('Falhou ao salvar áudio');return}
+ const ed=$('#ed'),p=ed.selectionStart,cl=ed.value.slice(ed.value.lastIndexOf('\n',p-1)+1,p);
+ if(cl.trim()&&R.ls!==null)R.marks.push([R.ls,cl.trim()]);
+ const blk='\n```audio '+name+'\n'+JSON.stringify(R.marks)+'\n```\n';
+ const target=S.notes.find(x=>x.id===R.noteId)||cur();
+ if(target&&target.id===curId){
+  const v=window.cmView&&cmView();
+  if(v&&document.body.dataset.m!=='read'){
+   const pos=v.state.selection.main.to;
+   v.dispatch({changes:{from:pos,to:pos,insert:blk},selection:{anchor:pos+blk.length},userEvent:'input'});
+  }else{
+   ed.setRangeText(blk,p,p,'end');ed.dispatchEvent(new Event('input'));
+  }
+ }else if(target){
+  target.body=(target.body||'')+blk;target.updated=now();persistNew(target);save();
+ }
+ toast('Áudio salvo');
+ if(window.AppBus)AppBus.emit('rec:saved',{noteId:target?target.id:curId,name,blob,mime,liveText:(R.liveText||'').trim()});
+}
+function recCancel(){return recStop(true)}
+window.rec=rec;window.recPause=recPause;window.recStop=recStop;window.recCancel=recCancel;window.recElapsed=recElapsed;window.recPaint=recPaint;
+$('#ed').addEventListener('input',e=>{if(!REC||REC.state!=='recording')return;const ed=e.target,p=ed.selectionStart,t=recElapsed();
  if(e.inputType==='insertLineBreak'){const pr=ed.value.slice(ed.value.lastIndexOf('\n',p-2)+1,p-1);if(pr.trim())REC.marks.push([+(REC.ls??t).toFixed(1),pr.trim()]);REC.ls=null}
  else if(REC.ls===null&&ed.value.slice(ed.value.lastIndexOf('\n',p-1)+1,p).trim())REC.ls=t});
 $('#fi').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)attach(f)});
@@ -4412,11 +4581,12 @@ function auMove(name,where){const n=cur();if(!n)return;const L=n.body.split('\n'
   const M=rest.slice(0,t).concat([''],B,[''],rest.slice(t));bodySet(n,M.join('\n').replace(/\n{3,}/g,'\n\n'),'Áudio movido')}}
 async function auDel(name){const n=cur();if(!n)return;const L=n.body.split('\n'),r=auRange(L,name);if(!r)return;if(!(await askConfirm('Excluir este áudio da nota?')))return;let e=r[1]+1;if(L[e]!==undefined&&!L[e].trim())e++;
  bodySet(n,L.slice(0,r[0]).concat(L.slice(e)).join('\n'),'Áudio excluído da nota')}
-function auBar(){document.querySelectorAll('.au[data-a]').forEach(a=>{if(a.querySelector(':scope>.aut'))return;a.insertAdjacentHTML('afterbegin','<div class="aut"><span class="aug" title="Arraste para mover o áudio" data-aum="drag">⠿</span><span class="aul">🎙 Áudio</span><span class="sp"></span><button data-aum="sp" title="Velocidade">1×</button><button data-aum="up" title="Mover para cima" aria-label="Mover para cima">↑</button><button data-aum="down" title="Mover para baixo" aria-label="Mover para baixo">↓</button><button data-aum="dl" title="Baixar áudio" aria-label="Baixar">⬇</button><button data-aum="del" class="dng" title="Excluir da nota" aria-label="Excluir da nota">🗑</button></div>')})}
+function auBar(){document.querySelectorAll('.au[data-a]').forEach(a=>{if(a.querySelector(':scope>.aut'))return;a.insertAdjacentHTML('afterbegin','<div class="aut"><span class="aug" title="Arraste para mover o áudio" data-aum="drag">⠿</span><span class="aul">🎙 Áudio</span><span class="sp"></span><button data-aum="ai" class="au-ai-btn" title="Transcrever e organizar com IA">✨ IA</button><button data-aum="sp" title="Velocidade">1×</button><button data-aum="up" title="Mover para cima" aria-label="Mover para cima">↑</button><button data-aum="down" title="Mover para baixo" aria-label="Mover para baixo">↓</button><button data-aum="dl" title="Baixar áudio" aria-label="Baixar">⬇</button><button data-aum="del" class="dng" title="Excluir da nota" aria-label="Excluir da nota">🗑</button></div>')})}
 const _hyd16=hydrate;hydrate=function(){const r=_hyd16.apply(this,arguments);try{auBar()}catch(e){}return r};
 {let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(document.querySelector('.au[data-a]:not(:has(>.aut))'))auBar()})}).observe(document.body,{childList:true,subtree:true});}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.aut [data-aum]');if(!b)return;e.preventDefault();e.stopPropagation();const au=b.closest('.au'),name=au.dataset.a,k=b.dataset.aum;
- if(k==='up'||k==='down')auMove(name,k);else if(k==='del')auDel(name);
+ if(k==='ai'){if(window.VoiceAI&&VoiceAI.openMenu)VoiceAI.openMenu(name,b);else toast('IA de voz indisponível')}
+ else if(k==='up'||k==='down')auMove(name,k);else if(k==='del')auDel(name);
  else if(k==='sp'){const v=au.querySelector('audio'),s=[1,1.25,1.5,2,.75],i=(s.indexOf(v.playbackRate)+1)%s.length;v.playbackRate=s[i];b.textContent=s[i]+'×'}
  else if(k==='dl'){getA(name).then(bl=>{if(!bl)return toast('Arquivo não encontrado');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=(cur()&&cur().title||'audio')+'-'+name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800)})}},true);
 (function(){let d=null,line=null;const ind=document.createElement('div');ind.id='audrop';document.body.appendChild(ind);ind.hidden=true;
@@ -5805,7 +5975,9 @@ if(!UI.st)UI.st='vidro';
   else if(a==='check'){const v0=V();if(v0){const l0=v0.state.doc.lineAt(v0.state.selection.main.head);if(/^(#{1,6}\s|>|\||```)/.test(l0.text))v0.dispatch({changes:{from:l0.to,insert:'\n'},selection:{anchor:l0.to+1}})}cmCmd('blk:check');const v=V();if(v){const ln=v.state.doc.lineAt(v.state.selection.main.head);v.dispatch({selection:{anchor:ln.to}});v.focus()}}
   else if(a==='img')$('#at').click();
   else if(a==='draw')$('#ad').click();
-  else if(a==='rec'){rec();let t0=Date.now();clearInterval(window.__mrI);setTimeout(()=>{window.__mrI=setInterval(()=>{const on=!!REC;b.classList.toggle('recing',on);$('#mrec').hidden=!on;if(on){const s=Math.floor((Date.now()-(REC.t0||t0))/1000);$('#mrec span').textContent='Gravando '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}else{clearInterval(window.__mrI);const tx=$('#rc').textContent;if(tx&&tx!=='Gravar')toast(tx)}},300)},150)}});
+  else if(a==='rec'){if(!REC)rec();else recPause()}});
+ $('#mrec').addEventListener('click',e=>{const b=e.target.closest('[data-rcact]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const k=b.dataset.rcact;if(k==='pause')recPause();else if(k==='stop')recStop(false);else if(k==='cancel')recCancel()});
  document.addEventListener('click',e=>{if(!e.target.closest('#mm')&&!e.target.closest('[data-mt=more]')){const m=$('#mm');if(m)m.classList.remove('mmo')}},true);
  setTimeout(hist,800)})();
 
@@ -6307,6 +6479,456 @@ boot();
   backlinksFor,
   jumpToLine,
   stats:()=>({indexed:CACHE.size,hits:STATS.hits,misses:STATS.misses,rebuilds:STATS.rebuilds,backlinkTargets:BLREV.size})
+ };
+})();
+
+/* >>> web/js/13-voice-ai.js */
+/* ===== IA de Voz: Transcrição e Organização (Gemini Free + IA Local / Offline) ===== */
+(function(){
+ const KEY='ln:voiceai';
+ const DEF={
+  provider:'gemini',         /* 'gemini' | 'device' | 'local' */
+  geminiKey:'',
+  geminiModel:'gemini-2.5-flash',
+  lang:'pt-BR',
+  mode:'organize',           /* 'organize' | 'transcribe' */
+  auto:true,
+  liveSpeech:true,
+  whisperUrl:'',
+  ollamaUrl:'http://127.0.0.1:11434',
+  ollamaModel:'llama3.2'
+ };
+ let CFG={...DEF};
+ try{CFG={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+ const saveCfg=()=>{try{localStorage.setItem(KEY,JSON.stringify(CFG))}catch(e){}};
+
+ /* ---- helpers base64 & HTTP (usa http_req do Tauri sem CORS, ou fetch no navegador) ---- */
+ function u8ToB64(u8){
+  let s='',C=0x8000;
+  for(let i=0;i<u8.length;i+=C)s+=String.fromCharCode.apply(null,u8.subarray(i,i+C));
+  return btoa(s);
+ }
+ function b64ToStr(b64){
+  const bin=atob(b64||''),u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(u8);
+ }
+ function strToB64(s){return u8ToB64(new TextEncoder().encode(s))}
+ async function blobToB64(blob){return u8ToB64(new Uint8Array(await blob.arrayBuffer()))}
+
+ async function httpJson(url,headers,obj){
+  const bodyStr=obj==null?null:JSON.stringify(obj);
+  if(typeof TA!=='undefined'&&TA&&typeof inv==='function'){
+   const r=await inv('http_req',{method:obj==null?'GET':'POST',url,headers:{'Content-Type':'application/json',...(headers||{})},body:bodyStr==null?null:strToB64(bodyStr)});
+   const txt=b64ToStr(r.body);
+   let json=null;try{json=JSON.parse(txt)}catch(_){}
+   return{status:r.status,text:txt,json};
+  }
+  const rs=await fetch(url,{method:obj==null?'GET':'POST',headers:{'Content-Type':'application/json',...(headers||{})},body:bodyStr});
+  const txt=await rs.text();
+  let json=null;try{json=JSON.parse(txt)}catch(_){}
+  return{status:rs.status,text:txt,json};
+ }
+
+ async function httpMultipart(url,fieldName,filename,blob,extraFields){
+  const bnd='----MrgVoice'+Date.now().toString(36);
+  const enc=new TextEncoder();
+  const parts=[];
+  for(const [k,v] of Object.entries(extraFields||{})){
+   parts.push(enc.encode('--'+bnd+'\r\nContent-Disposition: form-data; name="'+k+'"\r\n\r\n'+String(v)+'\r\n'));
+  }
+  const mime=blob.type||'audio/webm';
+  parts.push(enc.encode('--'+bnd+'\r\nContent-Disposition: form-data; name="'+fieldName+'"; filename="'+filename+'"\r\nContent-Type: '+mime+'\r\n\r\n'));
+  parts.push(new Uint8Array(await blob.arrayBuffer()));
+  parts.push(enc.encode('\r\n--'+bnd+'--\r\n'));
+  const total=parts.reduce((a,p)=>a+p.length,0);
+  const merged=new Uint8Array(total);let off=0;
+  for(const p of parts){merged.set(p,off);off+=p.length}
+  const ct='multipart/form-data; boundary='+bnd;
+  if(typeof TA!=='undefined'&&TA&&typeof inv==='function'){
+   const r=await inv('http_req',{method:'POST',url,headers:{'Content-Type':ct},body:u8ToB64(merged)});
+   const txt=b64ToStr(r.body);
+   let json=null;try{json=JSON.parse(txt)}catch(_){}
+   return{status:r.status,text:txt,json};
+  }
+  const rs=await fetch(url,{method:'POST',headers:{'Content-Type':ct},body:merged});
+  const txt=await rs.text();
+  let json=null;try{json=JSON.parse(txt)}catch(_){}
+  return{status:rs.status,text:txt,json};
+ }
+
+ /* ---- Ditado ao vivo local do aparelho (Web Speech API) sincronizado com gravador ---- */
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+ let srObj=null,srActive=false,srFinal='';
+ function srStop(){
+  srActive=false;
+  if(srObj){try{srObj.onend=null;srObj.onerror=null;srObj.stop()}catch(_){}srObj=null}
+ }
+ function srStart(R){
+  if(!SR||(!CFG.liveSpeech&&CFG.provider!=='device'))return;
+  srStop();
+  srActive=true;
+  if(!R._srInit){srFinal='';R._srInit=true}
+  try{
+   const r=new SR();
+   r.lang=CFG.lang==='auto'?(UI.lang==='en'?'en-US':'pt-BR'):CFG.lang;
+   r.continuous=true;r.interimResults=true;
+   r.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+     const tx=(e.results[i][0]&&e.results[i][0].transcript)||'';
+     if(e.results[i].isFinal)srFinal+=(srFinal?' ':'')+tx.trim();
+     else interim+=tx;
+    }
+    if(REC){REC.liveText=(srFinal+(interim?' '+interim.trim():'')).trim();if(typeof recPaint==='function')recPaint()}
+   };
+   r.onerror=e=>{if(e&&e.error==='not-allowed')srActive=false};
+   r.onend=()=>{if(srActive&&REC&&REC.state==='recording'){setTimeout(()=>{if(srActive&&REC&&REC.state==='recording')srStart(REC)},250)}};
+   srObj=r;r.start();
+  }catch(_){srActive=false}
+ }
+
+ if(window.AppBus){
+  AppBus.on('rec:start',R=>srStart(R));
+  AppBus.on('rec:pause',()=>srStop());
+  AppBus.on('rec:resume',R=>srStart(R));
+  AppBus.on('rec:stopping',()=>srStop());
+  AppBus.on('rec:cancel',()=>srStop());
+  AppBus.on('rec:saved',d=>{
+   if(!d||!d.name)return;
+   if(!CFG.auto)return;
+   const canGemini=CFG.provider==='gemini'&&CFG.geminiKey.trim().length>10;
+   const canLocal=CFG.provider==='local'&&(CFG.whisperUrl.trim()||(d.liveText&&CFG.ollamaUrl.trim()));
+   const canDevice=!!d.liveText;
+   if(canGemini||canLocal||canDevice){
+    setTimeout(()=>processAudio(d.name,{mode:CFG.mode,noteId:d.noteId,blob:d.blob,liveText:d.liveText,silentSetup:true}),350);
+   }
+  });
+ }
+
+ /* ---- Organizador local 100% offline (sem chave, sem internet) ---- */
+ function organizeLocal(rawText,mode){
+  const cleanTxt=String(rawText||'').replace(/\s+/g,' ').trim();
+  if(!cleanTxt)return '';
+  /* capitaliza início e separa sentenças */
+  const parts=cleanTxt.split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
+  const sents=parts.length>1?parts:cleanTxt.split(/\s*(?:,|;|\b(?:então|daí|além disso|também|outro ponto|depois)\b)\s+/i).map(s=>s.trim()).filter(s=>s.length>8);
+  const cap=s=>s?s[0].toUpperCase()+s.slice(1)+(/[.!?]$/.test(s)?'':'.'):'';
+  const norm=sents.map(cap);
+  if(mode==='transcribe')return norm.join(' ');
+
+  const taskRe=/\b(preciso|precisamos|tenho que|temos que|lembrar de|não esquecer|fazer|enviar|mandar|comprar|agendar|marcar|estudar|revisar|entregar|pagar|ligar|falar com|verificar|corrigir|preparar|need to|remember to|todo|must)\b/i;
+  const tasks=[],points=[];
+  for(const s of norm){
+   if(taskRe.test(s))tasks.push(s);
+   else points.push(s);
+  }
+  const summary=norm.slice(0,2).join(' ');
+  const out=['### 📝 Resumo (Local)',summary];
+  if(points.length){
+   out.push('','### 📌 Pontos principais',...points.slice(0,8).map(p=>'- '+p));
+  }
+  if(tasks.length){
+   out.push('','### ✅ Ações detectadas',...tasks.map(t=>'- [ ] '+t));
+  }
+  out.push('','<details><summary>Transcrição completa</summary>','',norm.join(' '),'</details>');
+  return out.join('\n');
+ }
+
+ /* ---- Prompt para Gemini Free e Ollama ---- */
+ function buildPrompt(mode,lang,extraText){
+  const idioma=lang==='en-US'?'inglês':lang==='auto'?'no mesmo idioma falado no áudio':'português do Brasil';
+  if(mode==='transcribe'){
+   return 'Transcreva com fidelidade o áudio '+idioma+'. Corrija apenas pontuação, parágrafos e hesitações ("ãh", "né") sem inventar informações. Responda apenas com a transcrição limpa em Markdown.'+(extraText?'\n\nTexto:\n'+extraText:'');
+  }
+  return 'Ouça o áudio (ou leia o texto) e responda em '+idioma+' usando Markdown limpo e bem estruturado com exatamente estas seções:\n'+
+   '### 📝 Resumo\n(2 a 4 frases claras com a ideia central)\n\n'+
+   '### 📌 Pontos principais\n(lista com marcadores objetivos)\n\n'+
+   '### ✅ Ações e tarefas\n(itens acionáveis em formato "- [ ] tarefa", omita esta seção se não houver tarefas)\n\n'+
+   '<details><summary>Transcrição completa</summary>\n\n(transcrição fiel, pontuada e dividida em parágrafos)\n\n</details>\n'+
+   'Não adicione comentários extras fora dessa estrutura.'+(extraText?'\n\nTexto captado:\n'+extraText:'');
+ }
+
+ /* ---- Gemini Free (Google AI Studio — multimodal nativo de áudio) ---- */
+ async function runGemini(blob,mode){
+  const key=CFG.geminiKey.trim();
+  if(!key)throw new Error('Configure sua chave gratuita do Gemini em Configurações → IA de Voz.');
+  if(blob.size>18*1024*1024)throw new Error('Áudio acima de 18 MB. Divida em gravações mais curtas.');
+  const b64=await blobToB64(blob);
+  const rawMime=(blob.type||'audio/webm').split(';')[0].trim()||'audio/webm';
+  const model=CFG.geminiModel||'gemini-2.5-flash';
+  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
+  const payload={
+   contents:[{
+    role:'user',
+    parts:[
+     {text:buildPrompt(mode,CFG.lang,'')},
+     {inlineData:{mimeType:rawMime,data:b64}}
+    ]
+   }],
+   generationConfig:{temperature:0.2}
+  };
+  const r=await httpJson(url,{},payload);
+  if(r.status===429)throw new Error('Limite gratuito do Gemini atingido no momento. Aguarde 1 minuto ou troque para gemini-2.5-flash-lite.');
+  if(r.status===400||r.status===403)throw new Error('Chave do Gemini inválida ou sem permissão ('+r.status+'). Verifique em aistudio.google.com/apikey.');
+  if(r.status>=300){
+   const em=r.json&&r.json.error&&r.json.error.message?r.json.error.message:('Erro HTTP '+r.status);
+   throw new Error('Gemini: '+em);
+  }
+  const parts=r.json&&r.json.candidates&&r.json.candidates[0]&&r.json.candidates[0].content&&r.json.candidates[0].content.parts;
+  const txt=Array.isArray(parts)?parts.map(p=>p.text||'').join('\n').trim():'';
+  if(!txt)throw new Error('O Gemini não retornou texto para este áudio.');
+  return txt;
+ }
+
+ /* ---- Servidor Local: Whisper (whisper.cpp / OpenAI compat) + Ollama ---- */
+ async function runLocalServer(blob,name,mode,liveText){
+  let transcript=liveText||'';
+  const wUrl=CFG.whisperUrl.trim();
+  if(wUrl){
+   const isCpp=/\/inference\/?$/i.test(wUrl);
+   const fields=isCpp?{response_format:'json',language:CFG.lang==='auto'?'auto':CFG.lang.slice(0,2)}:{model:'whisper-1',language:CFG.lang==='auto'?'':CFG.lang.slice(0,2)};
+   const r=await httpMultipart(wUrl,'file',name||'audio.webm',blob,fields);
+   if(r.status>=300)throw new Error('Whisper local retornou HTTP '+r.status);
+   transcript=(r.json&&r.json.text)||r.text||'';
+   transcript=transcript.trim();
+  }
+  if(!transcript)throw new Error('Configure a URL do Whisper local ou ative o ditado ao vivo em Configurações → IA de Voz.');
+  if(mode==='transcribe')return transcript;
+  const oUrl=CFG.ollamaUrl.trim().replace(/\/+$/,'');
+  if(!oUrl)return organizeLocal(transcript,mode);
+  const r=await httpJson(oUrl+'/api/chat',{},{
+   model:CFG.ollamaModel.trim()||'llama3.2',
+   stream:false,
+   messages:[{role:'user',content:buildPrompt('organize',CFG.lang,transcript)}]
+  });
+  if(r.status>=300)return organizeLocal(transcript,mode);
+  const out=(r.json&&r.json.message&&r.json.message.content)||'';
+  return out.trim()||organizeLocal(transcript,mode);
+ }
+
+ /* ---- Inserir resultado organizado logo abaixo do bloco ```audio NAME ... ``` ---- */
+ function upsertResultBelowAudio(noteId,audioName,markdown){
+  const n=S.notes.find(x=>x.id===noteId)||cur();
+  if(!n)return false;
+  const L=n.body.split('\n');
+  const rng=typeof auRange==='function'?auRange(L,audioName):null;
+  const startMark='<!-- voice-ai:'+audioName+' -->';
+  const endMark='<!-- /voice-ai:'+audioName+' -->';
+  const block=[startMark,markdown.trim(),endMark];
+  const oldA=L.indexOf(startMark),oldB=oldA>=0?L.indexOf(endMark,oldA):-1;
+  let nextLines;
+  if(oldA>=0&&oldB>=oldA){
+   nextLines=L.slice(0,oldA).concat(block,L.slice(oldB+1));
+  }else if(rng){
+   nextLines=L.slice(0,rng[1]+1).concat([''],block,[''],L.slice(rng[1]+1));
+  }else{
+   nextLines=L.concat([''],block,['']);
+  }
+  const nb=nextLines.join('\n').replace(/\n{3,}/g,'\n\n');
+  if(typeof bodySet==='function')bodySet(n,nb,'Transcrição inserida na nota');
+  else{n.body=nb;n.updated=now();if(n.id===curId){$('#ed').value=nb;renderPV()}persistNew(n);save();toast('Transcrição inserida na nota')}
+  return true;
+ }
+
+ /* ---- Pipeline principal ---- */
+ async function processAudio(name,opts){
+  opts=opts||{};
+  const mode=opts.mode||CFG.mode||'organize';
+  const noteId=opts.noteId||curId;
+  const btn=opts.btn||null;
+  const oldBtnTxt=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='⏳ IA…'}
+  try{
+   let blob=opts.blob||null;
+   if(!blob&&typeof getA==='function')blob=await getA(name);
+   let result='';
+   const prov=opts.forceProvider||CFG.provider;
+   if(prov==='gemini'){
+    if(!CFG.geminiKey.trim()){
+     if(opts.liveText){
+      result=organizeLocal(opts.liveText,mode);
+     }else{
+      if(!opts.silentSetup){toast('Adicione sua chave gratuita do Gemini em Configurações → IA de Voz');stOpen('voiceai')}
+      return null;
+     }
+    }else{
+     if(!blob)throw new Error('Arquivo de áudio não encontrado.');
+     toast('Gemini transcrevendo áudio…');
+     result=await runGemini(blob,mode);
+    }
+   }else if(prov==='local'){
+    if(!blob&&!opts.liveText)throw new Error('Arquivo de áudio não encontrado.');
+    toast('Processando com IA local…');
+    result=await runLocalServer(blob,name,mode,opts.liveText||'');
+   }else{
+    /* 'device': ditado ao vivo + organizador local 100% offline */
+    let raw=(opts.liveText||'').trim();
+    if(!raw){
+     const typed=await askText('Cole ou digite a transcrição para organizar offline','');
+     if(!typed||!typed.trim())return null;
+     raw=typed.trim();
+    }
+    result=organizeLocal(raw,mode);
+   }
+   if(result)upsertResultBelowAudio(noteId,name,result);
+   return result;
+  }catch(err){
+   console.error('[VoiceAI]',err);
+   toast(err&&err.message?err.message:'Erro ao processar áudio com IA');
+   return null;
+  }finally{
+   if(btn){btn.disabled=false;btn.textContent=oldBtnTxt||'✨ IA'}
+  }
+ }
+
+ /* ---- Menu de ações ao tocar em "✨ IA" num bloco de áudio ---- */
+ function openMenu(name,anchorBtn){
+  const provLabel=CFG.provider==='gemini'?(CFG.geminiKey.trim()?'Gemini Free ('+CFG.geminiModel+')':'Gemini Free (sem chave)')
+   :CFG.provider==='local'?'Servidor Local (Whisper/Ollama)':'Local offline (aparelho)';
+  const html='<div class="shl">Motor atual: <b>'+esc(provLabel)+'</b></div>'+
+   '<div class="shg">'+
+   '<button data-va="org">✨ Transcrever e organizar (resumo, pontos e tarefas)</button>'+
+   '<button data-va="tr">📝 Apenas transcrever o áudio</button>'+
+   '<button data-va="off">🧠 Organizar texto manualmente (100% offline)</button>'+
+   '<button data-va="cfg">⚙️ Configurar Gemini Free ou IA Local…</button>'+
+   '</div>';
+  const m=typeof sheet==='function'?sheet('vaim','IA de Voz',html):modal('vaim','<div class="teh"><b>IA de Voz</b><button data-shx>×</button></div>'+html);
+  m.onclick=e=>{
+   if(e.target===m||e.target.closest('[data-shx]')){m.hidden=true;return}
+   const b=e.target.closest('[data-va]');if(!b)return;
+   m.hidden=true;
+   const a=b.dataset.va;
+   if(a==='org')processAudio(name,{mode:'organize',btn:anchorBtn});
+   else if(a==='tr')processAudio(name,{mode:'transcribe',btn:anchorBtn});
+   else if(a==='off')processAudio(name,{mode:'organize',forceProvider:'device',btn:anchorBtn});
+   else if(a==='cfg'){if(typeof stOpen==='function')stOpen('voiceai')}
+  };
+ }
+
+ /* ---- Teste rápido da conexão Gemini Free / Ollama ---- */
+ async function testConnection(stEl){
+  if(stEl){stEl.className='vai-st';stEl.textContent='Testando conexão…'}
+  try{
+   if(CFG.provider==='gemini'){
+    const key=CFG.geminiKey.trim();
+    if(!key)throw new Error('Informe sua chave API gratuita do Gemini primeiro.');
+    const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(CFG.geminiModel||'gemini-2.5-flash')+':generateContent?key='+encodeURIComponent(key);
+    const r=await httpJson(url,{},{contents:[{role:'user',parts:[{text:'Responda apenas OK'}]}]});
+    if(r.status>=300)throw new Error('HTTP '+r.status+': '+((r.json&&r.json.error&&r.json.error.message)||'chave inválida'));
+    if(stEl){stEl.className='vai-st ok';stEl.textContent='✓ Conectado ao Gemini Free ('+CFG.geminiModel+')!'}
+   }else if(CFG.provider==='local'){
+    const oUrl=CFG.ollamaUrl.trim().replace(/\/+$/,'');
+    if(!oUrl)throw new Error('Informe a URL do Ollama ou Whisper local.');
+    const r=await httpJson(oUrl+'/api/tags',{},null);
+    if(r.status>=300)throw new Error('Ollama respondeu HTTP '+r.status);
+    const cnt=(r.json&&Array.isArray(r.json.models))?r.json.models.length:0;
+    if(stEl){stEl.className='vai-st ok';stEl.textContent='✓ Ollama local conectado ('+cnt+' modelo(s) instalado(s))!'}
+   }else{
+    if(stEl){stEl.className='vai-st ok';stEl.textContent='✓ Modo local offline pronto ('+(SR?'ditado ao vivo disponível neste aparelho':'organizador de texto offline pronto')+').'}
+   }
+  }catch(e){
+   if(stEl){stEl.className='vai-st err';stEl.textContent='✕ '+(e&&e.message||'Falha na conexão')}
+  }
+ }
+
+ /* ---- Aba "IA de Voz" nas Configurações (via AppReg) ---- */
+ function renderSettings(){
+  const p=CFG.provider;
+  let h='<h2>IA de Voz (Transcrição e Organização)</h2>'+
+   '<p class="mu">Transcreva suas gravações de voz e transforme em resumo, pontos principais e lista de tarefas automaticamente.</p>'+
+   stRow('Motor de IA','Escolha entre Gemini gratuito (melhor qualidade para áudio no celular e PC) ou IA 100% local.',
+    '<select data-vai="provider">'+
+     '<option value="gemini"'+(p==='gemini'?' selected':'')+'>Gemini Free (Google AI Studio — recomendado)</option>'+
+     '<option value="device"'+(p==='device'?' selected':'')+'>Local do aparelho (ditado ao vivo + organizador offline)</option>'+
+     '<option value="local"'+(p==='local'?' selected':'')+'>Servidor local (Whisper + Ollama na sua máquina/rede)</option>'+
+    '</select>');
+
+  if(p==='gemini'){
+   h+='<div class="vai-hint"><b>Como pegar sua chave gratuita do Gemini (30 segundos):</b><br>1. Acesse <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> com sua conta Google.<br>2. Clique em <b>Create API key</b>, copie e cole abaixo. Ela fica salva apenas neste aparelho.</div>'+
+    stRow('Chave API do Gemini (gratuita)','Usada só para enviar o áudio quando você pedir transcrição.',
+     '<div class="vai-krow"><input type="password" id="vai-gkey" data-vai="geminiKey" value="'+esc(CFG.geminiKey)+'" placeholder="AIzaSy…"><button type="button" class="stb" data-vaia="showk">👁</button></div>')+
+    stRow('Modelo Gemini','Flash é o padrão gratuito mais equilibrado; Flash-Lite tem cota diária ainda maior.',
+     '<select data-vai="geminiModel">'+
+      '<option value="gemini-2.5-flash"'+(CFG.geminiModel==='gemini-2.5-flash'?' selected':'')+'>gemini-2.5-flash (padrão)</option>'+
+      '<option value="gemini-2.5-flash-lite"'+(CFG.geminiModel==='gemini-2.5-flash-lite'?' selected':'')+'>gemini-2.5-flash-lite (mais rápido / maior cota)</option>'+
+      '<option value="gemini-2.0-flash"'+(CFG.geminiModel==='gemini-2.0-flash'?' selected':'')+'>gemini-2.0-flash</option>'+
+     '</select>');
+  }else if(p==='local'){
+   h+='<div class="vai-hint"><b>100% local e privado:</b> aponte para um servidor <b>whisper.cpp</b> (<code>/inference</code> ou <code>/v1/audio/transcriptions</code>) e/ou <b>Ollama</b> rodando no PC ou na rede local Wi-Fi.</div>'+
+    stRow('URL do Whisper local (opcional)','Ex.: http://127.0.0.1:8080/inference',
+     '<input type="text" data-vai="whisperUrl" value="'+esc(CFG.whisperUrl)+'" placeholder="http://127.0.0.1:8080/inference" style="width:240px">')+
+    stRow('URL do Ollama local','Ex.: http://127.0.0.1:11434 (ou IP do PC no Wi-Fi)',
+     '<input type="text" data-vai="ollamaUrl" value="'+esc(CFG.ollamaUrl)+'" placeholder="http://127.0.0.1:11434" style="width:240px">')+
+    stRow('Modelo no Ollama','Ex.: llama3.2, qwen2.5, gemma3',
+     '<input type="text" data-vai="ollamaModel" value="'+esc(CFG.ollamaModel)+'" placeholder="llama3.2" style="width:180px">');
+  }else{
+   h+='<div class="vai-hint"><b>Modo 100% offline no aparelho:</b> usa o reconhecimento de fala do sistema enquanto você grava ('+(SR?'suportado neste navegador/aparelho':'não disponível neste WebView — você ainda pode colar texto para organizar')+') e estrutura automaticamente em resumo, tópicos e tarefas sem precisar de chave API.</div>';
+  }
+
+  h+=stRow('Formato padrão','Como a gravação entra na nota.',
+    '<select data-vai="mode">'+
+     '<option value="organize"'+(CFG.mode==='organize'?' selected':'')+'>Resumo + Pontos + Tarefas + Transcrição</option>'+
+     '<option value="transcribe"'+(CFG.mode==='transcribe'?' selected':'')+'>Apenas transcrição limpa</option>'+
+    '</select>')+
+   stRow('Idioma das gravações','',
+    '<select data-vai="lang">'+
+     '<option value="pt-BR"'+(CFG.lang==='pt-BR'?' selected':'')+'>Português (Brasil)</option>'+
+     '<option value="en-US"'+(CFG.lang==='en-US'?' selected':'')+'>English</option>'+
+     '<option value="auto"'+(CFG.lang==='auto'?' selected':'')+'>Automático</option>'+
+    '</select>')+
+   stRow('Transcrever automaticamente ao parar','Ao encerrar uma gravação de voz, já inicia a IA e insere o resumo abaixo do áudio.',
+    '<label class="sw"><input type="checkbox" data-vai="auto"'+(CFG.auto?' checked':'')+'><i></i></label>')+
+   stRow('Ditado ao vivo enquanto grava','Mostra legenda ao vivo usando a voz do aparelho (funciona junto com o gravador).',
+    '<label class="sw"><input type="checkbox" data-vai="liveSpeech"'+(CFG.liveSpeech?' checked':'')+'><i></i></label>')+
+   stRow('Conexão','','<button type="button" class="stb" data-vaia="test">Testar conexão</button><div id="vai-st" class="vai-st"></div>');
+  return h;
+ }
+
+ document.addEventListener('change',e=>{
+  const t=e.target;if(!t||!t.dataset||!t.dataset.vai)return;
+  const k=t.dataset.vai;
+  CFG[k]=t.type==='checkbox'?t.checked:t.value;
+  saveCfg();
+  if(k==='provider'&&typeof stRefresh==='function')stRefresh();
+ });
+ document.addEventListener('input',e=>{
+  const t=e.target;if(!t||!t.dataset||!t.dataset.vai||t.type==='checkbox'||t.tagName==='SELECT')return;
+  CFG[t.dataset.vai]=t.value;
+  saveCfg();
+ });
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-vaia]');if(!b)return;
+  const a=b.dataset.vaia;
+  if(a==='showk'){const inp=$('#vai-gkey');if(inp)inp.type=inp.type==='password'?'text':'password'}
+  else if(a==='test'){testConnection($('#vai-st'))}
+ });
+
+ if(window.AppReg){
+  AppReg.addSettingsPage(
+   'voiceai',
+   'IA de Voz',
+   '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/>',
+   renderSettings,
+   'editor'
+  );
+ }
+
+ if(typeof CMDS==='function'){
+  const _c=CMDS;
+  CMDS=()=>_c().concat([
+   ['IA de Voz: configurar Gemini Free / Local…',()=>stOpen('voiceai')],
+   ['Gravar voz (iniciar / pausar)',()=>{if(!REC)rec();else recPause()}]
+  ]);
+ }
+
+ window.VoiceAI={
+  getConfig:()=>({...CFG}),
+  setConfig:patch=>{CFG={...CFG,...patch};saveCfg()},
+  organizeLocal,
+  processAudio,
+  openMenu,
+  testConnection
  };
 })();
 </script>

@@ -245,7 +245,9 @@ if(!UI.st)UI.st='vidro';
   else if(a==='check'){const v0=V();if(v0){const l0=v0.state.doc.lineAt(v0.state.selection.main.head);if(/^(#{1,6}\s|>|\||```)/.test(l0.text))v0.dispatch({changes:{from:l0.to,insert:'\n'},selection:{anchor:l0.to+1}})}cmCmd('blk:check');const v=V();if(v){const ln=v.state.doc.lineAt(v.state.selection.main.head);v.dispatch({selection:{anchor:ln.to}});v.focus()}}
   else if(a==='img')$('#at').click();
   else if(a==='draw')$('#ad').click();
-  else if(a==='rec'){rec();let t0=Date.now();clearInterval(window.__mrI);setTimeout(()=>{window.__mrI=setInterval(()=>{const on=!!REC;b.classList.toggle('recing',on);$('#mrec').hidden=!on;if(on){const s=Math.floor((Date.now()-(REC.t0||t0))/1000);$('#mrec span').textContent='Gravando '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}else{clearInterval(window.__mrI);const tx=$('#rc').textContent;if(tx&&tx!=='Gravar')toast(tx)}},300)},150)}});
+  else if(a==='rec'){if(!REC)rec();else recPause()}});
+ $('#mrec').addEventListener('click',e=>{const b=e.target.closest('[data-rcact]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const k=b.dataset.rcact;if(k==='pause')recPause();else if(k==='stop')recStop(false);else if(k==='cancel')recCancel()});
  document.addEventListener('click',e=>{if(!e.target.closest('#mm')&&!e.target.closest('[data-mt=more]')){const m=$('#mm');if(m)m.classList.remove('mmo')}},true);
  setTimeout(hist,800)})();
 
