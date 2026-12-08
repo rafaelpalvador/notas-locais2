@@ -522,8 +522,41 @@ def run_mobile_tests(browser, url: str):
     assert_true(rec_res["hasAiBtn"], f"Botão ✨ IA não apareceu no bloco de áudio: {rec_res}")
     assert_true(rec_res["hasSettingsTab"], f"Aba Configurações → IA de Voz não registrada: {rec_res}")
 
+    # 3. Gemini Free: recuperação automática de HTTP 404 (modelo descontinuado -> descobre e usa gemini-3.5-flash-lite)
+    gem_res = page.evaluate("""async () => {
+      const origFetch = window.fetch;
+      window.fetch = async (url) => {
+        if (String(url).includes('/v1beta/models?')) {
+          return new Response(JSON.stringify({
+            models: [
+              { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
+              { name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] },
+              { name: 'models/embedding-001', supportedGenerationMethods: ['embedContent'] }
+            ]
+          }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        if (String(url).includes('gemini-2.5-flash-lite:generateContent')) {
+          return new Response(JSON.stringify({ error: { message: 'This model models/gemini-2.5-flash-lite is no longer available' } }), { status: 404 });
+        }
+        if (String(url).includes('gemini-3.5-flash-lite:generateContent')) {
+          return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'OK' }] } }] }), { status: 200 });
+        }
+        return new Response('{}', { status: 404 });
+      };
+      try {
+        VoiceAI.setConfig({ provider: 'gemini', geminiKey: 'AIzaSyTESTKEY123456', geminiModel: 'gemini-2.5-flash-lite', geminiResolved: '' });
+        const stEl = document.createElement('div');
+        await VoiceAI.testConnection(stEl);
+        return { text: stEl.textContent, ok: stEl.classList.contains('ok'), cfg: VoiceAI.getConfig() };
+      } finally {
+        window.fetch = origFetch;
+      }
+    }""")
+    assert_true(gem_res["ok"] and "gemini-3.5-flash-lite" in gem_res["text"], f"Fallback automático 404 do Gemini falhou: {gem_res}")
+    assert_eq(gem_res["cfg"]["geminiModel"], "gemini-3.5-flash-lite", "Modelo salvo deve migrar automaticamente para gemini-3.5-flash-lite")
+
     assert_eq(errors, [], f"Erros no console/página (Mobile): {errors}")
-    print("  ✓ Mobile: layout, gravador (pausar/retomar/parar + fallback Android) e IA de Voz validados")
+    print("  ✓ Mobile: layout, gravador (pausar/retomar/parar + fallback Android), IA de Voz e auto-fallback Gemini 404 validados")
     ctx.close()
 
 

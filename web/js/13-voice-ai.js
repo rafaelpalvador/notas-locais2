@@ -4,7 +4,9 @@
  const DEF={
   provider:'gemini',         /* 'gemini' | 'device' | 'local' */
   geminiKey:'',
-  geminiModel:'gemini-2.5-flash',
+  geminiModel:'auto',
+  geminiResolved:'',
+  geminiModels:[],
   lang:'pt-BR',
   mode:'organize',           /* 'organize' | 'transcribe' */
   auto:true,
@@ -13,9 +15,19 @@
   ollamaUrl:'http://127.0.0.1:11434',
   ollamaModel:'llama3.2'
  };
+ const GEMINI_PRESETS=[
+  ['auto','Automático (melhor gratuito disponível)'],
+  ['gemini-3.5-flash-lite','gemini-3.5-flash-lite (gratuito · mais rápido)'],
+  ['gemini-3.8-flash','gemini-3.8-flash (mais inteligente)'],
+  ['gemini-3.6-flash','gemini-3.6-flash'],
+  ['gemini-4-hydrogen','gemini-4-hydrogen (gratuito)'],
+  ['gemini-3.1-flash-lite','gemini-3.1-flash-lite']
+ ];
  let CFG={...DEF};
  try{CFG={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
  const saveCfg=()=>{try{localStorage.setItem(KEY,JSON.stringify(CFG))}catch(e){}};
+ /* migra automaticamente modelos descontinuados (2.5/2.0/1.5) para descoberta automática */
+ if(/^gemini-(?:1\.5|2\.0|2\.5)-/i.test(CFG.geminiModel||'')){CFG.geminiModel='auto';CFG.geminiResolved='';saveCfg()}
 
  /* ---- helpers base64 & HTTP (usa http_req do Tauri sem CORS, ou fetch no navegador) ---- */
  function u8ToB64(u8){
@@ -164,15 +176,79 @@
    'Não adicione comentários extras fora dessa estrutura.'+(extraText?'\n\nTexto captado:\n'+extraText:'');
  }
 
- /* ---- Gemini Free (Google AI Studio — multimodal nativo de áudio) ---- */
+ /* ---- Gemini Free (Google AI Studio — descoberta automática + multimodal nativo) ---- */
+ function rankGeminiModel(id){
+  const s=id.toLowerCase();
+  let sc=0;
+  /* prioriza modelos gratuitos Flash-Lite / Flash / Hydrogen mais recentes */
+  if(s.includes('flash-lite'))sc+=300;
+  else if(s.includes('flash'))sc+=250;
+  else if(s.includes('hydrogen'))sc+=240;
+  else if(s.includes('pro'))sc+=120;
+  if(s.includes('preview')||s.includes('exp'))sc-=40;
+  const vm=s.match(/gemini-(\d+)(?:\.(\d+))?/);
+  if(vm)sc+=(+vm[1]||0)*30+(+vm[2]||0)*3;
+  return sc;
+ }
+ async function discoverGeminiModels(key){
+  const url='https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key='+encodeURIComponent(key);
+  const r=await httpJson(url,{},null);
+  if(r.status>=300)return [];
+  const raw=(r.json&&Array.isArray(r.json.models))?r.json.models:[];
+  const bad=/embedding|imagen|veo|tts|live|aqa|robotics|computer-use|image-generation|transcribe|cyber|decision|vision-only|nano-banana/i;
+  const ids=raw
+   .filter(m=>m&&typeof m.name==='string'&&m.name.startsWith('models/gemini-')&&Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes('generateContent')&&!bad.test(m.name))
+   .map(m=>m.name.replace(/^models\//,''))
+   .sort((a,b)=>rankGeminiModel(b)-rankGeminiModel(a));
+  if(ids.length){
+   CFG.geminiModels=ids.slice(0,16);
+   saveCfg();
+  }
+  return ids;
+ }
+ async function geminiGenerate(key,payload){
+  const fallbacks=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-4-hydrogen','gemini-3.1-flash-lite'];
+  const tried=new Set();
+  const tryOne=async model=>{
+   tried.add(model);
+   const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
+   const r=await httpJson(url,{},payload);
+   return{model,r};
+  };
+  let initial=[];
+  if(CFG.geminiModel&&CFG.geminiModel!=='auto')initial.push(CFG.geminiModel);
+  else if(CFG.geminiResolved)initial.push(CFG.geminiResolved);
+  for(const f of fallbacks)if(!initial.includes(f))initial.push(f);
+
+  let last=null,discovered=false;
+  for(let idx=0;idx<initial.length;idx++){
+   const m=initial[idx];
+   if(tried.has(m))continue;
+   const res=await tryOne(m);
+   last=res;
+   if(res.r.status<300){
+    CFG.geminiResolved=m;
+    if(CFG.geminiModel&&CFG.geminiModel!=='auto'&&CFG.geminiModel!==m)CFG.geminiModel=m;
+    saveCfg();
+    return res;
+   }
+   /* erro de chave/permissão não adianta trocar modelo */
+   if(res.r.status===400||res.r.status===401||res.r.status===403)break;
+   /* em 404 (modelo descontinuado/indisponível) ou 429 (cota), descobre os modelos reais da conta e tenta o próximo */
+   if((res.r.status===404||res.r.status===429)&&!discovered){
+    discovered=true;
+    const live=await discoverGeminiModels(key).catch(()=>[]);
+    for(const lm of live)if(!tried.has(lm)&&!initial.includes(lm))initial.push(lm);
+   }
+  }
+  return last;
+ }
  async function runGemini(blob,mode){
   const key=CFG.geminiKey.trim();
   if(!key)throw new Error('Configure sua chave gratuita do Gemini em Configurações → IA de Voz.');
   if(blob.size>18*1024*1024)throw new Error('Áudio acima de 18 MB. Divida em gravações mais curtas.');
   const b64=await blobToB64(blob);
   const rawMime=(blob.type||'audio/webm').split(';')[0].trim()||'audio/webm';
-  const model=CFG.geminiModel||'gemini-2.5-flash';
-  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
   const payload={
    contents:[{
     role:'user',
@@ -183,9 +259,9 @@
    }],
    generationConfig:{temperature:0.2}
   };
-  const r=await httpJson(url,{},payload);
-  if(r.status===429)throw new Error('Limite gratuito do Gemini atingido no momento. Aguarde 1 minuto ou troque para gemini-2.5-flash-lite.');
-  if(r.status===400||r.status===403)throw new Error('Chave do Gemini inválida ou sem permissão ('+r.status+'). Verifique em aistudio.google.com/apikey.');
+  const {r}=await geminiGenerate(key,payload);
+  if(r.status===429)throw new Error('Limite gratuito do Gemini atingido no momento. Aguarde 1 minuto ou troque para gemini-3.5-flash-lite.');
+  if(r.status===400||r.status===401||r.status===403)throw new Error('Chave do Gemini inválida ou sem permissão ('+r.status+'). Verifique em aistudio.google.com/apikey.');
   if(r.status>=300){
    const em=r.json&&r.json.error&&r.json.error.message?r.json.error.message:('Erro HTTP '+r.status);
    throw new Error('Gemini: '+em);
@@ -323,15 +399,19 @@
 
  /* ---- Teste rápido da conexão Gemini Free / Ollama ---- */
  async function testConnection(stEl){
-  if(stEl){stEl.className='vai-st';stEl.textContent='Testando conexão…'}
+  if(stEl){stEl.className='vai-st';stEl.textContent='Testando conexão e buscando modelos disponíveis…'}
   try{
    if(CFG.provider==='gemini'){
     const key=CFG.geminiKey.trim();
     if(!key)throw new Error('Informe sua chave API gratuita do Gemini primeiro.');
-    const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(CFG.geminiModel||'gemini-2.5-flash')+':generateContent?key='+encodeURIComponent(key);
-    const r=await httpJson(url,{},{contents:[{role:'user',parts:[{text:'Responda apenas OK'}]}]});
+    await discoverGeminiModels(key).catch(()=>{});
+    const {model,r}=await geminiGenerate(key,{contents:[{role:'user',parts:[{text:'Responda apenas OK'}]}]});
     if(r.status>=300)throw new Error('HTTP '+r.status+': '+((r.json&&r.json.error&&r.json.error.message)||'chave inválida'));
-    if(stEl){stEl.className='vai-st ok';stEl.textContent='✓ Conectado ao Gemini Free ('+CFG.geminiModel+')!'}
+    if(typeof stRefresh==='function'&&document.querySelector('[data-vai="geminiModel"]')){
+     stRefresh();
+     stEl=$('#vai-st')||stEl;
+    }
+    if(stEl){stEl.className='vai-st ok';stEl.textContent='✓ Conectado ao Gemini Free! Usando modelo: '+model}
    }else if(CFG.provider==='local'){
     const oUrl=CFG.ollamaUrl.trim().replace(/\/+$/,'');
     if(!oUrl)throw new Error('Informe a URL do Ollama ou Whisper local.');
@@ -348,6 +428,15 @@
  }
 
  /* ---- Aba "IA de Voz" nas Configurações (via AppReg) ---- */
+ function geminiModelOptions(){
+  const seen=new Set();
+  const opts=[];
+  const add=(id,lbl)=>{if(!id||seen.has(id))return;seen.add(id);opts.push([id,lbl||id])};
+  GEMINI_PRESETS.forEach(([id,lbl])=>add(id,lbl));
+  (CFG.geminiModels||[]).forEach(id=>add(id,id));
+  if(CFG.geminiModel)add(CFG.geminiModel,CFG.geminiModel);
+  return opts.map(([id,lbl])=>'<option value="'+esc(id)+'"'+(CFG.geminiModel===id?' selected':'')+'>'+esc(lbl)+'</option>').join('');
+ }
  function renderSettings(){
   const p=CFG.provider;
   let h='<h2>IA de Voz (Transcrição e Organização)</h2>'+
@@ -360,15 +449,12 @@
     '</select>');
 
   if(p==='gemini'){
+   const activeNote=CFG.geminiModel==='auto'&&CFG.geminiResolved?' (ativo agora: '+esc(CFG.geminiResolved)+')':'';
    h+='<div class="vai-hint"><b>Como pegar sua chave gratuita do Gemini (30 segundos):</b><br>1. Acesse <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> com sua conta Google.<br>2. Clique em <b>Create API key</b>, copie e cole abaixo. Ela fica salva apenas neste aparelho.</div>'+
     stRow('Chave API do Gemini (gratuita)','Usada só para enviar o áudio quando você pedir transcrição.',
      '<div class="vai-krow"><input type="password" id="vai-gkey" data-vai="geminiKey" value="'+esc(CFG.geminiKey)+'" placeholder="AIzaSy…"><button type="button" class="stb" data-vaia="showk">👁</button></div>')+
-    stRow('Modelo Gemini','Flash é o padrão gratuito mais equilibrado; Flash-Lite tem cota diária ainda maior.',
-     '<select data-vai="geminiModel">'+
-      '<option value="gemini-2.5-flash"'+(CFG.geminiModel==='gemini-2.5-flash'?' selected':'')+'>gemini-2.5-flash (padrão)</option>'+
-      '<option value="gemini-2.5-flash-lite"'+(CFG.geminiModel==='gemini-2.5-flash-lite'?' selected':'')+'>gemini-2.5-flash-lite (mais rápido / maior cota)</option>'+
-      '<option value="gemini-2.0-flash"'+(CFG.geminiModel==='gemini-2.0-flash'?' selected':'')+'>gemini-2.0-flash</option>'+
-     '</select>');
+    stRow('Modelo Gemini','No modo Automático, o app escolhe sozinho o melhor modelo gratuito ativo na sua conta'+activeNote+'.',
+     '<div class="vai-krow"><select data-vai="geminiModel">'+geminiModelOptions()+'</select><button type="button" class="stb" data-vaia="refresh" title="Atualizar lista de modelos da sua conta">↻</button></div>');
   }else if(p==='local'){
    h+='<div class="vai-hint"><b>100% local e privado:</b> aponte para um servidor <b>whisper.cpp</b> (<code>/inference</code> ou <code>/v1/audio/transcriptions</code>) e/ou <b>Ollama</b> rodando no PC ou na rede local Wi-Fi.</div>'+
     stRow('URL do Whisper local (opcional)','Ex.: http://127.0.0.1:8080/inference',
@@ -396,7 +482,8 @@
     '<label class="sw"><input type="checkbox" data-vai="auto"'+(CFG.auto?' checked':'')+'><i></i></label>')+
    stRow('Ditado ao vivo enquanto grava','Mostra legenda ao vivo usando a voz do aparelho (funciona junto com o gravador).',
     '<label class="sw"><input type="checkbox" data-vai="liveSpeech"'+(CFG.liveSpeech?' checked':'')+'><i></i></label>')+
-   stRow('Conexão','','<button type="button" class="stb" data-vaia="test">Testar conexão</button><div id="vai-st" class="vai-st"></div>');
+   stRow('Conexão','Valida a chave e detecta os modelos disponíveis automaticamente.','<button type="button" class="stb" data-vaia="test">Testar conexão</button>')+
+   '<div id="vai-st" class="vai-st"></div>';
   return h;
  }
 
@@ -404,6 +491,7 @@
   const t=e.target;if(!t||!t.dataset||!t.dataset.vai)return;
   const k=t.dataset.vai;
   CFG[k]=t.type==='checkbox'?t.checked:t.value;
+  if(k==='geminiModel')CFG.geminiResolved='';
   saveCfg();
   if(k==='provider'&&typeof stRefresh==='function')stRefresh();
  });
@@ -417,6 +505,16 @@
   const a=b.dataset.vaia;
   if(a==='showk'){const inp=$('#vai-gkey');if(inp)inp.type=inp.type==='password'?'text':'password'}
   else if(a==='test'){testConnection($('#vai-st'))}
+  else if(a==='refresh'){
+   const key=CFG.geminiKey.trim();
+   if(!key){toast('Cole sua chave do Gemini primeiro');return}
+   const st=$('#vai-st');if(st){st.className='vai-st';st.textContent='Atualizando lista de modelos…'}
+   discoverGeminiModels(key).then(ids=>{
+    if(typeof stRefresh==='function')stRefresh();
+    const st2=$('#vai-st');
+    if(st2){st2.className='vai-st '+(ids.length?'ok':'err');st2.textContent=ids.length?('✓ '+ids.length+' modelos Gemini encontrados ('+ids[0]+' selecionado como principal)'):'✕ Não foi possível listar modelos. Verifique a chave.'}
+   });
+  }
  });
 
  if(window.AppReg){
@@ -441,6 +539,7 @@
   getConfig:()=>({...CFG}),
   setConfig:patch=>{CFG={...CFG,...patch};saveCfg()},
   organizeLocal,
+  discoverGeminiModels,
   processAudio,
   openMenu,
   testConnection
