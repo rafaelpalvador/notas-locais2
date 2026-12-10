@@ -37,7 +37,8 @@
    "icons/icon.ico"
   ],
   "category": "Productivity",
-  "shortDescription": "Notas em Markdown, locais e privadas",
+  "shortDescription": "Local Markdown notes, private",
+  "longDescription": "Local Markdown notes, private and stored on your device. Folders are real folders, each note is a .md file, with drawing, PDF annotation, tables, boards, reminders and sync.",
   "linux": {
    "deb": {
     "section": "editors"

@@ -62,7 +62,7 @@ O **Modo leitura** (lê e edita) a nota sem mostrar o Markdown (barra flutuante 
 ## Pasta das notas e idioma
 - **Pasta local (app desktop):** o ícone de pasta no topo da barra lateral abre o campo para informar o caminho do cofre. O caminho fica salvo em `vault.txt` na pasta de configuração do app; "Restaurar padrão" volta para `Documentos/NotasLocais`. Notas e mídias de outra pasta não são movidas automaticamente.
 - **Pasta local (navegador):** no Chrome/Edge do computador, "Escolher pasta…" liga o app a uma pasta real via File System Access API (pasta vazia recebe as notas atuais; pasta com `.md` é carregada).
-- **Idioma:** Aparência → Idioma (Português/English). Só a interface é traduzida; o conteúdo das notas não.
+- **Idioma:** Aparência → Idioma (Português/English). A interface está traduzida por completo nas duas línguas; Português é o idioma predefinido e a escolha fica guardada. Só a interface é traduzida; o conteúdo das notas não.
 
 ## Menções, blocos, propriedades e calendário
 - **Menção com `@`:** digite `@` para escolher uma pasta ou nota (ou criar uma nota nova). No arquivo fica `@[Nota]` ou `@[pasta/Nome]`; `!@[Nota]` incorpora o conteúdo. Os formatos antigos `[[Nota]]` e `![[Nota]]` continuam funcionando.

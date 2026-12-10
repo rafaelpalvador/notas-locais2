@@ -360,7 +360,7 @@ fn ext_poll(app: tauri::AppHandle, id: String) -> Result<ExtOut, String> {
 mod oauth {
     use std::{sync::Mutex, time::Duration};
     pub static RESULT: Mutex<Option<String>> = Mutex::new(None);
-    pub fn listen() -> Result<u16, String> {
+    pub fn listen(lang: Option<&str>) -> Result<u16, String> {
         let server = tiny_http::Server::http("127.0.0.1:0").map_err(|e| e.to_string())?;
         let port = server.server_addr().to_ip().map(|a| a.port()).ok_or("sem porta")?;
         if let Ok(mut r) = RESULT.lock() { *r = None; }
@@ -370,7 +370,7 @@ mod oauth {
                 let rq = match server.recv_timeout(Duration::from_millis(500)) { Ok(Some(r)) => r, Ok(None) => continue, Err(_) => break };
                 let url = rq.url().to_string();
                 if !url.contains("code=") && !url.contains("error=") { let _ = rq.respond(tiny_http::Response::from_string("").with_status_code(404)); continue; }
-                let html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><body style='font-family:system-ui;text-align:center;padding:48px 20px;background:#faf7f0;color:#2b2622'><h2>Pronto! ✔</h2><p>Você entrou com o Google. Pode fechar esta aba e voltar ao <b>Marginália Notes</b>.</p></body>";
+                let html = if lang == Some("en") { "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><body style='font-family:system-ui;text-align:center;padding:48px 20px;background:#faf7f0;color:#2b2622'><h2>Done! ✔</h2><p>You signed in with Google. You can close this tab and go back to <b>Marginália Notes</b>.</p></body>" } else { "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><body style='font-family:system-ui;text-align:center;padding:48px 20px;background:#faf7f0;color:#2b2622'><h2>Pronto! ✔</h2><p>Você entrou com o Google. Pode fechar esta aba e voltar ao <b>Marginália Notes</b>.</p></body>" };
                 let mut resp = tiny_http::Response::from_string(html);
                 if let Ok(h) = tiny_http::Header::from_bytes(&b"Content-Type"[..], &b"text/html; charset=utf-8"[..]) { resp.add_header(h); }
                 let _ = rq.respond(resp);
@@ -382,7 +382,7 @@ mod oauth {
     }
 }
 #[tauri::command]
-fn oauth_listen() -> Result<u16, String> { oauth::listen() }
+fn oauth_listen(lang: Option<String>) -> Result<u16, String> { oauth::listen(lang.as_deref()) }
 #[tauri::command]
 fn oauth_poll() -> Option<String> { oauth::RESULT.lock().ok().and_then(|mut r| r.take()) }
 
