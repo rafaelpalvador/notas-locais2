@@ -1618,13 +1618,24 @@ function toHtml(n){const d=document.createElement('div');d.innerHTML=md(n.body);
  d.querySelectorAll('details').forEach(x=>x.setAttribute('open',''));d.querySelectorAll('.dw').forEach(e=>e.removeAttribute('data-j'));
  return'<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(n.title)+'</title><style>'+EXCSS+'</style></head><body><article><h1 class="nt">'+esc(n.title)+'</h1>'+d.innerHTML+'</article></body></html>'}
 let DLp=Promise.resolve(null);try{if(window.claude&&claude.use){DLp=claude.use('downloads').catch(()=>null);DLp.then(d=>{if(!d)$('#exw').style.display='none'})}}catch(e){}
+const SHMIME={md:'text/markdown',markdown:'text/markdown',html:'text/html',txt:'text/plain',pdf:'application/pdf',doc:'application/msword',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',csv:'text/csv',zip:'application/zip',json:'application/json'};
+const mimeOf=f=>SHMIME[(f.split('.').pop()||'').toLowerCase()]||'application/octet-stream';
+async function b64Of(b){const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+/* saveFile devolve 'shared' (folha de partilha), 'saved' (descarregado) ou 'cancelled' (o utilizador fechou a folha); lança erro se falhar.
+   No Android (WebView do Tauri) não há navigator.share nem descarregamento por <a download>: usa o plugin share-file,
+   que grava o ficheiro na cache e abre a folha de partilha nativa (ACTION_SEND). Sem Tauri, tenta a Web Share API e só depois o download. */
 async function saveFile(filename,data){const DL=await DLp;
- if(DL){await DL.save({filename,data});return}
- const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data]));a.href=u;a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000)}
+ if(DL){await DL.save({filename,data});return 'saved'}
+ const blob=data instanceof Blob?data:new Blob([data],{type:mimeOf(filename)}),mime=blob.type||mimeOf(filename);
+ if(AT){try{const r=await AT.invoke('plugin:share-file|share',{data:await b64Of(blob),name:filename,mime,title:filename});
+  if(r&&r.outcome==='shared')return 'shared';if(r&&r.outcome==='cancelled')return 'cancelled'}catch(e){}}
+ if(navigator.share&&navigator.canShare){try{const f=new File([blob],filename,{type:mime});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:filename});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'cancelled'}}
+ const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000);return 'saved'}
 async function doExport(f){const n=cur();if(!n)return;const nm=n.title.replace(/[\\/:*?"<>|]/g,'-').trim()||'nota',xb=$('#xb'),o='Exportar';
- const D={md:[()=>toMd(n),'md'],html:[()=>toHtml(n),'html'],txt:[()=>toTxt(n),'txt'],pdf:[()=>toPdf(n),'pdf']}[f];
- try{await saveFile(nm+'.'+D[1],D[0]());xb.textContent='Exportado'}catch(e){xb.textContent=e&&e.code==='declined'?o:'Não foi possível exportar'}
- setTimeout(()=>xb.textContent=o,1800)}
+ const D={md:[()=>toMd(n),'md'],html:[()=>toHtml(n),'html'],txt:[()=>toTxt(n),'txt'],pdf:[()=>toPdf(n),'pdf']}[f];if(!D)return;
+ try{const r=await saveFile(nm+'.'+D[1],D[0]());if(xb)xb.textContent='Exportado';if(r==='cancelled')toast('Exportação cancelada');else if(r==='shared')toast('Escolha a app para enviar o ficheiro');else toast('Exportado')}
+ catch(e){if(xb)xb.textContent=e&&e.code==='declined'?o:'Não foi possível exportar';toast(e&&e.code==='declined'?'Exportação cancelada':'Não foi possível exportar')}
+ if(xb)setTimeout(()=>xb.textContent=o,1800)}
 document.addEventListener('click',e=>{if(!e.target.closest('#exw'))$('#ex').hidden=true});
 $('#ed').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();const t=e.target;t.setRangeText('  ',t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}});
 const AT=window.__TAURI__&&window.__TAURI__.core;
@@ -2134,7 +2145,7 @@ async function exportAll(){toast('Preparando backup…');const enc=new TextEncod
  for(const n of S.notes){const dir=n.folder.split('/').filter(Boolean).map(fsafe).join('/');let base=(dir?dir+'/':'')+fsafe(n.title),p=base+'.md',k=2;while(used.has(p.toLowerCase()))p=base+' ('+k++ +').md';used.add(p.toLowerCase());
   files.push({name:p,data:enc.encode(fmMd(n)),date:new Date(n.updated||Date.now())});for(const m of n.body.matchAll(/assets\/([^\s)"'\]]+)|```(?:audio|pdf) ([^\s]+)/g))assets.add(m[1]||m[2])}
  for(const a of assets){try{const b=await getA(a);if(b)files.push({name:'assets/'+fsafe(a),data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
- try{await saveFile('notas-locais-'+iso(new Date())+'.zip',new Uint8Array(await zipMake(files).arrayBuffer()));toast('Backup pronto: '+S.notes.length+' notas')}catch(e){toast(e&&e.code==='declined'?'Backup cancelado':'Não foi possível exportar')}}
+ try{const r=await saveFile('notas-locais-'+iso(new Date())+'.zip',new Uint8Array(await zipMake(files).arrayBuffer()));if(r==='cancelled')toast('Backup cancelado');else toast('Backup pronto: '+S.notes.length+' notas')}catch(e){toast(e&&e.code==='declined'?'Backup cancelado':'Não foi possível exportar')}}
 async function importFiles(list,dirMode){const items=[],imp=UI.lang==='en'?'Imported':'Importadas';
  for(const f of list){if(/\.zip$/i.test(f.name))(await zipRead(f)).forEach(x=>{x.arch=1;items.push(x)});else if(/\.(md|markdown|txt)$/i.test(f.name)||(f.webkitRelativePath&&/^image|^audio|pdf/.test(f.type)))items.push({path:f.webkitRelativePath||f.name,loose:!f.webkitRelativePath,type:f.type,read:async()=>new Uint8Array(await f.arrayBuffer())})}
  const deep=items.filter(x=>!x.loose);const tops=new Set(deep.map(x=>x.path.split('/')[0]));const strip=deep.length&&tops.size===1&&deep.every(x=>x.path.includes('/'));let add=0,upd=0;
@@ -2500,7 +2511,7 @@ $('#te').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  else if(d.te==='fs+'){teMut(m=>{const base=m.fs||UI.fz||17;m.fs=tbClamp(base+1,10,28)})}
  else if(d.te==='fs0'){teMut(m=>{m.fs=0})}
  else if(d.te==='fit'){teMut(m=>{tbAutoFit(m,null,$('#teg'))})}
- else if(d.te==='csvout'){const nm=((cur()&&cur().title)||'tabela').replace(/[\\/:*?"<>|]/g,'-').trim()||'tabela';saveFile(nm+'.csv',tbToCsv(TE.m));toast('CSV exportado')}
+ else if(d.te==='csvout'){const nm=((cur()&&cur().title)||'tabela').replace(/[\\/:*?"<>|]/g,'-').trim()||'tabela';saveFile(nm+'.csv',tbToCsv(TE.m)).then(r=>{if(r!=='cancelled')toast('CSV exportado')}).catch(()=>toast('Não foi possível exportar'))}
  else if(d.te==='csvin'){tbImportCsvFile(rows=>{teMut(m=>{const nc=rows[0].length;m.rows=rows;m.al=Array(nc).fill('');m.cb=Array(nc).fill('');m.cw=null;m.rh={};m.mg=[];m.cc=[];normW(m)});toast('CSV importado')})}
  else if(d.ta){const[a,i]=d.ta.split('|');teMut(m=>{m.al[+i]=m.al[+i]===a?'':a})}
  else if(d.tdc!==undefined)teMut(m=>{if(m.rows[0].length>1)tbColDel(m,+d.tdc)});
@@ -2828,7 +2839,7 @@ async function pdfExportAnn(b,btn){const name=b.dataset.p,o=btn.textContent;let 
    if(ss.length){const H=600*v0.height/v0.width,svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height+'" viewBox="0 0 600 '+H+'" font-family="Helvetica,Arial,sans-serif">'+dsvg(ss,[]).replace(/var\(--ink\)/g,'#1c1c1e')+'</svg>';
     const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});x.drawImage(im,0,0,c.width,c.height)}finally{URL.revokeObjectURL(u)}}
    const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));P.push({w:v0.width,h:v0.height,pw:c.width,ph:c.height,j:new Uint8Array(await jb.arrayBuffer())})}
-  await saveFile(name.replace(/\.pdf$/i,'')+'-anotado.pdf',pdfFromJpegs(P));btn.textContent='Exportado'}
+  const r=await saveFile(name.replace(/\.pdf$/i,'')+'-anotado.pdf',pdfFromJpegs(P));btn.textContent=r==='cancelled'?'Cancelado':'Exportado'}
  catch(e){btn.textContent=e&&e.code==='declined'?o:'Não foi possível exportar'}btn.disabled=false;setTimeout(()=>btn.textContent=o,1800)}
 document.addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.pdfx!==undefined){const b=t.closest('.pdfb');if(b)pdfExportAnn(b,t)}});
 
@@ -4560,7 +4571,7 @@ async function pdfExportReader(btn){const n=S.notes.find(x=>x.id===PR.id),bk=doc
    if(ss.length){const H=600*v0.height/v0.width,svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height+'" viewBox="0 0 600 '+H+'" font-family="Helvetica,Arial,sans-serif">'+dsvg(ss,[]).replace(/var\(--ink\)/g,'#1c1c1e')+'</svg>';const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});x.drawImage(im,0,0,c.width,c.height)}finally{URL.revokeObjectURL(u)}}
    let out=c,w=v0.width,h=v0.height;const r=ro[i]||0;if(r){out=document.createElement('canvas');const sw=r%180;out.width=sw?c.height:c.width;out.height=sw?c.width:c.height;const y=out.getContext('2d');y.translate(out.width/2,out.height/2);y.rotate(r*Math.PI/180);y.drawImage(c,-c.width/2,-c.height/2);if(sw){w=v0.height;h=v0.width}}
    const jb=await new Promise(rs=>out.toBlob(rs,'image/jpeg',.9));P.push({w,h,pw:out.width,ph:out.height,j:new Uint8Array(await jb.arrayBuffer())})}
-  await saveFile((n.title||'documento')+'-anotado.pdf',pdfFromJpegs(P));toast('PDF exportado')}catch(e){if(!(e&&e.code==='declined'))toast('Não foi possível exportar')}btn.disabled=false}
+  const r=await saveFile((n.title||'documento')+'-anotado.pdf',pdfFromJpegs(P));if(r!=='cancelled')toast('PDF exportado')}catch(e){if(!(e&&e.code==='declined'))toast('Não foi possível exportar')}btn.disabled=false}
 /* abrir nota de PDF no modo leitor */
 const _show16=show;show=function(){const r=_show16.apply(this,arguments);try{const n=cur(),on=isPdfNote(n)&&view.t==='n';document.body.classList.toggle('pdfmode',on);if(on){if(PR.id!==n.id||!$('#pdfr')||!$('#pdfr .pdfb'))pdfReader(n)}else{const R=$('#pdfr');if(R){R.innerHTML='';PR.id=null}}}catch(e){console.error(e)}return r};
 const _go16=go;go=function(v){const r=_go16.apply(this,arguments);if(!v||v.t!=='n'){document.body.classList.remove('pdfmode')}return r};
@@ -5989,8 +6000,8 @@ if(!UI.st)UI.st='vidro';
   m.querySelector('.fmtg').onclick=async e=>{const b=e.target.closest('[data-fx]');if(!b)return;m.hidden=true;const f=b.dataset.fx,nm=n.title.replace(/[\\/:*?"<>|]/g,'-').trim()||'nota';
    if(['md','html','txt','pdf'].includes(f))return doExport(f);
    if(f==='txt2'){try{await navigator.clipboard.writeText(toTxt(n));toast('Texto copiado')}catch(_){toast('Não foi possível copiar')}return}
-   if(f==='doc'){const h=toHtml(n);await saveFile(nm+'.doc',new Blob(['﻿'+h],{type:'application/msword'}));toast('Arquivo Word salvo');return}
-   if(f==='img'){try{const blob=await noteImg(n);await saveFile(nm+'.png',blob);toast('Imagem salva')}catch(err){toast('Não foi possível gerar a imagem')}}}}
+   if(f==='doc'){const h=toHtml(n);const r=await saveFile(nm+'.doc',new Blob(['﻿'+h],{type:'application/msword'}));if(r==='cancelled')toast('Exportação cancelada');else if(r==='shared')toast('Escolha a app para enviar o ficheiro');else toast('Arquivo Word salvo');return}
+   if(f==='img'){try{const blob=await noteImg(n);const r=await saveFile(nm+'.png',blob);if(r==='cancelled')toast('Exportação cancelada');else if(r==='shared')toast('Escolha a app para enviar a imagem');else toast('Imagem salva')}catch(err){toast('Não foi possível gerar a imagem')}}}}
  window.fmtSheet=fmtSheet;
  async function noteImg(n){const W=820,html=toHtml(n),body=(html.match(/<body[^>]*>([\s\S]*)<\/body>/i)||[0,html])[1],sty=(html.match(/<style[^>]*>([\s\S]*?)<\/style>/i)||[0,''])[1];
   const cs=getComputedStyle(document.documentElement),gv=(k,d)=>cs.getPropertyValue(k).trim()||d,bg=gv('--bg','#fff'),ink=gv('--ink','#111');
