@@ -31,10 +31,20 @@ fn cfg(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     fs::create_dir_all(&d).map_err(|e| e.to_string())?;
     Ok(d.join("vault.txt"))
 }
+/// "~/Notas" escrito à mão tem de ser a pasta pessoal, não uma pasta chamada "~"
+pub(crate) fn expand_path(s: &str) -> PathBuf {
+    let s = s.trim();
+    if s == "~" || s.starts_with("~/") || s.starts_with("~\\") {
+        if let Some(h) = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }) {
+            return PathBuf::from(h).join(s[1..].trim_start_matches(['/', '\\']));
+        }
+    }
+    PathBuf::from(s)
+}
 fn root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     let custom = cfg(app).ok().and_then(|p| fs::read_to_string(p).ok()).map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
     let r = match custom {
-        Some(p) => PathBuf::from(p),
+        Some(p) => expand_path(&p),
         None => default_dir(app)?,
     };
     fs::create_dir_all(r.join("assets")).map_err(|e| e.to_string())?;
@@ -47,8 +57,12 @@ fn set_vault(app: tauri::AppHandle, path: String) -> Result<String, String> {
     if p.is_empty() {
         let _ = fs::remove_file(&c);
     } else {
-        fs::create_dir_all(Path::new(p).join("assets")).map_err(|e| e.to_string())?;
-        fs::write(&c, p).map_err(|e| e.to_string())?;
+        // guarda sempre o caminho absoluto resolvido: um caminho relativo
+        // apontava para sítios diferentes conforme o lançamento (menu/terminal)
+        let dir = expand_path(p);
+        fs::create_dir_all(dir.join("assets")).map_err(|e| e.to_string())?;
+        let abs = fs::canonicalize(&dir).unwrap_or(dir);
+        fs::write(&c, abs.to_string_lossy().as_ref()).map_err(|e| e.to_string())?;
     }
     Ok(root(&app)?.to_string_lossy().into())
 }
@@ -98,6 +112,11 @@ pub(crate) fn render(note: &Note) -> String {
     )
 }
 pub(crate) fn walk(dir: &Path, base: &Path, notes: &mut Vec<Note>, folders: &mut Vec<String>) {
+    walk_seen(dir, base, notes, folders, &mut std::collections::HashSet::new())
+}
+fn walk_seen(dir: &Path, base: &Path, notes: &mut Vec<Note>, folders: &mut Vec<String>, seen: &mut std::collections::HashSet<PathBuf>) {
+    // symlink circular dentro do cofre não pode dar recursão infinita
+    if let Ok(c) = fs::canonicalize(dir) { if !seen.insert(c) { return; } }
     let Ok(rd) = fs::read_dir(dir) else { return };
     for e in rd.flatten() {
         let p = e.path();
@@ -106,8 +125,8 @@ pub(crate) fn walk(dir: &Path, base: &Path, notes: &mut Vec<Note>, folders: &mut
             let name = e.file_name().to_string_lossy().to_string();
             if name == "assets" || name.starts_with('.') { continue; }
             folders.push(rel.to_string_lossy().replace('\\', "/"));
-            walk(&p, base, notes, folders);
-        } else if p.extension().map_or(false, |x| x == "md") {
+            walk_seen(&p, base, notes, folders, seen);
+        } else if p.extension().map_or(false, |x| x.eq_ignore_ascii_case("md")) {
             if let Ok(t) = fs::read_to_string(&p) {
                 let folder = rel.parent().map(|x| x.to_string_lossy().replace('\\', "/")).unwrap_or_default();
                 notes.push(parse(&t, &folder, &p.file_stem().unwrap().to_string_lossy()));
@@ -116,13 +135,17 @@ pub(crate) fn walk(dir: &Path, base: &Path, notes: &mut Vec<Note>, folders: &mut
     }
 }
 pub(crate) fn find(dir: &Path, id: &str) -> Option<PathBuf> {
+    find_seen(dir, id, &mut std::collections::HashSet::new())
+}
+fn find_seen(dir: &Path, id: &str, seen: &mut std::collections::HashSet<PathBuf>) -> Option<PathBuf> {
+    if let Ok(c) = fs::canonicalize(dir) { if !seen.insert(c) { return None; } }
     for e in fs::read_dir(dir).ok()?.flatten() {
         let p = e.path();
         if p.is_dir() {
             let name = e.file_name().to_string_lossy().to_string();
             if name == "assets" || name.starts_with('.') { continue; }
-            if let Some(x) = find(&p, id) { return Some(x); }
-        } else if p.extension().map_or(false, |x| x == "md") {
+            if let Some(x) = find_seen(&p, id, seen) { return Some(x); }
+        } else if p.extension().map_or(false, |x| x.eq_ignore_ascii_case("md")) {
             if let Ok(t) = fs::read_to_string(&p) {
                 let key = format!("id: \"{}\"", id);
                 if t.lines().take(8).any(|l| l.trim() == key) { return Some(p); }
@@ -139,6 +162,27 @@ fn load_vault(app: tauri::AppHandle) -> Result<Vault, String> {
     folders.sort();
     Ok(Vault { notes, folders, root: r.to_string_lossy().into() })
 }
+/// Grava via ficheiro temporário + rename na mesma pasta: um crash/falta de
+/// energia a meio nunca deixa a nota truncada/vazia.
+pub(crate) fn write_atomic(path: &Path, data: &[u8]) -> Result<(), String> {
+    use std::io::Write;
+    // se a nota é um symlink, grava no destino (não substitui o link)
+    let target = if path.symlink_metadata().map_or(false, |m| m.file_type().is_symlink()) {
+        fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
+    } else { path.to_path_buf() };
+    let dir = target.parent().ok_or_else(|| "caminho inválido".to_string())?;
+    let name = target.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let tmp = dir.join(format!(".{name}.tmp-{}", std::process::id()));
+    let grava = (|| -> Result<(), String> {
+        let mut f = fs::File::create(&tmp).map_err(|e| e.to_string())?;
+        f.write_all(data).map_err(|e| e.to_string())?;
+        f.sync_all().map_err(|e| e.to_string())?;
+        drop(f);
+        fs::rename(&tmp, &target).map_err(|e| e.to_string())
+    })();
+    if grava.is_err() { let _ = fs::remove_file(&tmp); }
+    grava
+}
 #[tauri::command]
 fn save_note(app: tauri::AppHandle, note: Note) -> Result<(), String> {
     let r = root(&app)?;
@@ -152,7 +196,7 @@ fn save_note(app: tauri::AppHandle, note: Note) -> Result<(), String> {
         path = dir.join(format!("{} ({}).md", safe(&note.title), short));
     }
     let text = render(&note);
-    fs::write(&path, text).map_err(|e| e.to_string())?;
+    write_atomic(&path, text.as_bytes())?;
     if let Some(o) = old { if o != path { let _ = fs::remove_file(o); } }
     Ok(())
 }
@@ -170,7 +214,7 @@ fn create_folder(app: tauri::AppHandle, path: String) -> Result<(), String> {
 }
 #[tauri::command]
 fn save_asset(app: tauri::AppHandle, name: String, data: Vec<u8>) -> Result<(), String> {
-    fs::write(root(&app)?.join("assets").join(safe(&name)), data).map_err(|e| e.to_string())
+    write_atomic(&root(&app)?.join("assets").join(safe(&name)), &data)
 }
 #[tauri::command]
 fn read_asset(app: tauri::AppHandle, name: String) -> Result<Vec<u8>, String> {
@@ -244,6 +288,35 @@ fn note_file(app: &tauri::AppHandle, id: &str) -> Result<PathBuf, String> {
     let r = root(app)?;
     find(&r, id).ok_or_else(|| "Nota ainda não salva no disco".to_string())
 }
+// Linux: "abrir no bloco de notas" não pode exigir o gedit (no KDE/CachyOS
+// ele normalmente não existe; o editor é o Kate). Respeita $VISUAL/$EDITOR e,
+// sem eles, usa o primeiro editor de texto instalado que encontrar.
+#[cfg(all(unix, not(target_os = "macos"), not(mobile)))]
+fn prog_exists(prog: &str) -> bool {
+    let p = Path::new(prog);
+    if p.components().count() > 1 { return p.exists(); }
+    std::env::var_os("PATH").map_or(false, |paths| std::env::split_paths(&paths).any(|d| d.join(prog).exists()))
+}
+/// Programas externos não podem herdar o ambiente do AppImage (LD_LIBRARY_PATH
+/// etc. apontam para as bibliotecas empacotadas, não para as do sistema).
+#[cfg(all(unix, not(target_os = "macos"), not(mobile)))]
+fn clean_env(cmd: &mut std::process::Command) {
+    for v in ["APPDIR", "APPIMAGE", "LD_LIBRARY_PATH", "GIO_MODULE_DIR", "GDK_PIXBUF_MODULE_FILE", "GST_PLUGIN_SYSTEM_PATH", "GST_PLUGIN_SYSTEM_PATH_1_0", "GTK_PATH", "XDG_DATA_DIRS"] {
+        cmd.env_remove(v);
+    }
+}
+#[cfg(all(unix, not(target_os = "macos"), not(mobile)))]
+fn linux_text_editor() -> Option<Vec<String>> {
+    let exists = prog_exists;
+    for var in ["VISUAL", "EDITOR"] {
+        if let Ok(v) = std::env::var(var) {
+            let parts: Vec<String> = v.split_whitespace().map(|s| s.to_string()).collect();
+            if parts.first().map_or(false, |p| exists(p)) { return Some(parts); }
+        }
+    }
+    ["kate", "kwrite", "gnome-text-editor", "gedit", "mousepad", "xed", "code", "codium"]
+        .iter().find(|p| exists(p)).map(|p| vec![p.to_string()])
+}
 #[tauri::command]
 fn ext_open(app: tauri::AppHandle, id: String, with: Option<String>) -> Result<ExtOut, String> {
     let p = note_file(&app, &id)?;
@@ -264,7 +337,18 @@ fn ext_open(app: tauri::AppHandle, id: String, with: Option<String>) -> Result<E
         #[cfg(target_os = "macos")]
         { cmd = std::process::Command::new("open"); if !w.is_empty() { cmd.args(["-a", w.as_str()]); } cmd.arg(&ps); }
         #[cfg(all(unix, not(target_os = "macos")))]
-        { if w.is_empty() { cmd = std::process::Command::new("xdg-open"); cmd.arg(&ps); } else { cmd = std::process::Command::new(&w); cmd.arg(&ps); } }
+        {
+            if w.is_empty() { cmd = std::process::Command::new("xdg-open"); cmd.arg(&ps); }
+            else if w == "__editor__" || w == "gedit" {
+                match linux_text_editor() {
+                    Some(parts) => { cmd = std::process::Command::new(&parts[0]); cmd.args(&parts[1..]); cmd.arg(&ps); }
+                    None => { cmd = std::process::Command::new("xdg-open"); cmd.arg(&ps); }
+                }
+            }
+            else { cmd = std::process::Command::new(&w); cmd.arg(&ps); }
+        }
+        #[cfg(all(unix, not(target_os = "macos")))]
+        clean_env(&mut cmd);
         cmd.spawn().map_err(|e| e.to_string())?;
         let t = fs::read_to_string(&p).map_err(|e| e.to_string())?.replace("\r\n", "\n");
         let stem = p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
@@ -286,16 +370,46 @@ fn ext_reveal(app: tauri::AppHandle, id: String) -> Result<(), String> {
         #[cfg(target_os = "macos")]
         { std::process::Command::new("open").args(["-R", ps.as_str()]).spawn().map_err(|e| e.to_string())?; }
         #[cfg(all(unix, not(target_os = "macos")))]
-        { let d = p.parent().map(|x| x.to_string_lossy().to_string()).unwrap_or(ps); std::process::Command::new("xdg-open").arg(d).spawn().map_err(|e| e.to_string())?; }
+        {
+            let mut cmd = if prog_exists("dolphin") {
+                let mut c = std::process::Command::new("dolphin"); c.arg("--select").arg(&ps); c
+            } else {
+                let d = p.parent().map(|x| x.to_string_lossy().to_string()).unwrap_or(ps);
+                let mut c = std::process::Command::new("xdg-open"); c.arg(d); c
+            };
+            clean_env(&mut cmd);
+            cmd.spawn().map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    }
+}
+
+/// Abre um URL no navegador do sistema (Linux: xdg-open com ambiente limpo,
+/// ao contrário do plugin opener, que herdaria o ambiente do AppImage).
+#[tauri::command]
+fn open_external(url: String) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:")) {
+        return Err("URL não permitida".into());
+    }
+    #[cfg(mobile)]
+    { let _ = url; return Err("Indisponível no celular".into()); }
+    #[cfg(not(mobile))]
+    {
+        #[cfg(target_os = "windows")]
+        { use std::os::windows::process::CommandExt; std::process::Command::new("cmd").args(["/C", "start", "", url.as_str()]).creation_flags(0x08000000).spawn().map_err(|e| e.to_string())?; }
+        #[cfg(target_os = "macos")]
+        { std::process::Command::new("open").arg(&url).spawn().map_err(|e| e.to_string())?; }
+        #[cfg(all(unix, not(target_os = "macos")))]
+        { let mut cmd = std::process::Command::new("xdg-open"); cmd.arg(&url); clean_env(&mut cmd); cmd.spawn().map_err(|e| e.to_string())?; }
         Ok(())
     }
 }
 
 // ---------- atualização automática (Windows): baixa o instalador da versão nova e roda em modo passivo ----------
 #[tauri::command]
-async fn update_install(url: String, token: Option<String>) -> Result<(), String> {
+async fn update_install(url: String, token: Option<String>, digest: Option<String>) -> Result<(), String> {
     #[cfg(not(any(target_os = "windows", target_os = "linux")))]
-    { let _ = (&url, &token); return Err("A atualização automática pelo app é só para Windows e Linux (AppImage)".into()); }
+    { let _ = (&url, &token, &digest); return Err("A atualização automática pelo app é só para Windows e Linux (AppImage)".into()); }
     #[cfg(any(target_os = "windows", target_os = "linux"))]
     {
         #[cfg(target_os = "linux")]
@@ -305,7 +419,7 @@ async fn update_install(url: String, token: Option<String>) -> Result<(), String
                 // instalado pelo comando do terminal: o próprio script baixa, troca e reabre o app
                 let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
                 let script = home.join(".local/bin/marginalia-atualizar");
-                if !script.exists() { return Err("Para atualizar esta instalação, rode no terminal: marginalia-atualizar".into()); }
+                if !script.exists() { return Err("Esta instalação (ex.: pacote .deb) não se atualiza pelo app. Instale o pacote novo da página de Releases do GitHub.".into()); }
                 use std::os::unix::process::CommandExt;
                 let log = fs::File::create(std::env::temp_dir().join("marginalia-atualizar.log")).map_err(|e| e.to_string())?;
                 let log2 = log.try_clone().map_err(|e| e.to_string())?;
@@ -313,7 +427,7 @@ async fn update_install(url: String, token: Option<String>) -> Result<(), String
                     .env_remove("APPDIR").env_remove("APPIMAGE").env_remove("LD_LIBRARY_PATH").env_remove("GIO_MODULE_DIR").env_remove("GDK_PIXBUF_MODULE_FILE").env_remove("GST_PLUGIN_SYSTEM_PATH").env_remove("GST_PLUGIN_SYSTEM_PATH_1_0").env_remove("GTK_PATH").env_remove("XDG_DATA_DIRS")
                     .stdin(std::process::Stdio::null()).stdout(log).stderr(log2).process_group(0)
                     .spawn().map_err(|e| e.to_string())?;
-                let _ = (&url, &token);
+                let _ = (&url, &token, &digest);
                 return Ok(());
             }
         };
@@ -324,6 +438,12 @@ async fn update_install(url: String, token: Option<String>) -> Result<(), String
         if !rs.status().is_success() { return Err(format!("Download falhou ({})", rs.status())); }
         let bytes = rs.bytes().await.map_err(|e| e.to_string())?;
         if bytes.len() < 100_000 { return Err("Arquivo de atualização inválido".into()); }
+        // confere o SHA-256 publicado na release, quando o GitHub o fornece
+        if let Some(d) = digest.as_deref().and_then(|d| d.strip_prefix("sha256:")) {
+            use sha2::Digest;
+            let got = format!("{:x}", sha2::Sha256::digest(&bytes));
+            if !got.eq_ignore_ascii_case(d.trim()) { return Err("A atualização baixada não confere com o checksum da release; nada foi instalado.".into()); }
+        }
         #[cfg(target_os = "windows")]
         {
             let path = std::env::temp_dir().join("Marginalia-atualizacao.exe");
@@ -339,7 +459,14 @@ async fn update_install(url: String, token: Option<String>) -> Result<(), String
             fs::write(&tmp, &bytes).map_err(|e| format!("Sem permissão para gravar ao lado do AppImage: {e}"))?;
             fs::set_permissions(&tmp, fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
             fs::rename(&tmp, &target).map_err(|e| e.to_string())?;
-            std::process::Command::new(&target).spawn().map_err(|e| e.to_string())?;
+            // Sem limpar o ambiente do AppImage atual, a versão nova herda
+            // APPDIR/LD_LIBRARY_PATH/etc. apontando para a montagem antiga,
+            // que desaparece quando este processo sai — e ela pode nem abrir.
+            use std::os::unix::process::CommandExt;
+            std::process::Command::new(&target)
+                .env_remove("APPDIR").env_remove("APPIMAGE").env_remove("LD_LIBRARY_PATH").env_remove("GIO_MODULE_DIR").env_remove("GDK_PIXBUF_MODULE_FILE").env_remove("GST_PLUGIN_SYSTEM_PATH").env_remove("GST_PLUGIN_SYSTEM_PATH_1_0").env_remove("GTK_PATH").env_remove("XDG_DATA_DIRS")
+                .stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).process_group(0)
+                .spawn().map_err(|e| e.to_string())?;
         }
         std::thread::spawn(|| { std::thread::sleep(std::time::Duration::from_millis(700)); std::process::exit(0); });
         Ok(())
@@ -577,20 +704,30 @@ fn win_ctrl(app: tauri::AppHandle, op: String) -> Result<bool, String> {
 pub fn run() {
     #[cfg(not(mobile))]
     if std::env::args().any(|a| a == "--mcp") { mcp::serve(); return; }
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    // Uma só instância: abrir pelo menu/terminal com o app já aberto traz a
+    // janela existente para a frente, em vez de um 2.º processo sobre o
+    // mesmo cofre (corridas de gravação, lembretes duplicados).
+    #[cfg(not(mobile))]
+    {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.show();
+                let _ = win.unminimize();
+                let _ = win.set_focus();
+            }
+        }));
+    }
+    builder
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_share_file::init())
-        .setup(|app| {
-            #[cfg(target_os = "linux")]
-            if let Some(win) = app.get_webview_window("main") {
-                let _ = win.set_decorations(false);
-            }
-            #[cfg(not(target_os = "linux"))]
-            let _ = app;
-            Ok(())
-        })
-        .invoke_handler(tauri::generate_handler![load_vault, save_note, delete_note, create_folder, save_asset, read_asset, set_vault, rename_folder, delete_folder, http_req, lan_discover, ext_open, ext_poll, ext_reveal, update_install, lan_start, lan_stop, lan_info, oauth_listen, oauth_poll, mcp_info, mcp_install, win_ctrl])
+        // Linux: a janela nasce sem decoração nativa (tauri.linux.conf.json,
+        // "decorations": false) porque os controles são os integrados (CSD) da
+        // barra de abas. Tirar a decoração depois de a janela abrir, com
+        // set_decorations(false) no setup, não é respeitado por alguns
+        // compositores (ex.: KWin/Wayland) e os botões ficavam duplicados.
+        .invoke_handler(tauri::generate_handler![load_vault, save_note, delete_note, create_folder, save_asset, read_asset, set_vault, rename_folder, delete_folder, http_req, lan_discover, ext_open, ext_poll, ext_reveal, open_external, update_install, lan_start, lan_stop, lan_info, oauth_listen, oauth_poll, mcp_info, mcp_install, win_ctrl])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }
