@@ -179,18 +179,21 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
  if(a=t.closest('[data-fnb]')){e.preventDefault();const el=document.getElementById('fnr-'+a.dataset.fnb);el&&el.scrollIntoView({behavior:'smooth',block:'center'})}},true);
 
 /* ---------- 5) Abrir no editor externo (Windows/macOS/Linux) ---------- */
-const EXT={id:null,mt:0,tm:null};
+const EXT={id:null,mt:0,tm:null,base:null};
 const MOBX=/Android|iPhone|iPad/i.test(navigator.userAgent);
 async function extOpen(withApp){const n=cur();if(!n)return;if(!AT){toast('Disponível no app do Windows (o navegador não pode abrir outros programas).');return}if(MOBX){toast('No celular não há editor externo.');return}if(isLk(n)){toast('Destranque a nota antes.');return}
- try{await AT.invoke('save_note',{note:{id:n.id,title:n.title,folder:n.folder,created:n.created,updated:n.updated,body:n.body,tags:tagsOf(n),props:n.props||{}}});const r=await AT.invoke('ext_open',{id:n.id,with:withApp||null});EXT.id=n.id;EXT.mt=r.mtime;extBadge();clearInterval(EXT.tm);EXT.tm=setInterval(extPoll,1500);toast('Aberta no editor externo. As mudanças salvas lá aparecem aqui sozinhas.')}
+ try{await AT.invoke('save_note',{note:{id:n.id,title:n.title,folder:n.folder,created:n.created,updated:n.updated,body:n.body,tags:tagsOf(n),props:n.props||{}}});const r=await AT.invoke('ext_open',{id:n.id,with:withApp||null});EXT.id=n.id;EXT.mt=r.mtime;EXT.base=n.body;extBadge();clearInterval(EXT.tm);EXT.tm=setInterval(extPoll,1500);toast('Aberta no editor externo. As mudanças salvas lá aparecem aqui sozinhas.')}
  catch(e){toast('Não foi possível abrir: '+e)}}
 async function extPoll(){if(!EXT.id)return;try{const r=await AT.invoke('ext_poll',{id:EXT.id});if(r.mtime===EXT.mt)return;EXT.mt=r.mtime;const n=S.notes.find(x=>x.id===EXT.id);if(!n)return extStop();
- const nb=r.body.replace(/\s+$/,''),ob=String(n.body).replace(/\s+$/,'');if(nb===ob)return;n.body=r.body;n.updated=now();if(typeof DIRTY!=='undefined')DIRTY.add(n.id);
+ const nb=r.body.replace(/\s+$/,''),ob=String(n.body).replace(/\s+$/,'');if(nb===ob){EXT.base=n.body;return}
+ // editou dos dois lados: não sobrescrever em silêncio, fica a versão do app
+ if(EXT.base!=null&&ob!==String(EXT.base).replace(/\s+$/,'')){extStop();toast('A nota mudou no editor externo e aqui ao mesmo tempo. Mantive a versão do app; o acompanhamento parou.');return}
+ EXT.base=r.body;n.body=r.body;n.updated=now();if(typeof DIRTY!=='undefined')DIRTY.add(n.id);
  if(n.id===curId){const ed=$('#ed');ed.value=n.body;renderPV()}save();renderSB()}catch(e){}}
-function extStop(){clearInterval(EXT.tm);EXT.id=null;extBadge()}
+function extStop(){clearInterval(EXT.tm);EXT.id=null;EXT.base=null;extBadge()}
 function extBadge(){let b=$('#extb');const on=EXT.id&&EXT.id===curId;if(!b){b=document.createElement('button');b.id='extb';b.className='cvbtn';b.title='Parar de acompanhar o editor externo';const w=$('#tdw');w&&w.after(b)}b.hidden=!on;b.textContent='✎ Editando fora ×'}
-(function(){const p=$('#prn');if(!p||!AT||MOBX)return;p.insertAdjacentHTML('afterend','<button id="exto">Abrir no editor externo</button><button id="exton">Abrir no Bloco de Notas</button>')})();
-document.addEventListener('click',e=>{const t=e.target;if(t.id==='exto'){t.closest('.pop')&&(t.closest('.pop').hidden=true);extOpen()}else if(t.id==='exton'){t.closest('.pop')&&(t.closest('.pop').hidden=true);extOpen(/Windows/i.test(navigator.userAgent)?'notepad':/Mac/i.test(navigator.userAgent)?'TextEdit':'gedit')}else if(t.id==='extb')extStop()});
+(function(){const p=$('#prn');if(!p||!AT||MOBX)return;p.insertAdjacentHTML('afterend','<button id="exto">Abrir no editor externo</button><button id="exton">'+(/Windows/i.test(navigator.userAgent)?'Abrir no Bloco de Notas':'Abrir no editor de texto')+'</button>')})();
+document.addEventListener('click',e=>{const t=e.target;if(t.id==='exto'){t.closest('.pop')&&(t.closest('.pop').hidden=true);extOpen()}else if(t.id==='exton'){t.closest('.pop')&&(t.closest('.pop').hidden=true);extOpen(/Windows/i.test(navigator.userAgent)?'notepad':/Mac/i.test(navigator.userAgent)?'TextEdit':'__editor__')}else if(t.id==='extb')extStop()});
 const _show14e=show;show=function(){const r=_show14e.apply(this,arguments);try{extBadge()}catch(e){}return r};
 /* ---------- 7) Selecionar várias notas ---------- */
 const SELN=new Set();let SELA=null,LPT=null;
@@ -423,7 +426,7 @@ const _capOpen16=capOpen;capOpen=function(){_capOpen16.apply(this,arguments);con
 /* ---------- novas páginas de configurações ---------- */
 const HDK=[['tabs','Abas das notas','#tabs'],['icon','Ícone da nota','#icb'],['folder','Seletor de pasta','#fs'],['fav','Estrela de favorito','#fv'],['todo','Botão Tarefa','#tdw'],['bl','Notas que citam esta','#blb'],['cover','Botão de capa','#cvb'],['status','Status "Salvo"','#st'],['toc','Botão Sumário','#tocb'],['words','Contagem de palavras','#wcs'],['editor','Chave Markdown / Texto rico','.jsw'],['layout','Botão de layout','#jly'],['read','Botão Leitura','#jrd'],['insert','Botão Inserir (+)','#bar .grp>.mw:has([data-pop="im"])'],['rec','Botão Gravar','#rc'],['menu','Menu da nota (≡)','#bar .grp>.mw:has([data-pop="mm"])'],['ft','Barra de formatação','#ft'],['props','Propriedades','#pr']];
 ST0.hdrHide=[];if(!Array.isArray(ST.hdrHide))ST.hdrHide=[];
-function hdrApply(){let s=$('#hdrst');if(!s){s=document.createElement('style');s.id='hdrst';document.head.appendChild(s)}s.textContent=HDK.filter(h=>ST.hdrHide.includes(h[0])).map(h=>h[2]+'{display:none!important}').join('\n')}
+function hdrApply(){let s=$('#hdrst');if(!s){s=document.createElement('style');s.id='hdrst';document.head.appendChild(s)}s.textContent=HDK.filter(h=>ST.hdrHide.includes(h[0])).map(h=>h[2]+'{display:none!important}').join('\n');document.documentElement.dataset.hidetabs=ST.hdrHide.includes('tabs')?'1':'0'}
 const _stApply16=stApply;stApply=function(){_stApply16.apply(this,arguments);try{hdrApply()}catch(e){}};
 STP.splice(5,0,['dados','Pasta de dados','<path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'],['backup','Backup e lixeira','<path d="M4 7h16v4H4zM6 11v8h12v-8M10 15h4"/>'],['cabec','Cabeçalho da nota','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h4"/>']);
 const _stPage16=stPage;stPage=function(p){
