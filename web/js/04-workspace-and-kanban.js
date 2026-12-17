@@ -70,7 +70,8 @@ function palRender(){const q=$('#palq').value,cmd=q.startsWith('>'),w=nz(q.repla
 function palRun(i,mod){const x=PAL&&PAL.items[i];if(!x)return;const o=PAL.o;$('#pal').hidden=true;PAL=null;
  if(x.k==='c')x.f();else if(x.k==='new'){openTitle(x.l.replace(/^Criar nota “|”$/g,''))}
  else if(o.side||mod==='side')sideOpen(x.id);else if(o.tab||mod==='tab')tabOpen(x.id,true);else openId(x.id)}
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='k'||e.key==='K'||e.key==='p'&&false)){e.preventDefault();if($('#pal')&&!$('#pal').hidden)$('#pal').hidden=true;else palOpen('')}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='n'||e.key==='N')){e.preventDefault();newNote(view.t==='f'?view.f:'')}
+ else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='k'||e.key==='K'||e.key==='p'&&false)){e.preventDefault();if($('#pal')&&!$('#pal').hidden)$('#pal').hidden=true;else palOpen('')}
  else if(e.target.id==='palq'){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();PAL.i=Math.max(0,Math.min(PAL.items.length-1,PAL.i+(e.key==='ArrowDown'?1:-1)));palRender();const el=document.querySelector('.pli.on');el&&el.scrollIntoView({block:'nearest'})}
   else if(e.key==='Enter'){e.preventDefault();palRun(PAL.i,(e.ctrlKey||e.metaKey)?'tab':e.shiftKey?'side':'')}else if(e.key==='Escape'){$('#pal').hidden=true;PAL=null}}
  else if(e.key==='Escape'){['hm','pal'].forEach(id=>{const m=$('#'+id);if(m)m.hidden=true})}});
