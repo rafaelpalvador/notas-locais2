@@ -426,19 +426,32 @@ window.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#fc
  syncMax();
  window.addEventListener('resize',()=>{clearTimeout(window.__lmaxT);window.__lmaxT=setTimeout(syncMax,120)});
 
- document.addEventListener('click',e=>{
+ document.addEventListener('click',async e=>{
   const b=e.target.closest&&e.target.closest('#lincsd [data-wc]');if(!b)return;
   e.preventDefault();e.stopPropagation();
   const op=b.dataset.wc;
+  // fechar sem gravar perdia os últimos ~300ms de edição (save com debounce)
+  if(op==='close'&&typeof saveFlush==='function'){try{await Promise.race([saveFlush(),new Promise(r=>setTimeout(r,1500))])}catch(err){}}
   winOp(op).then(v=>{if(op==='max'){isMax=!!v;paintMax()}});
  },true);
+
+ /* links externos abrem no navegador do sistema: no WebKitGTK, target=_blank
+    e window.open normalmente não abrem nada */
+ const openExt=u=>{if(/^(https?:|mailto:)/i.test(u))AT.invoke('open_external',{url:u}).catch(()=>{})};
+ document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+  const u=a.getAttribute('href')||'';
+  if(/^(https?:|mailto:)/i.test(u)){e.preventDefault();openExt(u)}
+ },true);
+ const _open=window.open.bind(window);
+ window.open=(u,...rest)=>{if(u&&/^(https?:|mailto:)/i.test(String(u))){openExt(String(u));return null}return _open(u,...rest)};
 
  /* arrastar janela pela barra de abas ou topo da barra lateral + duplo clique maximiza */
  const canDrag=e=>{
   if(e.button!==0)return false;
   const t=e.target;if(!t||!t.closest)return false;
   if(t.closest('button,input,select,a,.tab,#lincsd'))return false;
-  return !!(t.closest('#tabs')||t.closest('#sb .sh'));
+  return !!(t.closest('#tabs')||t.closest('#sb .sh')||t.closest('#mtb'));
  };
  document.addEventListener('mousedown',e=>{
   if(!canDrag(e))return;
