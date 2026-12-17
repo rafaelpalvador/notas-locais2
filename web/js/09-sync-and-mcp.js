@@ -129,7 +129,7 @@ window.syncWithTarget=(id,T,cfg,persist)=>{const run=async()=>{for(let i=0;i<240
   const ver=b64u(crypto.getRandomValues(new Uint8Array(48))),chal=b64u(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)))),state=b64u(crypto.getRandomValues(new Uint8Array(12)));
   const port=await inv('oauth_listen'),redir='http://127.0.0.1:'+port;
   const url='https://accounts.google.com/o/oauth2/v2/auth?'+form({client_id:c.id,redirect_uri:redir,response_type:'code',scope:'openid email https://www.googleapis.com/auth/drive.file',code_challenge:chal,code_challenge_method:'S256',access_type:'offline',prompt:'consent',state});
-  try{await inv('plugin:opener|open_url',{url})}catch(e){toast('Não consegui abrir o navegador: '+e);return}
+  try{await inv(/Linux/i.test(navigator.userAgent)&&!/Android/i.test(navigator.userAgent)?'open_external':'plugin:opener|open_url',{url})}catch(e){toast('Não consegui abrir o navegador: '+e);return}
   toast('Entre na sua conta Google no navegador e volte para cá');
   let got=null;for(let i=0;i<600&&!got;i++){await new Promise(r=>setTimeout(r,1000));try{got=await inv('oauth_poll')}catch(e){}}
   if(!got){toast('O login não terminou (tempo esgotado)');return}
@@ -218,13 +218,14 @@ window.syncWithTarget=(id,T,cfg,persist)=>{const run=async()=>{for(let i=0;i<240
 
 /* NEW29: Claude (conector MCP) — o Claude lê e escreve nas suas notas pelo app Claude no computador */
 (function(){
- const isAnd=/Android/i.test(navigator.userAgent);
+ const isAnd=/Android/i.test(navigator.userAgent),isLnx=/Linux/i.test(navigator.userAgent)&&!isAnd;
  const i=STP.findIndex(p=>p[0]==='sync');STP.splice(i+1,0,['claude','Claude (IA)','<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>']);
  let INFO=null;
  const page=()=>{let h='<h2>Claude (IA)</h2><p class="mu">Conecte o Marginália ao app <b>Claude</b> do computador. Aí você pode pedir ao Claude, em português, coisas como “resuma minhas notas da pasta Estudo”, “quais tarefas estão pendentes?”, “crie uma nota com o resumo desta conversa” ou “acrescente isto na nota Compras”.</p>';
   if(!AT||isAnd)return h+'<p class="mu">Essa conexão é feita no <b>computador</b> (Windows ou Linux): abra o Marginália lá, em Configurações → Claude (IA).</p>';
   const c=INFO&&INFO.command||'…';
-  h+=stRow('Conectar ao app Claude','Grava o Marginália nas configurações do app Claude para computador. Depois, feche e abra o Claude de novo.','<button class="stb pri" data-cl="install">Conectar</button>');
+  if(!isLnx)h+=stRow('Conectar ao app Claude','Grava o Marginália nas configurações do app Claude para computador. Depois, feche e abra o Claude de novo.','<button class="stb pri" data-cl="install">Conectar</button>');
+  else h+='<p class="mu">No Linux não há app Claude para computador; use o Claude Code (abaixo) ou outro cliente MCP.</p>';
   h+='<h3>No Claude Code (terminal)</h3><p class="mu">Rode uma vez:</p><div class="clcode"><code id="clcc">'+esc(INFO?INFO.claude_code:'…')+'</code><button class="stb" data-cl="copycc">Copiar</button></div>';
   h+='<details class="gdcfg"><summary>Configurar à mão (outros apps compatíveis com MCP)</summary><p class="mu">Comando:</p><div class="clcode"><code>'+esc(c)+' --mcp</code></div><p class="mu">JSON:</p><pre class="clpre" id="cljson">'+esc(JSON.stringify({mcpServers:{'marginalia-notes':{command:c,args:['--mcp']}}},null,2))+'</pre><div class="lanbtns"><button class="stb" data-cl="copyjson">Copiar JSON</button></div></details>';
   h+='<h3>O que o Claude consegue fazer</h3><ul class="abl"><li>🔎 Buscar e ler notas, listar pastas e tarefas pendentes</li><li>✍️ Criar notas, acrescentar texto, trocar trechos, renomear e mover</li><li>🔒 Notas com senha ficam de fora: ele não consegue ler nem alterar</li><li>🗑️ Ele não apaga notas</li></ul>';

@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 use std::{fs, io::{BufRead, Write}, path::{Path, PathBuf}};
 
-use crate::{find, render, safe, walk, Note};
+use crate::{expand_path, find, render, safe, walk, write_atomic, Note};
 
 const APP_ID: &str = "app.notaslocais";
 
@@ -12,12 +12,12 @@ fn home() -> Option<PathBuf> { std::env::var_os(if cfg!(windows) { "USERPROFILE"
 fn config_dir() -> Option<PathBuf> {
     if cfg!(windows) { std::env::var_os("APPDATA").map(PathBuf::from) }
     else if cfg!(target_os = "macos") { home().map(|h| h.join("Library/Application Support")) }
-    else { std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| home().map(|h| h.join(".config"))) }
+    else { std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).or_else(|| home().map(|h| h.join(".config"))) }
 }
 fn data_dir() -> Option<PathBuf> {
     if cfg!(windows) { std::env::var_os("APPDATA").map(PathBuf::from) }
     else if cfg!(target_os = "macos") { home().map(|h| h.join("Library/Application Support")) }
-    else { std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).or_else(|| home().map(|h| h.join(".local/share"))) }
+    else { std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).or_else(|| home().map(|h| h.join(".local/share"))) }
 }
 fn documents_dir() -> Option<PathBuf> {
     static D: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
@@ -37,17 +37,16 @@ fn documents_dir_raw() -> Option<PathBuf> {
     #[cfg(not(windows))]
     {
         if let Some(h) = home() {
-            let cfgf = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).unwrap_or_else(|| h.join(".config")).join("user-dirs.dirs");
+            let cfgf = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| h.join(".config")).join("user-dirs.dirs");
             if let Ok(t) = fs::read_to_string(cfgf) {
                 for l in t.lines() {
                     if let Some(v) = l.strip_prefix("XDG_DOCUMENTS_DIR=") {
                         let v = v.trim_matches('"').replace("$HOME", &h.to_string_lossy());
-                        if Path::new(&v).is_dir() { return Some(PathBuf::from(v)); }
+                        if !v.is_empty() { return Some(PathBuf::from(v)); }
                     }
                 }
             }
-            let d = h.join("Documents");
-            if d.is_dir() { return Some(d); }
+            return Some(h.join("Documents"));
         }
         data_dir().map(|d| d.join(APP_ID))
     }
@@ -57,7 +56,7 @@ pub fn vault_root() -> Result<PathBuf, String> {
     if let Some(c) = config_dir() {
         if let Ok(s) = fs::read_to_string(c.join(APP_ID).join("vault.txt")) {
             let s = s.trim();
-            if !s.is_empty() { return Ok(PathBuf::from(s)); }
+            if !s.is_empty() { return Ok(expand_path(s)); }
         }
     }
     documents_dir().map(|d| d.join("NotasLocais")).ok_or_else(|| "Não achei a pasta das notas".into())
@@ -123,7 +122,7 @@ fn save(root: &Path, note: &Note) -> Result<(), String> {
     let old = find(root, &note.id);
     let mut path = dir.join(format!("{}.md", safe(&note.title)));
     if path.exists() && old.as_ref() != Some(&path) { let short: String = note.id.chars().take(4).collect(); path = dir.join(format!("{} ({}).md", safe(&note.title), short)); }
-    fs::write(&path, render(note)).map_err(|e| e.to_string())?;
+    write_atomic(&path, render(note).as_bytes())?;
     if let Some(o) = old { if o != path { let _ = fs::remove_file(o); } }
     Ok(())
 }

@@ -14,9 +14,9 @@ function seed(){const d=k=>new Date(Date.now()-k*864e5).toISOString().slice(0,19
 function load(){try{const j=localStorage.getItem('ln:v1');if(j)S=JSON.parse(j)}catch(e){}if(!S.notes||!S.notes.length)seed()}
 const TA=window.__TAURI__&&window.__TAURI__.core,inv=(c,a)=>TA.invoke(c,a);
 const persist=n=>inv('save_note',{note:{id:n.id,title:n.title,folder:n.folder,created:n.created,updated:n.updated,body:n.body,tags:tagsOf(n),props:n.props||{}}}).catch(e=>console.error(e));
-function saveNow(){if(window.AppBus)AppBus.emit('note:save',cur());if(TA){const n=cur();n&&persist(n);return}try{localStorage.setItem('ln:v1',JSON.stringify(S))}catch(e){}}
+function saveNow(){if(window.AppBus)AppBus.emit('note:save',cur());if(TA){const n=cur();return n?persist(n):undefined}try{localStorage.setItem('ln:v1',JSON.stringify(S))}catch(e){}}
 function save(){clearTimeout(tm);tm=setTimeout(()=>{tm=0;saveNow()},300)}
-function saveFlush(){if(tm){clearTimeout(tm);tm=0;saveNow()}}
+function saveFlush(){if(tm){clearTimeout(tm);tm=0;return saveNow()}}
 ['pagehide','beforeunload'].forEach(ev=>window.addEventListener(ev,saveFlush));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveFlush()});
 let CURC={i:-1,n:null};const cur=()=>{const c=CURC;if(c.n&&c.n.id===curId&&S.notes[c.i]===c.n)return c.n;const i=S.notes.findIndex(n=>n.id===curId);CURC={i,n:i<0?null:S.notes[i]};return CURC.n||undefined};
 let tagsOf=n=>[...new Set((n.body.match(/(?:^|\s)#([\p{L}\w-]+)/gu)||[]).map(t=>t.trim().slice(1).toLowerCase()))];
@@ -519,5 +519,4 @@ const rs0=renderSB;renderSB=function(){rs0();renderCal();const c=cur();$('#rn').
 const sv2=save;save=function(){sv2();$('#st').textContent='Salvo '+new Date().toLocaleTimeString(UI.lang==='en'?'en-US':'pt-BR',{hour:'2-digit',minute:'2-digit'})};
 $('#ti').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(isR()?$('#pv'):$('#ed')).focus()}});
 document.addEventListener('keydown',e=>{const m=e.ctrlKey||e.metaKey;
- if(m&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus();$('#q').select()}
- else if(e.key==='Escape'){document.querySelectorAll('.pop').forEach(p=>p.hidden=true);if(e.target.id==='q'){e.target.value='';go({t:'all'})}}});
+ if(e.key==='Escape'){document.querySelectorAll('.pop').forEach(p=>p.hidden=true);if(e.target.id==='q'){e.target.value='';go({t:'all'})}}});

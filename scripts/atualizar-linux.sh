@@ -40,6 +40,9 @@ case "$MLANG" in
     L_PATH='Adicione %s ao PATH para usar os comandos (ex.: echo "export PATH=$HOME/.local/bin:$PATH" >> ~/.bashrc)'
     L_AGAIN='Para atualizar de novo no futuro: marginalia-atualizar'
     L_COMMENT='Notas em Markdown, locais e privadas'
+    L_ARCH='Este instalador é para computadores x86_64; o seu é de outra arquitetura.'
+    L_CLOSEAPP='Feche o Marginália Notes primeiro (para não perder edições por gravar) e rode de novo.'
+    L_CLOSEWAIT='O Marginália está aberto. Feche-o e prima Enter para continuar (Ctrl+C cancela)…'
     ;;
   *)
     L_UPDFAIL='Could not update'
@@ -62,6 +65,9 @@ case "$MLANG" in
     L_PATH='Add %s to PATH to use the commands (e.g.: echo "export PATH=$HOME/.local/bin:$PATH" >> ~/.bashrc)'
     L_AGAIN='To update again in the future: marginalia-atualizar'
     L_COMMENT='Local Markdown notes, private'
+    L_ARCH='This installer is for x86_64 computers; yours is a different architecture.'
+    L_CLOSEAPP='Close Marginália Notes first (so unsaved edits are not lost) and run again.'
+    L_CLOSEWAIT='Marginália is open. Close it and press Enter to continue (Ctrl+C cancels)…'
     ;;
 esac
 
@@ -84,12 +90,13 @@ err() { printf '\033[1;31m✘\033[0m %s\n' "$*" >&2; [ "${RELANCAR:-0}" = 1 ] &&
 
 if [ "$REMOVER" = 1 ]; then
   app_fechar
-  rm -rf "$APPDIR" "$DESK" "$BIN/marginalia-notes" "$BIN/marginalia-atualizar"
+  rm -rf "$APPDIR" "$CFG" "$DESK" "$BIN/marginalia-notes" "$BIN/marginalia-atualizar"
   ok "$L_REMOVED"
   exit 0
 fi
 
 command -v curl >/dev/null || err "$L_NOCURL"
+case "$(uname -m)" in x86_64|amd64) ;; *) err "$L_ARCH";; esac
 
 mkdir -p "$CFG" "$APPDIR" "$BIN" "$(dirname "$DESK")"; chmod 700 "$CFG"
 TOKF="$CFG/token"
@@ -115,22 +122,12 @@ URL="$(printf %s "$J" | grep -o '"url": *"[^"]*/releases/assets/[0-9]*"\|"name":
   /"name"/ { gsub(/.*"name": *"|"$/, ""); if ($0==want && u!="") { print u; exit } }')"
 [ -n "$TAG" ] && [ -n "$URL" ] || err "$L_NOASSET"
 
-ATUAL="$(cat "$APPDIR/versao" 2>/dev/null || true)"
-if [ "$ATUAL" = "$TAG" ] && [ "$FORCAR" = 0 ] && [ -x "$APPDIR/app/AppRun" ]; then
-  ok "$(printf "$L_UPTODATE" "${TAG#v}")"
-else
-  TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-  inf "$(printf "$L_DOWNLOAD" "${TAG#v}")"
-  curl -fL --progress-bar "${H[@]}" -H "Accept: application/octet-stream" -o "$TMP/m.AppImage" "$URL" || err "$L_DLFAIL"
-  [ "$(head -c4 "$TMP/m.AppImage" | od -An -tx1 | tr -d ' \n')" = "7f454c46" ] || err "$L_NOTAPP"
-  chmod +x "$TMP/m.AppImage"
-  inf "$L_INSTALLING"
-  ( cd "$TMP" && ./m.AppImage --appimage-extract >/dev/null ) || err "$L_NOOPEN"
-  app_fechar
-  rm -rf "$APPDIR/app.old"; [ -d "$APPDIR/app" ] && mv "$APPDIR/app" "$APPDIR/app.old"
-  mv "$TMP/squashfs-root" "$APPDIR/app"; rm -rf "$APPDIR/app.old"
-  printf %s "$TAG" > "$APPDIR/versao"
-  ICON="$(find "$APPDIR/app" -maxdepth 1 -name '*.png' | head -1)"; [ -n "$ICON" ] && cp -f "$ICON" "$APPDIR/icone.png"
+# launcher + atalho do menu + ícone: escritos sempre, para o script também
+# reparar uma instalação a que falte o atalho ou o comando
+escreve_atalhos() {
+  if [ -d "$APPDIR/app" ]; then
+    ICON="$(find "$APPDIR/app" -maxdepth 1 -name '*.png' | head -1)"; [ -n "$ICON" ] && cp -f "$ICON" "$APPDIR/icone.png"
+  fi
   cat > "$BIN/marginalia-notes" <<EOS
 #!/bin/sh
 # evita janela em branco em algumas placas de vídeo / Wayland
@@ -138,18 +135,57 @@ export WEBKIT_DISABLE_DMABUF_RENDERER=\${WEBKIT_DISABLE_DMABUF_RENDERER:-1}
 exec "$APPDIR/app/AppRun" "\$@"
 EOS
   chmod +x "$BIN/marginalia-notes"
+  # Exec= precisa do caminho entre aspas (e escapado), senão uma pasta pessoal
+  # com espaços parte o comando e o atalho do menu não abre nada
+  DESK_EXEC="$(printf %s "$BIN/marginalia-notes" | sed 's/\\/\\\\/g; s/"/\\"/g; s/\$/\\$/g; s/`/\\`/g')"
   cat > "$DESK" <<EOS
 [Desktop Entry]
 Type=Application
 Name=Marginália Notes
 Comment=$L_COMMENT
-Exec=$BIN/marginalia-notes %U
+Exec="$DESK_EXEC" %U
 Icon=$APPDIR/icone.png
 Terminal=false
 Categories=Office;Utility;TextEditor;
 StartupWMClass=marginalia-notes
 EOS
   command -v update-desktop-database >/dev/null && update-desktop-database "$(dirname "$DESK")" >/dev/null 2>&1 || true
+}
+
+ATUAL="$(cat "$APPDIR/versao" 2>/dev/null || true)"
+if [ "$ATUAL" = "$TAG" ] && [ "$FORCAR" = 0 ] && [ -x "$APPDIR/app/AppRun" ]; then
+  escreve_atalhos
+  ok "$(printf "$L_UPTODATE" "${TAG#v}")"
+else
+  # extrai dentro de $APPDIR: mover a versão nova é um rename no mesmo disco,
+  # não uma cópia de /tmp (tmpfs) que pode falhar a meio e deixar sem app
+  TMP="$(mktemp -d "$APPDIR/.tmp.XXXXXX")"; trap 'rm -rf "$TMP"' EXIT
+  inf "$(printf "$L_DOWNLOAD" "${TAG#v}")"
+  curl -fL --progress-bar "${H[@]}" -H "Accept: application/octet-stream" -o "$TMP/m.AppImage" "$URL" || err "$L_DLFAIL"
+  [ "$(head -c4 "$TMP/m.AppImage" | od -An -tx1 | tr -d ' \n')" = "7f454c46" ] || err "$L_NOTAPP"
+  chmod +x "$TMP/m.AppImage"
+  inf "$L_INSTALLING"
+  ( cd "$TMP" && ./m.AppImage --appimage-extract >/dev/null ) || err "$L_NOOPEN"
+  if app_rodando; then
+    if [ "$RELANCAR" = 1 ]; then
+      app_fechar  # atualização pedida no próprio app, que já gravou tudo
+    elif [ -r /dev/tty ]; then
+      # não matar o app com edições por gravar: quem fecha é o utilizador
+      printf '%s' "$L_CLOSEWAIT" >/dev/tty; IFS= read -r _ </dev/tty || true
+      app_rodando && err "$L_CLOSEAPP"
+    else
+      err "$L_CLOSEAPP"
+    fi
+  fi
+  rm -rf "$APPDIR/app.old"; [ -d "$APPDIR/app" ] && mv "$APPDIR/app" "$APPDIR/app.old"
+  if ! mv "$TMP/squashfs-root" "$APPDIR/app"; then
+    # rollback: repõe a versão anterior em vez de ficar sem app
+    [ -d "$APPDIR/app.old" ] && mv "$APPDIR/app.old" "$APPDIR/app"
+    err "$L_NOOPEN"
+  fi
+  rm -rf "$APPDIR/app.old"
+  printf %s "$TAG" > "$APPDIR/versao"
+  escreve_atalhos
   ok "$(printf "$L_INSTALLED" "${TAG#v}")"
 fi
 

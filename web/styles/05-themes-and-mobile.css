@@ -431,7 +431,7 @@ img.rimg{max-width:100%;height:auto;border-radius:12px;display:block;margin:6px 
 #ts{background:color-mix(in srgb,var(--sf) 90%,var(--ink))!important;color:var(--ink)!important;border:1px solid var(--bd);border-radius:999px!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}#ts button{color:var(--ac)!important}
 
 /* ===== APENAS LINUX DESKTOP: Opção 3 (Desktop Nativo + Barra de Título Integrada CSD) ===== */
-@media(min-width:761px){
+@media screen and (min-width:761px){
  html[data-os="linux"],html[data-os="linux"] body{background:var(--bg)!important;background-image:none!important}
  html[data-os="linux"] body::before{display:none!important}
  html[data-os="linux"] #app{padding:0!important;gap:0!important;background:var(--bg)!important}
@@ -466,13 +466,27 @@ img.rimg{max-width:100%;height:auto;border-radius:12px;display:block;margin:6px 
  html[data-os="linux"][data-csd="1"] #tabs #tabn{border-radius:7px;width:26px;height:26px;padding:0;display:inline-grid;place-items:center}
  html[data-os="linux"][data-csd="1"]:not([data-max="1"]) #app{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent)}
  html[data-os="linux"][data-csd="1"] #sb .sh{user-select:none;-webkit-user-select:none}
+ /* "esconder abas" no Linux: a barra fica (é onde vivem minimizar/maximizar/
+    fechar), mas as abas somem — sem isto a definição não fazia nada */
+ html[data-os="linux"][data-csd="1"][data-hidetabs="1"] #tabs .tab,html[data-os="linux"][data-csd="1"][data-hidetabs="1"] #tabs #tabn{display:none!important}
+ /* modo foco idem: sem abas, só os controles da janela */
+ html[data-os="linux"][data-csd="1"] body.focus #tabs .tab,html[data-os="linux"][data-csd="1"] body.focus #tabs #tabn{display:none!important}
+ html[data-os="linux"][data-csd="1"] body.focus #tabs{background:transparent;border-bottom:0}
 }
-#lincsd{margin-left:auto;display:flex;align-items:center;gap:2px;flex:none;padding-left:12px}
+#lincsd{margin-left:auto;display:flex;align-items:center;gap:2px;flex:none;padding-left:12px;position:sticky;right:0;z-index:2;background:color-mix(in srgb,var(--sf) 55%,var(--bg))}
 #lincsd button{width:30px;height:28px;padding:0;border-radius:6px!important;display:grid;place-items:center;background:transparent;color:var(--mu);border:0;flex:none}
 #lincsd button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
 #lincsd button[data-wc="close"]:hover{background:#e5484d;color:#fff}
+@media screen and (max-width:760px){
+ html[data-os="linux"][data-csd="1"] body.mlay #tabs{display:flex!important;align-items:center;min-height:38px;padding:0 6px 0 10px;gap:4px;background:color-mix(in srgb,var(--sf) 55%,var(--bg));border-bottom:1px solid var(--ln);user-select:none;-webkit-user-select:none}
+ html[data-os="linux"][data-csd="1"] body.mlay #mtb{top:38px}
+}
+/* vidro/transparência real não existem no Linux (janela opaca, sem blur do
+   WebKitGTK): não mostrar definições que não fazem nada */
+html[data-os="linux"] #ap .row:has(#gl),html[data-os="linux"] #ap .row:has(#gp),html[data-os="linux"] #rlw{display:none!important}
+@media print{#lincsd,.lrz{display:none!important}}
 /* bordas invisíveis de redimensionamento da janela sem moldura (CSD Linux) */
-.lrz{position:fixed;z-index:999;pointer-events:auto}
+.lrz{position:fixed;z-index:30;pointer-events:auto}
 html[data-max="1"] .lrz{display:none!important}
 .lrz-n{top:0;left:6px;right:6px;height:5px;cursor:ns-resize}
 .lrz-s{bottom:0;left:6px;right:6px;height:5px;cursor:ns-resize}

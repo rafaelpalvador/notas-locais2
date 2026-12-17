@@ -57,7 +57,7 @@ O PDF.js 3.11.174 já está em `src/vendor/pdfjs/` (Apache-2.0), então o anotad
 O KaTeX 0.16.9 está em `src/vendor/katex/` (MIT) e renderiza fórmulas `$...$` e `$$...$$` como MathML, sem precisar de CSS ou fontes. `![[Nota]]` incorpora o conteúdo de outra nota; `![[pasta/Projetos]]` mostra a lista dinâmica das notas da pasta (`![[pasta/Projetos|grade]]` mostra em grade).
 
 ## Modo Rico, aparência e transparência
-O **Modo leitura** (lê e edita) a nota sem mostrar o Markdown (barra flutuante ao selecionar texto). Em **Aparência** (ícone no topo da barra lateral) há tema, modo transparência (vidro) com ajuste de opacidade, quatro fundos e tamanho do texto. No app desktop, a opção **Janela transparente** deixa ver a área de trabalho através do vidro (`transparent: true` na janela e `macOSPrivateApi` já estão em `tauri.conf.json`; no Linux precisa de compositor).
+O **Modo leitura** (lê e edita) a nota sem mostrar o Markdown (barra flutuante ao selecionar texto). Em **Aparência** (ícone no topo da barra lateral) há tema, modo transparência (vidro) com ajuste de opacidade, quatro fundos e tamanho do texto. No app desktop, a opção **Janela transparente** deixa ver a área de trabalho através do vidro (`transparent: true` na janela e `macOSPrivateApi` já estão em `tauri.conf.json`). No Linux a janela é opaca de propósito (`src-tauri/tauri.linux.conf.json`): o WebKitGTK não desfoca o que está atrás, então lá o vidro é só interno, sem transparência real.
 
 ## Pasta das notas e idioma
 - **Pasta local (app desktop):** o ícone de pasta no topo da barra lateral abre o campo para informar o caminho do cofre. O caminho fica salvo em `vault.txt` na pasta de configuração do app; "Restaurar padrão" volta para `Documentos/NotasLocais`. Notas e mídias de outra pasta não são movidas automaticamente.
@@ -244,7 +244,7 @@ irm https://raw.githubusercontent.com/rafaelpalvador/notas-locais2/main/scripts/
 ```bash
 curl -fsSL https://raw.githubusercontent.com/rafaelpalvador/notas-locais2/main/scripts/atualizar-linux.sh | bash
 ```
-No Linux o app vai para `~/.local/share/marginalia-notes`, com atalho no menu de aplicativos e o comando `marginalia-notes`. Não precisa de FUSE nem de sudo.
+No Linux o app vai para `~/.local/share/marginalia-notes`, com atalho no menu de aplicativos e o comando `marginalia-notes`. Não precisa de FUSE nem de sudo. A janela Linux usa controles próprios integrados à barra de abas (minimizar/maximizar/fechar do app, sem os do sistema por cima): isso vem de `"decorations": false` em `src-tauri/tauri.linux.conf.json`, aplicado na criação da janela — tirar a decoração depois de abrir não é respeitado por alguns compositores (ex.: KWin/Wayland) e duplicava os botões.
 
 **Depois disso, dá para atualizar pelo próprio app** (Configurações → Atualizações → Atualizar agora, ou no aviso que aparece ao abrir) **ou pelo terminal:** `marginalia-atualizar`
 (opções: `--forcar` / `-Forcar` reinstala; no Linux `--remover` desinstala sem apagar as notas; `--token` / `-Token` só se o repositório voltar a ser privado).
