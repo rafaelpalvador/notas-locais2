@@ -23,6 +23,11 @@
    const txt=(typeof plain==='function'?plain(m[1]):m[1])
      .replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'').replace(/\s+/g,' ').trim();
    out.push({n,i,txt,date:dm?dm[1]:'',time:dm?(dm[2]||''):''})});return out};
+ const validDate=iso=>{const d=new Date(iso+'T12:00:00');
+   return !isNaN(d)&&d.toISOString().slice(0,10)===iso};
+ /* Próximas tarefas da Mesa: só checklist aberto COM data válida.
+    Bullet comum e checklist sem data não são próxima tarefa. */
+ const datedTasksOf=n=>openTasksOf(n).filter(t=>t.date&&validDate(t.date));
  const eventsOf=()=>{const out=[];
    S.notes.forEach(n=>String(n.body||'').split('\n').forEach(l=>{
      const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
@@ -104,7 +109,7 @@
  function renderSidebar(){
   if(!desk())return;
   const favs=S.notes.filter(n=>typeof isFav==='function'&&isFav(n)).length;
-  const openT=S.notes.reduce((a,n)=>a+openTasksOf(n).length,0);
+  const openT=S.notes.reduce((a,n)=>a+datedTasksOf(n).length,0);
   const todayIso=new Date().toISOString().slice(0,10);
   const todayN=S.notes.filter(n=>typeof noteDates==='function'&&noteDates(n).includes(todayIso)).length;
   const nav=(k,ic,label,n)=>'<button class="dnav'+(dview===k||(k==='notas'&&dview==='lista'&&view&&view.t==='all')?' on':'')
@@ -153,16 +158,34 @@
   const todayIso=new Date().toISOString().slice(0,10);
   const mexidas=S.notes.filter(n=>(n.updated||'').slice(0,10)===todayIso).length;
   const recents=[...S.notes].sort((a,b)=>a.updated<b.updated?1:-1).slice(0,6);
-  const allTasks=S.notes.flatMap(openTasksOf);
-  const shown=tasksAll?allTasks:allTasks.slice(0,8);
+  const tomorrowIso=new Date(Date.now()+864e5).toISOString().slice(0,10);
+  const byWhen=(a,b)=>(a.date+' '+(a.time||'99:99'))<(b.date+' '+(b.time||'99:99'))?-1:1;
+  const dated=S.notes.map(n=>({n,tasks:datedTasksOf(n).sort(byWhen)}))
+    .filter(g=>g.tasks.length)
+    .sort((a,b)=>byWhen(a.tasks[0],b.tasks[0]));
+  const totalDated=dated.reduce((a,g)=>a+g.tasks.length,0);
+  let budget=tasksAll?Infinity:8;
+  const shownGroups=dated.map(g=>{const take=Math.max(0,Math.min(budget,g.tasks.length));
+    budget-=take;return{n:g.n,tasks:g.tasks.slice(0,take)}}).filter(g=>g.tasks.length);
+  const shownCount=shownGroups.reduce((a,g)=>a+g.tasks.length,0);
   const card=n=>'<button class="dcard" data-dopen="'+n.id+'"><div class="dthumb"></div>'
    +'<h3>'+esc(n.title||T('Sem título','Untitled'))+'</h3><p>'+esc(typeof snip==='function'?snip(n):'')+'</p>'
    +'<div class="dmeta">'+esc(n.folder||T('Sem pasta','No folder'))+' · '+relDate(n)+'</div></button>';
+  const dueTag=t=>{
+   const rel=t.date<todayIso?T('atrasada','overdue')
+     :t.date===todayIso?T('hoje','today')
+     :t.date===tomorrowIso?T('amanhã','tomorrow'):'';
+   const cls=t.date<todayIso?' over':t.date===todayIso?' today':t.date===tomorrowIso?' tomorrow':'';
+   return ' <span class="ddue'+cls+'">📅 <b>'+(rel?rel+' · ':'')
+     +fmtDateBR(t.date)+(t.time?' '+t.time:'')+'</b></span>'};
   const task=t=>'<div class="dtask"><button class="dbox" data-dtask="'+t.n.id+'" data-dline="'+t.i
    +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button><span>'+esc(t.txt)
-   +(t.date?' <span class="dtag" style="padding:3px 10px">📅 <b>'+fmtDateBR(t.date)+(t.time?' '+t.time:'')+'</b></span>':'')
-   +'<small data-dopen="'+t.n.id+'">'+T('da nota','from')+' '+esc(t.n.title)+'</small></span></div>';
-  const tomorrow=new Date(Date.now()+864e5).toISOString().slice(0,10);
+   +dueTag(t)+'</span></div>';
+  const taskGroups=shownGroups.map(g=>'<section class="dtgroup">'
+   +'<button class="dtgroup-t" data-dopen="'+g.n.id+'">'+esc(g.n.title||T('Sem título','Untitled'))
+   +'<small>'+esc(g.n.folder||T('Sem pasta','No folder'))+'</small></button>'
+   +g.tasks.map(task).join('')+'</section>').join('');
+  const tomorrow=tomorrowIso;
   const agenda=eventsOf().filter(ev=>ev.date===todayIso||ev.date===tomorrow);
   const agendaHTML=agenda.length
    ?'<h2 class="dsect">'+T('Agenda','Schedule')+'</h2>'+agenda.map(ev=>
@@ -186,12 +209,12 @@
    +(recents.length?'<div class="dgrid">'+recents.map(card).join('')+'</div>'
      :'<p class="dempty">'+T('Nenhuma nota ainda. Crie a primeira acima.','No notes yet. Create the first one above.')+'</p>')
    +agendaHTML
-   +'<h2 class="dsect">'+T('O que você tem para fazer','What you have to do')+'</h2>'
-   +(allTasks.length?shown.map(task).join('')
-     +(allTasks.length>8?'<button class="dmore" data-dtasksall="1">'
-       +(tasksAll?T('Ver menos','Show less'):T('Ver todas as ','See all ')+allTasks.length+T(' tarefas',' tasks'))
+   +'<h2 class="dsect" id="dtasks-sect">'+T('O que você tem para fazer','What you have to do')+'</h2>'
+   +(totalDated?taskGroups
+     +(totalDated>shownCount||(tasksAll&&totalDated>8)?'<button class="dmore" data-dtasksall="1">'
+       +(tasksAll?T('Ver menos','Show less'):T('Ver todas as ','See all ')+totalDated+T(' tarefas com data',' dated tasks'))
        +'</button>':'')
-     :'<p class="dempty">'+T('Nenhuma tarefa aberta nas notas.','No open tasks in your notes.')+'</p>')
+     :'<p class="dempty">'+T('Nenhuma tarefa com data por aqui. Só tarefas datadas aparecem nesta lista: ponha 📅 e a data no item da nota, por exemplo - [ ] Imprimir extratos 📅 2026-12-26, ou peça à Inde no chat e toque no link que ela mandar.','No dated tasks here. Only dated tasks appear in this list: add 📅 and a date to the item in your note, for example - [ ] Print statements 📅 2026-12-26, or ask Inde in chat and tap the link she sends.')+'</p>')
    +'</div>';
  }
 
@@ -322,7 +345,7 @@
       lv.innerHTML='<div class="lh"><h2>'+T('Favoritas','Favorites')+'</h2></div><div class="gr">'
        +(ns.length?ns.map(n=>card(n)).join(''):'<p class="mu">'+T('Nenhuma favorita ainda.','No favorites yet.')+'</p>')+'</div>'}}
    else if(k==='tarefas'){setView('mesa');tasksAll=true;renderMesa();
-     setTimeout(()=>{const el=[...dmesa.querySelectorAll('.dsect')][1];
+     setTimeout(()=>{const el=dmesa.querySelector('#dtasks-sect');
        el&&el.scrollIntoView({behavior:'smooth'})},60)}
    renderSidebar();return}
   if(a=t.closest('[data-dchev]')){e.stopPropagation();
