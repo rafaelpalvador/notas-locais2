@@ -23,7 +23,16 @@
     const txt=m[1].replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'')
      .replace(/\s+/g,' ').trim();
     out.push({n,i,txt,date:dm[1],time:dm[2]||'',line:l});
+   });
+   /* agendamentos '- 📅 data hora título' também podem avisar
+      (link marginalia://event?...&notify=1) */
+   String(n.body||'').split('\n').forEach((l,i)=>{
+    const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–\d{1,2}:\d{2})?)?\s+(.+)$/);
+    if(!m||!validIso(m[1]))return;
+    out.push({n,i,txt:m[3].replace(/\s+/g,' ').trim(),date:m[1],
+     time:m[2]||'',line:l,event:true});
    })});
+
   return out;
  }
  const keyOf=t=>t.n.id+'|'+t.txt+'|'+t.date+'|'+t.time;
@@ -77,10 +86,27 @@
    const [nid,line,date,time]=b.dataset.tbell.split('|');
    const t=tasks().find(x=>x.n.id===nid&&x.i===+line);
    const on=t&&PREF[keyOf(t)]&&PREF[keyOf(t)].on;
+   /* ligado óbvio: 🔔 cheio sobre fundo de destaque; desligado: 🔕 */
    b.classList.toggle('on',!!on);
    b.textContent=on?'🔔':'🔕';
+   b.setAttribute('aria-pressed',String(!!on));
+   b.title=on?T('Aviso ligado, toque para desligar','Notification on, tap to turn off')
+             :T('Aviso desligado, toque para ligar','Notification off, tap to turn on');
   });
  }
+ /* ligar o aviso de uma tarefa/agendamento acabado de criar (link da
+    Inde com notify=1): nasce com sino ligado e já agendado */
+ async function enableBell(t,lead){
+  const k=keyOf(t);
+  PREF[k]={on:true,lead:[0,60,1440].includes(lead)?lead:0};prefSave();
+  if(typeof lembPerm==='function')await lembPerm();
+  await sync();paintBells();
+  return k;
+ }
+ async function disableBell(t){
+  delete PREF[keyOf(t)];prefSave();await sync();paintBells();
+ }
+ window.taskBellEnable=enableBell;window.taskBellDisable=disableBell;
  window.taskBellSync=sync;window.taskBellPaint=paintBells;
  window.taskBellTasks=tasks;window.taskBellWhen=whenOf;window.taskBellKey=keyOf;
 

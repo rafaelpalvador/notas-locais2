@@ -29,9 +29,9 @@
     Bullet comum e checklist sem data não são próxima tarefa. */
  const datedTasksOf=n=>openTasksOf(n).filter(t=>t.date&&validDate(t.date));
  const eventsOf=()=>{const out=[];
-   S.notes.forEach(n=>String(n.body||'').split('\n').forEach(l=>{
+   S.notes.forEach(n=>String(n.body||'').split('\n').forEach((l,i)=>{
      const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
-     if(m)out.push({n,date:m[1],time:m[2]||'',end:m[3]||'',
+     if(m)out.push({n,i,date:m[1],time:m[2]||'',end:m[3]||'',
        txt:(typeof plain==='function'?plain(m[4]):m[4]).trim()})}));
    return out.sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1)};
  const fmtDateBR=iso=>{const d=new Date(iso+'T12:00:00');
@@ -66,6 +66,7 @@
   renderSidebar();renderBar();
   if(v==='mesa')renderMesa();
   if(v==='folha'||v==='foco'){renderProps();renderIndex()}
+  if(window.__saveLast)window.__saveLast();
  }
  window.__dsetView=setView;
 
@@ -160,7 +161,10 @@
   const recents=[...S.notes].sort((a,b)=>a.updated<b.updated?1:-1).slice(0,6);
   const tomorrowIso=new Date(Date.now()+864e5).toISOString().slice(0,10);
   const byWhen=(a,b)=>(a.date+' '+(a.time||'99:99'))<(b.date+' '+(b.time||'99:99'))?-1:1;
-  const dated=S.notes.map(n=>({n,tasks:datedTasksOf(n).sort(byWhen)}))
+  const seenTask=new Set();
+  const dated=S.notes.map(n=>({n,tasks:datedTasksOf(n).sort(byWhen).filter(t=>{
+      const k=(n.title||'')+'|'+t.txt+'|'+t.date+'|'+t.time;
+      if(seenTask.has(k))return false;seenTask.add(k);return true})}))
     .filter(g=>g.tasks.length)
     .sort((a,b)=>byWhen(a.tasks[0],b.tasks[0]));
   const totalDated=dated.reduce((a,g)=>a+g.tasks.length,0);
@@ -186,14 +190,19 @@
    +'<small>'+esc(g.n.folder||T('Sem pasta','No folder'))+'</small></button>'
    +g.tasks.map(task).join('')+'</section>').join('');
   const tomorrow=tomorrowIso;
-  const agenda=eventsOf().filter(ev=>ev.date===todayIso||ev.date===tomorrow);
+  const seenEv=new Set();
+  const agenda=eventsOf().filter(ev=>ev.date===todayIso||ev.date===tomorrow)
+    .filter(ev=>{const k=(ev.n.title||'')+'|'+ev.txt+'|'+ev.date+'|'+ev.time;
+     if(seenEv.has(k))return false;seenEv.add(k);return true});
   const agendaHTML=agenda.length
    ?'<h2 class="dsect">'+T('Agenda','Schedule')+'</h2>'+agenda.map(ev=>
      '<div class="dtask"><span class="dbox" style="border-color:var(--ac);color:var(--ac);cursor:default">📅</span><span>'
      +esc(ev.txt)+' <span class="dtag" style="padding:3px 10px"><b>'
      +(ev.date===todayIso?T('hoje','today'):T('amanhã','tomorrow'))
      +(ev.time?' '+ev.time+(ev.end?'–'+ev.end:''):'')+'</b></span>'
-     +'<small data-dopen="'+ev.n.id+'">'+T('da nota','from')+' '+esc(ev.n.title)+'</small></span></div>').join('')
+     +'<small data-dopen="'+ev.n.id+'">'+T('da nota','from')+' '+esc(ev.n.title)+'</small></span>'
+     +'<button class="dbell" data-tbell="'+ev.n.id+'|'+ev.i+'|'+ev.date+'|'+(ev.time||'')
+     +'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>').join('')
    :'';
   dmesa.innerHTML='<div class="dwrap">'
    +'<h1 class="dhero">'+greet+', Rafa</h1>'
@@ -446,16 +455,35 @@
  }
  let rsz=null;
  addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(syncLayout,120)});
- /* boot desktop cai na Mesa; nota aberta por deep link vai para a Folha
-    porque openId/go interceptam. Espera o boot() existente terminar. */
+ /* boot desktop respeita a página inicial escolhida (UI.startPage,
+    padrão Mesa); nota aberta por deep link vai para a Folha porque
+    openId/go interceptam. Espera o boot() existente terminar. */
  let tries=0;
  const bootWait=setInterval(()=>{
   tries++;
-  if(typeof S!=='undefined'&&S.notes&&S.notes.length){
+  if(typeof S!=='undefined'&&S.notes&&S.notes.length&&B.dataset.v){
    clearInterval(bootWait);
-   if(desk()&&dview==='mesa'&&view&&view.t==='n')setView('mesa');
+   if(desk()&&view&&view.t==='n'){
+    const sp=(typeof UI!=='undefined'&&UI.startPage)||'mesa';
+    if(sp==='notas'||sp==='biblioteca'){
+     if(sp==='biblioteca'){B.classList.remove('sbc');
+      try{localStorage.setItem('ln:sbc','')}catch(e){}}
+     setView('lista');go({t:'all'});renderSidebar();
+    }else if(sp==='last'){
+     let last=null;try{last=JSON.parse(localStorage.getItem('ln:last')||'null')}catch(e){}
+     if(last&&last.nav==='mesa')setView('mesa');
+     else if(last&&last.view&&last.view.t==='n'&&last.curId
+       &&S.notes.some(n=>n.id===last.curId))openId(last.curId);
+     else if(last&&last.view&&['all','f','s','q','d','tr'].includes(last.view.t)){
+      setView('lista');go(last.view);renderSidebar()}
+     else setView('mesa');
+    }else setView('mesa');
+   }
+   window.__startApplied=true;
+   if(window.__saveLast)window.__saveLast();
    syncLayout();
-  }else if(tries>60){clearInterval(bootWait);syncLayout()}
+  }else if(tries>100){clearInterval(bootWait);
+   window.__startApplied=true;syncLayout()}
  },100);
  syncLayout();
 })();

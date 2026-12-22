@@ -43,7 +43,9 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
  #mlb{display:none!important}
  body.mlay #fab{display:none!important}
  body.mlay #tbr{display:none}
- body.mlay:not([data-v=n]) #tbr{display:flex;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;height:64px;max-height:64px;box-sizing:border-box;border-radius:999px;padding:6px;align-items:stretch;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}
+ /* barra visível nas telas principais mesmo com o editor ativo por baixo
+    (arranque a frio: boot abre a 1.ª nota e a Mesa entra por cima) */
+ body.mlay:not([data-v=n]) #tbr,body.mlay:is(.mhome,.msrch,.mlib,.mset) #tbr{display:flex;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;height:64px;max-height:64px;box-sizing:border-box;border-radius:999px;padding:6px;align-items:stretch;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}
  body.mlay #tbr .nav-ind{position:absolute;top:6px;bottom:6px;left:6px;width:64px;border-radius:999px;background:color-mix(in srgb,var(--ac) 16%,transparent);border:1px solid color-mix(in srgb,var(--ac) 18%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:left .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1);pointer-events:none;transform-origin:center}
  html[data-mglass=normal] body.mlay #tbr .nav-ind{background:var(--acs);border-color:transparent;box-shadow:none}
  html[data-mglass=frost] body.mlay #tbr .nav-ind{background:color-mix(in srgb,var(--acs) 88%,transparent);border-color:transparent;box-shadow:none}
@@ -391,5 +393,5 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
 .mhome-rec small{color:var(--mu)}
 .mhome-newtask{float:right;border:0;background:var(--acs);color:var(--ac);border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
 .mhome-empty{padding:18px 16px;color:var(--mu)}
-.mbell{flex:none;border:0;background:var(--chip);border-radius:999px;width:38px;height:38px;opacity:.55;cursor:pointer}
+.mbell{flex:none;border:0;background:var(--chip);border-radius:999px;width:38px;height:38px;opacity:.8;cursor:pointer;font-size:16px}
 .mbell.on{background:var(--ac);opacity:1}

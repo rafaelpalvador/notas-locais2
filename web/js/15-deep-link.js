@@ -1,7 +1,10 @@
 /* Links de um toque (chat da Inde), tudo local:
    marginalia://new?title=&body=&folder=&tags=   cria nota
-   marginalia://task?title=&date=&time=&note=&folder=&tags=  cria tarefa
-   marginalia://event?title=&date=&time=&end=&note=&folder=&tags=  cria agendamento
+   marginalia://task?title=&date=&time=&note=&folder=&tags=&notify=1&lead=0  cria tarefa
+   marginalia://event?title=&date=&time=&end=&note=&folder=&tags=&notify=1&lead=60  cria agendamento
+   notify=1: nasce com sino ligado e aviso agendado (precisa de date;
+   sem time avisa às 9h). lead em minutos antes: 0 (na hora, padrão),
+   60 ou 1440; outro valor cai para 0.
    O link SÓ cria: nenhuma outra ação é disparada por URL.
    Tarefa: item '- [ ] título 📅 AAAA-MM-DD HH:MM' na nota Tarefas
    (reusa o mecanismo de lembretes 📅 já existente: Mesa, calendário
@@ -86,6 +89,9 @@ function handleTaskEvent(route,q){
   const note=clean(q.get('note'),2000).replace(/\r\n?/g,'\n').trim();
   const folder=sanFolder(q.get('folder'));
   const tags=sanTags(q.get('tags'));
+  const notify=['1','true','yes','sim'].includes(clean(q.get('notify'),5).trim().toLowerCase());
+  const leadRaw=parseInt(clean(q.get('lead'),6),10);
+  const lead=[0,60,1440].includes(leadRaw)?leadRaw:0;
   const bad=msg=>{try{toast(msg)}catch(e){}return true};
   if(!title)return bad(en?'Empty link ignored':'Link vazio ignorado');
   if(date&&!validDate(date))return bad(en?'Invalid date, link ignored':'Data inválida, link ignorado');
@@ -95,22 +101,38 @@ function handleTaskEvent(route,q){
   const doCreate=()=>{
     if(!S||!Array.isArray(S.notes)||!S.notes.length){setTimeout(doCreate,300);return}
     const tagStr=tags.length?' '+tags.map(t=>'#'+t).join(' '):'';
+    /* notify=1: sino ligado e agendado já ao nascer; txt tem de ser o
+       texto da linha (título + tags), que é a chave do sino */
+    const arm=(n,txt)=>{
+      if(!notify||!date||typeof window.taskBellEnable!=='function')return null;
+      const t={n,txt,date,time};
+      window.taskBellEnable(t,lead);
+      return t;
+    };
+    const undoWithBell=(n,before,created,t)=>{
+      const undo=undoAppend(n,before,created);
+      return ()=>{if(t&&typeof window.taskBellDisable==='function')
+        window.taskBellDisable(t);undo()};
+    };
+    const bellMsg=notify&&date?(en?' with notification on':' com aviso ligado'):'';
     if(route==='task'){
       const {n,created}=findOrCreateNote(en?'Tasks':'Tarefas',
         folder||'Caixa de entrada');
       const line='- [ ] '+title+(date?' 📅 '+date+(time?' '+time:''):'')+tagStr;
       const before=appendLine(n,line,note);
+      const bell=arm(n,title+tagStr);
       openResult(n);
-      toast(en?'Task created from link':'Tarefa criada a partir do link',
-        en?'Undo':'Desfazer',undoAppend(n,before,created));
+      toast((en?'Task created from link':'Tarefa criada a partir do link')+bellMsg,
+        en?'Undo':'Desfazer',undoWithBell(n,before,created,bell));
     }else{
       const {n,created}=findOrCreateNote(en?'Schedule':'Agenda',
         folder||'Caixa de entrada');
       const line='- 📅 '+date+(time?' '+time+(end?'–'+end:''):'')+' '+title+tagStr;
       const before=appendLine(n,line,note);
+      const bell=arm(n,title+tagStr);
       openResult(n);
-      toast(en?'Event created from link':'Agendamento criado a partir do link',
-        en?'Undo':'Desfazer',undoAppend(n,before,created));
+      toast((en?'Event created from link':'Agendamento criado a partir do link')+bellMsg,
+        en?'Undo':'Desfazer',undoWithBell(n,before,created,bell));
     }
   };
   doCreate();

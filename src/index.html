@@ -1323,7 +1323,9 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
  #mlb{display:none!important}
  body.mlay #fab{display:none!important}
  body.mlay #tbr{display:none}
- body.mlay:not([data-v=n]) #tbr{display:flex;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;height:64px;max-height:64px;box-sizing:border-box;border-radius:999px;padding:6px;align-items:stretch;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}
+ /* barra visível nas telas principais mesmo com o editor ativo por baixo
+    (arranque a frio: boot abre a 1.ª nota e a Mesa entra por cima) */
+ body.mlay:not([data-v=n]) #tbr,body.mlay:is(.mhome,.msrch,.mlib,.mset) #tbr{display:flex;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;height:64px;max-height:64px;box-sizing:border-box;border-radius:999px;padding:6px;align-items:stretch;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}
  body.mlay #tbr .nav-ind{position:absolute;top:6px;bottom:6px;left:6px;width:64px;border-radius:999px;background:color-mix(in srgb,var(--ac) 16%,transparent);border:1px solid color-mix(in srgb,var(--ac) 18%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:left .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1);pointer-events:none;transform-origin:center}
  html[data-mglass=normal] body.mlay #tbr .nav-ind{background:var(--acs);border-color:transparent;box-shadow:none}
  html[data-mglass=frost] body.mlay #tbr .nav-ind{background:color-mix(in srgb,var(--acs) 88%,transparent);border-color:transparent;box-shadow:none}
@@ -1671,7 +1673,7 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
 .mhome-rec small{color:var(--mu)}
 .mhome-newtask{float:right;border:0;background:var(--acs);color:var(--ac);border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
 .mhome-empty{padding:18px 16px;color:var(--mu)}
-.mbell{flex:none;border:0;background:var(--chip);border-radius:999px;width:38px;height:38px;opacity:.55;cursor:pointer}
+.mbell{flex:none;border:0;background:var(--chip);border-radius:999px;width:38px;height:38px;opacity:.8;cursor:pointer;font-size:16px}
 .mbell.on{background:var(--ac);opacity:1}
 
 /* >>> web/styles/07-desktop-redesign.css */
@@ -1852,7 +1854,7 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
  /* título do corpo igual ao título da nota não repete na leitura */
  body.dlay #pv>h1.duph1{display:none}
 }
-@media(min-width:761px){.dbell{margin-left:auto;flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;width:36px;height:36px;cursor:pointer;opacity:.55}
+@media(min-width:761px){.dbell{margin-left:auto;flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;width:36px;height:36px;cursor:pointer;opacity:.8;font-size:15px}
 .dbell.on{background:var(--ac);color:var(--on-ac,#fff);opacity:1}}
 @media(min-width:761px){.dnewtask{float:right;border:0;background:var(--acs);color:var(--ac);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}}
 </style>
@@ -7596,6 +7598,9 @@ boot();
  ['theme','glass','gp','bg','real','st'].forEach(k=>delete UI[k]);
  if(!MODES.includes(UI.mmode))UI.mmode='system';
  if(!GLASSES.includes(UI.mglass))UI.mglass='frost';
+ /* página inicial escolhível; padrão Mesa */
+ const STARTS=['mesa','notas','biblioteca','last'];
+ if(!STARTS.includes(UI.startPage))UI.startPage='mesa';
 
  function paintTheme(){
   R.dataset.mtheme=UI.mtheme;
@@ -7634,6 +7639,10 @@ boot();
   let h=_stPage.apply(this,arguments);
   if(p!=='apar')return h;
   const rows=
+   stRow(T('Abrir o app em','Open the app on'),
+    T('A página que aparece ao abrir a Marginália.','The page shown when Marginália opens.'),
+    seg('startPage',UI.startPage,[['mesa',T('Mesa','Desk')],['notas',T('Notas','Notes')],
+     ['biblioteca',T('Biblioteca','Library')],['last',T('Onde parei','Where I left off')]]))+
    stRow(T('Tema','Theme'),
     T('Quatro famílias, cada uma com versão clara e escura desenhada. Muda o app inteiro.',
       'Four families, each with a designed light and dark version. Changes the whole app.'),
@@ -7688,9 +7697,23 @@ boot();
  }
  function closeSettings(){const m=$q('#stm');if(m)m.hidden=true;B.classList.remove('mset')}
  function clearScreens(){B.classList.remove('msrch','mlib','mhome')}
+ /* "Onde parei": guarda tela/lista/nota; só depois do arranque aplicado,
+    para o boot (que abre a 1.ª nota) não apagar o estado guardado */
+ function saveLast(){
+  if(!window.__startApplied)return;
+  try{localStorage.setItem('ln:last',JSON.stringify(
+   {nav:innerWidth>760?(B.dataset.dview==='mesa'?'mesa':'notas'):curNav,
+    view:typeof view!=='undefined'?view:{t:'all'},
+    curId:typeof curId!=='undefined'?curId:null}))}catch(e){}
+ }
+ window.__saveLast=saveLast;
  function activate(name){
   if(!mobile())return;
+  if(name!=='ajustes')B.classList.remove('mfoc','mfmt');
   if(name==='mesa'){clearScreens();closeSettings();
+   /* Mesa é tela principal: por baixo fica a lista, não o editor do boot,
+      senão data-v=n escondia a barra flutuante no arranque a frio */
+   if(B.dataset.v==='n')go(lastList&&lastList.t!=='n'?lastList:{t:'all'});
    B.classList.add('mhome');reflect('mesa');
    if(typeof renderMesaHome==='function')renderMesaHome()}
   else if(name==='notas'){clearScreens();closeSettings();
@@ -7706,6 +7729,7 @@ boot();
    if(curNav!=='ajustes')navBeforeSettings=curNav;
    clearScreens();B.classList.add('mset');reflect('ajustes');
    stOpen('apar');watchSettings()}
+  saveLast();
  }
  /* clique (teclado/leitor de tela) e arrastar o indicador (toque) */
  let suppressClickUntil=0;
@@ -7772,6 +7796,7 @@ boot();
   if(mobile()){B.classList.remove('mlib','mhome');
    if(v&&v.t==='n'){B.classList.remove('msrch');reflect('notas')}
    else if(curNav==='biblioteca')reflect('notas')}
+  saveLast();
   setTimeout(moveInd,30);return r};
  const mtb=$q('#mtb');
  if(mtb)mtb.addEventListener('click',e=>{
@@ -8309,9 +8334,9 @@ boot();
     .replace(/\s+/g,' ').trim();
    out.push({n,i,txt,date:dm[1],time:dm[2]||''})});return out};
  const eventsOf=()=>{const out=[];
-  S.notes.forEach(n=>String(n.body||'').split('\n').forEach(l=>{
+  S.notes.forEach(n=>String(n.body||'').split('\n').forEach((l,i)=>{
    const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
-   if(m&&validIso(m[1]))out.push({n,date:m[1],time:m[2]||'',end:m[3]||'',
+   if(m&&validIso(m[1]))out.push({n,i,date:m[1],time:m[2]||'',end:m[3]||'',
     txt:(typeof plain==='function'?plain(m[4]):m[4]).trim()})}));
   return out};
  function mesaHTML(){
@@ -8325,12 +8350,20 @@ boot();
   const due=t=>{const r=rel(t);
    return '<span class="mmesa-due'+(t.date<today?' over':t.date===today?' today':'')+'">'
     +(r?r+' · ':'')+fmt(t.date)+(t.time?' · '+t.time:'')+'</span>'};
-  const allTasks=S.notes.flatMap(datedTasksOf).sort(byWhen);
+  /* uma linha por tarefa: linhas idênticas (link tocado duas vezes,
+     nota duplicada na sincronização) colapsam numa só na Mesa */
+  const seenTask=new Set();
+  const allTasks=S.notes.flatMap(datedTasksOf).sort(byWhen).filter(t=>{
+   const k=(t.n.title||'')+'|'+t.txt+'|'+t.date+'|'+t.time;
+   if(seenTask.has(k))return false;seenTask.add(k);return true});
   /* agenda: eventos e tarefas de hoje/amanhã; as tarefas da agenda não
      se repetem nos grupos abaixo */
+  const seenEv=new Set();
   const agenda=[
    ...eventsOf().filter(e=>e.date===today||e.date===tomorrow)
-    .map(e=>({date:e.date,time:e.time,end:e.end,txt:e.txt,n:e.n,kind:'ev'})),
+    .filter(e=>{const k=(e.n.title||'')+'|'+e.txt+'|'+e.date+'|'+e.time;
+     if(seenEv.has(k))return false;seenEv.add(k);return true})
+    .map(e=>({date:e.date,time:e.time,end:e.end,txt:e.txt,n:e.n,kind:'ev',i:e.i})),
    ...allTasks.filter(t=>t.date===today||t.date===tomorrow)
     .map(t=>({date:t.date,time:t.time,txt:t.txt,n:t.n,kind:'task',i:t.i}))
   ].sort(byWhen);
@@ -8369,7 +8402,9 @@ boot();
        +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
       :'')
     +'<button class="mmesa-evtx" data-mmesa-open="'+e.n.id+'"><b>'+esc(e.txt)
-    +'</b><small>'+esc(e.n.title||T('Sem título','Untitled'))+'</small></button></div>'
+    +'</b><small>'+esc(e.n.title||T('Sem título','Untitled'))+'</small></button>'
+    +'<button class="mbell" data-tbell="'+e.n.id+'|'+e.i+'|'+e.date+'|'+(e.time||'')
+    +'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>'
    ).join('')+'</div>';
   }
   if(shown.length){
@@ -8382,7 +8417,7 @@ boot();
       +'<button class="mmesa-box" data-mmesa-task="'+t.n.id+'" data-mmesa-line="'+t.i
       +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
       +'<span>'+esc(t.txt)+'</span>'+due(t)
-      +'<button class="mbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔔</button></div>').join('')
+      +'<button class="mbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>').join('')
      +'</div>').join('');
   }
   if(hidden>0||(mesaAll&&(agenda.length>4||rest.length>5)))
@@ -8399,6 +8434,7 @@ boot();
   const html=mesaHTML();
   if(mesaSig===html&&home.innerHTML)return;
   mesaSig=html;home.innerHTML=html;
+  if(window.taskBellPaint)window.taskBellPaint();
  }
  window.renderMesaHome=renderMesaHome;
  const lvEl=$q('#lv');
@@ -8408,8 +8444,7 @@ boot();
    if(mesaQueued)return;mesaQueued=true;
    requestAnimationFrame(()=>{mesaQueued=false;if(B.classList.contains('mhome'))renderMesaHome()});
   }).observe(lvEl,{childList:true,subtree:true});
-  /* arranque: a lista pode já estar desenhada antes do observador */
-  setTimeout(()=>{if(mobile())activate('mesa')},60);
+  /* arranque tratado no fim do ficheiro (página inicial escolhida) */
   document.addEventListener('click',e=>{
    if(!(e.target.closest&&e.target.closest('#mhome')))return;
    const more=e.target.closest&&e.target.closest('[data-mmesa-more]');
@@ -8440,17 +8475,54 @@ boot();
  document.addEventListener('keydown',e=>{
   if(e.target.id==='mhome-q'&&e.key==='Enter'){e.preventDefault();
    const b=document.querySelector('[data-mhome-add]');if(b)b.click()}});
- /* ---------- arranque ---------- */
+ /* ---------- arranque: página inicial escolhida ----------
+    O boot() existente é assíncrono no Android (load_vault) e termina a
+    abrir a 1.ª nota (data-v=n). Aplicar a página inicial antes disso
+    fazia a Mesa entrar por cima do editor e a barra sumir, ou o boot
+    passar por cima da Mesa. Por isso espera-se o boot assentar
+    (notas carregadas e data-v definido) e só então se navega. */
+ function applyStart(){
+  if(!mobile())return;
+  const sp=UI.startPage;
+  if(sp==='notas'||sp==='biblioteca'){activate(sp);return}
+  if(sp==='last'){
+   let last=null;try{last=JSON.parse(localStorage.getItem('ln:last')||'null')}catch(e){}
+   if(last){
+    if(last.nav==='mesa'||last.nav==='biblioteca'||last.nav==='buscar'){
+     activate(last.nav);return}
+    const v=last.view||{};
+    if(v.t==='n'&&last.curId&&S.notes.some(n=>n.id===last.curId)){
+     clearScreens();closeSettings();reflect('notas');openId(last.curId);return}
+    if(['all','f','s','q','d','tr'].includes(v.t)){
+     clearScreens();closeSettings();reflect('notas');go(v);return}
+   }
+  }
+  activate('mesa');
+ }
  applyUI();
- reflect(mobile()?'mesa':'notas');
+ reflect(mobile()?(UI.startPage==='notas'?'notas'
+   :UI.startPage==='biblioteca'?'biblioteca':'mesa'):'notas');
+ let startTries=0;
+ const startWait=setInterval(()=>{
+  startTries++;
+  const booted=typeof S!=='undefined'&&S.notes&&S.notes.length&&B.dataset.v;
+  if(booted||startTries>100){
+   clearInterval(startWait);
+   if(mobile())applyStart();
+   window.__startApplied=true;saveLast();moveInd();
+  }
+ },100);
  setTimeout(moveInd,250);setTimeout(moveInd,900);
 })();
 
 /* >>> web/js/15-deep-link.js */
 /* Links de um toque (chat da Inde), tudo local:
    marginalia://new?title=&body=&folder=&tags=   cria nota
-   marginalia://task?title=&date=&time=&note=&folder=&tags=  cria tarefa
-   marginalia://event?title=&date=&time=&end=&note=&folder=&tags=  cria agendamento
+   marginalia://task?title=&date=&time=&note=&folder=&tags=&notify=1&lead=0  cria tarefa
+   marginalia://event?title=&date=&time=&end=&note=&folder=&tags=&notify=1&lead=60  cria agendamento
+   notify=1: nasce com sino ligado e aviso agendado (precisa de date;
+   sem time avisa às 9h). lead em minutos antes: 0 (na hora, padrão),
+   60 ou 1440; outro valor cai para 0.
    O link SÓ cria: nenhuma outra ação é disparada por URL.
    Tarefa: item '- [ ] título 📅 AAAA-MM-DD HH:MM' na nota Tarefas
    (reusa o mecanismo de lembretes 📅 já existente: Mesa, calendário
@@ -8535,6 +8607,9 @@ function handleTaskEvent(route,q){
   const note=clean(q.get('note'),2000).replace(/\r\n?/g,'\n').trim();
   const folder=sanFolder(q.get('folder'));
   const tags=sanTags(q.get('tags'));
+  const notify=['1','true','yes','sim'].includes(clean(q.get('notify'),5).trim().toLowerCase());
+  const leadRaw=parseInt(clean(q.get('lead'),6),10);
+  const lead=[0,60,1440].includes(leadRaw)?leadRaw:0;
   const bad=msg=>{try{toast(msg)}catch(e){}return true};
   if(!title)return bad(en?'Empty link ignored':'Link vazio ignorado');
   if(date&&!validDate(date))return bad(en?'Invalid date, link ignored':'Data inválida, link ignorado');
@@ -8544,22 +8619,38 @@ function handleTaskEvent(route,q){
   const doCreate=()=>{
     if(!S||!Array.isArray(S.notes)||!S.notes.length){setTimeout(doCreate,300);return}
     const tagStr=tags.length?' '+tags.map(t=>'#'+t).join(' '):'';
+    /* notify=1: sino ligado e agendado já ao nascer; txt tem de ser o
+       texto da linha (título + tags), que é a chave do sino */
+    const arm=(n,txt)=>{
+      if(!notify||!date||typeof window.taskBellEnable!=='function')return null;
+      const t={n,txt,date,time};
+      window.taskBellEnable(t,lead);
+      return t;
+    };
+    const undoWithBell=(n,before,created,t)=>{
+      const undo=undoAppend(n,before,created);
+      return ()=>{if(t&&typeof window.taskBellDisable==='function')
+        window.taskBellDisable(t);undo()};
+    };
+    const bellMsg=notify&&date?(en?' with notification on':' com aviso ligado'):'';
     if(route==='task'){
       const {n,created}=findOrCreateNote(en?'Tasks':'Tarefas',
         folder||'Caixa de entrada');
       const line='- [ ] '+title+(date?' 📅 '+date+(time?' '+time:''):'')+tagStr;
       const before=appendLine(n,line,note);
+      const bell=arm(n,title+tagStr);
       openResult(n);
-      toast(en?'Task created from link':'Tarefa criada a partir do link',
-        en?'Undo':'Desfazer',undoAppend(n,before,created));
+      toast((en?'Task created from link':'Tarefa criada a partir do link')+bellMsg,
+        en?'Undo':'Desfazer',undoWithBell(n,before,created,bell));
     }else{
       const {n,created}=findOrCreateNote(en?'Schedule':'Agenda',
         folder||'Caixa de entrada');
       const line='- 📅 '+date+(time?' '+time+(end?'–'+end:''):'')+' '+title+tagStr;
       const before=appendLine(n,line,note);
+      const bell=arm(n,title+tagStr);
       openResult(n);
-      toast(en?'Event created from link':'Agendamento criado a partir do link',
-        en?'Undo':'Desfazer',undoAppend(n,before,created));
+      toast((en?'Event created from link':'Agendamento criado a partir do link')+bellMsg,
+        en?'Undo':'Desfazer',undoWithBell(n,before,created,bell));
     }
   };
   doCreate();
@@ -8705,9 +8796,9 @@ try{
     Bullet comum e checklist sem data não são próxima tarefa. */
  const datedTasksOf=n=>openTasksOf(n).filter(t=>t.date&&validDate(t.date));
  const eventsOf=()=>{const out=[];
-   S.notes.forEach(n=>String(n.body||'').split('\n').forEach(l=>{
+   S.notes.forEach(n=>String(n.body||'').split('\n').forEach((l,i)=>{
      const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
-     if(m)out.push({n,date:m[1],time:m[2]||'',end:m[3]||'',
+     if(m)out.push({n,i,date:m[1],time:m[2]||'',end:m[3]||'',
        txt:(typeof plain==='function'?plain(m[4]):m[4]).trim()})}));
    return out.sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1)};
  const fmtDateBR=iso=>{const d=new Date(iso+'T12:00:00');
@@ -8742,6 +8833,7 @@ try{
   renderSidebar();renderBar();
   if(v==='mesa')renderMesa();
   if(v==='folha'||v==='foco'){renderProps();renderIndex()}
+  if(window.__saveLast)window.__saveLast();
  }
  window.__dsetView=setView;
 
@@ -8836,7 +8928,10 @@ try{
   const recents=[...S.notes].sort((a,b)=>a.updated<b.updated?1:-1).slice(0,6);
   const tomorrowIso=new Date(Date.now()+864e5).toISOString().slice(0,10);
   const byWhen=(a,b)=>(a.date+' '+(a.time||'99:99'))<(b.date+' '+(b.time||'99:99'))?-1:1;
-  const dated=S.notes.map(n=>({n,tasks:datedTasksOf(n).sort(byWhen)}))
+  const seenTask=new Set();
+  const dated=S.notes.map(n=>({n,tasks:datedTasksOf(n).sort(byWhen).filter(t=>{
+      const k=(n.title||'')+'|'+t.txt+'|'+t.date+'|'+t.time;
+      if(seenTask.has(k))return false;seenTask.add(k);return true})}))
     .filter(g=>g.tasks.length)
     .sort((a,b)=>byWhen(a.tasks[0],b.tasks[0]));
   const totalDated=dated.reduce((a,g)=>a+g.tasks.length,0);
@@ -8862,14 +8957,19 @@ try{
    +'<small>'+esc(g.n.folder||T('Sem pasta','No folder'))+'</small></button>'
    +g.tasks.map(task).join('')+'</section>').join('');
   const tomorrow=tomorrowIso;
-  const agenda=eventsOf().filter(ev=>ev.date===todayIso||ev.date===tomorrow);
+  const seenEv=new Set();
+  const agenda=eventsOf().filter(ev=>ev.date===todayIso||ev.date===tomorrow)
+    .filter(ev=>{const k=(ev.n.title||'')+'|'+ev.txt+'|'+ev.date+'|'+ev.time;
+     if(seenEv.has(k))return false;seenEv.add(k);return true});
   const agendaHTML=agenda.length
    ?'<h2 class="dsect">'+T('Agenda','Schedule')+'</h2>'+agenda.map(ev=>
      '<div class="dtask"><span class="dbox" style="border-color:var(--ac);color:var(--ac);cursor:default">📅</span><span>'
      +esc(ev.txt)+' <span class="dtag" style="padding:3px 10px"><b>'
      +(ev.date===todayIso?T('hoje','today'):T('amanhã','tomorrow'))
      +(ev.time?' '+ev.time+(ev.end?'–'+ev.end:''):'')+'</b></span>'
-     +'<small data-dopen="'+ev.n.id+'">'+T('da nota','from')+' '+esc(ev.n.title)+'</small></span></div>').join('')
+     +'<small data-dopen="'+ev.n.id+'">'+T('da nota','from')+' '+esc(ev.n.title)+'</small></span>'
+     +'<button class="dbell" data-tbell="'+ev.n.id+'|'+ev.i+'|'+ev.date+'|'+(ev.time||'')
+     +'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>').join('')
    :'';
   dmesa.innerHTML='<div class="dwrap">'
    +'<h1 class="dhero">'+greet+', Rafa</h1>'
@@ -9122,16 +9222,35 @@ try{
  }
  let rsz=null;
  addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(syncLayout,120)});
- /* boot desktop cai na Mesa; nota aberta por deep link vai para a Folha
-    porque openId/go interceptam. Espera o boot() existente terminar. */
+ /* boot desktop respeita a página inicial escolhida (UI.startPage,
+    padrão Mesa); nota aberta por deep link vai para a Folha porque
+    openId/go interceptam. Espera o boot() existente terminar. */
  let tries=0;
  const bootWait=setInterval(()=>{
   tries++;
-  if(typeof S!=='undefined'&&S.notes&&S.notes.length){
+  if(typeof S!=='undefined'&&S.notes&&S.notes.length&&B.dataset.v){
    clearInterval(bootWait);
-   if(desk()&&dview==='mesa'&&view&&view.t==='n')setView('mesa');
+   if(desk()&&view&&view.t==='n'){
+    const sp=(typeof UI!=='undefined'&&UI.startPage)||'mesa';
+    if(sp==='notas'||sp==='biblioteca'){
+     if(sp==='biblioteca'){B.classList.remove('sbc');
+      try{localStorage.setItem('ln:sbc','')}catch(e){}}
+     setView('lista');go({t:'all'});renderSidebar();
+    }else if(sp==='last'){
+     let last=null;try{last=JSON.parse(localStorage.getItem('ln:last')||'null')}catch(e){}
+     if(last&&last.nav==='mesa')setView('mesa');
+     else if(last&&last.view&&last.view.t==='n'&&last.curId
+       &&S.notes.some(n=>n.id===last.curId))openId(last.curId);
+     else if(last&&last.view&&['all','f','s','q','d','tr'].includes(last.view.t)){
+      setView('lista');go(last.view);renderSidebar()}
+     else setView('mesa');
+    }else setView('mesa');
+   }
+   window.__startApplied=true;
+   if(window.__saveLast)window.__saveLast();
    syncLayout();
-  }else if(tries>60){clearInterval(bootWait);syncLayout()}
+  }else if(tries>100){clearInterval(bootWait);
+   window.__startApplied=true;syncLayout()}
  },100);
  syncLayout();
 })();
@@ -9162,7 +9281,16 @@ try{
     const txt=m[1].replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'')
      .replace(/\s+/g,' ').trim();
     out.push({n,i,txt,date:dm[1],time:dm[2]||'',line:l});
+   });
+   /* agendamentos '- 📅 data hora título' também podem avisar
+      (link marginalia://event?...&notify=1) */
+   String(n.body||'').split('\n').forEach((l,i)=>{
+    const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–\d{1,2}:\d{2})?)?\s+(.+)$/);
+    if(!m||!validIso(m[1]))return;
+    out.push({n,i,txt:m[3].replace(/\s+/g,' ').trim(),date:m[1],
+     time:m[2]||'',line:l,event:true});
    })});
+
   return out;
  }
  const keyOf=t=>t.n.id+'|'+t.txt+'|'+t.date+'|'+t.time;
@@ -9216,10 +9344,27 @@ try{
    const [nid,line,date,time]=b.dataset.tbell.split('|');
    const t=tasks().find(x=>x.n.id===nid&&x.i===+line);
    const on=t&&PREF[keyOf(t)]&&PREF[keyOf(t)].on;
+   /* ligado óbvio: 🔔 cheio sobre fundo de destaque; desligado: 🔕 */
    b.classList.toggle('on',!!on);
    b.textContent=on?'🔔':'🔕';
+   b.setAttribute('aria-pressed',String(!!on));
+   b.title=on?T('Aviso ligado, toque para desligar','Notification on, tap to turn off')
+             :T('Aviso desligado, toque para ligar','Notification off, tap to turn on');
   });
  }
+ /* ligar o aviso de uma tarefa/agendamento acabado de criar (link da
+    Inde com notify=1): nasce com sino ligado e já agendado */
+ async function enableBell(t,lead){
+  const k=keyOf(t);
+  PREF[k]={on:true,lead:[0,60,1440].includes(lead)?lead:0};prefSave();
+  if(typeof lembPerm==='function')await lembPerm();
+  await sync();paintBells();
+  return k;
+ }
+ async function disableBell(t){
+  delete PREF[keyOf(t)];prefSave();await sync();paintBells();
+ }
+ window.taskBellEnable=enableBell;window.taskBellDisable=disableBell;
  window.taskBellSync=sync;window.taskBellPaint=paintBells;
  window.taskBellTasks=tasks;window.taskBellWhen=whenOf;window.taskBellKey=keyOf;
 

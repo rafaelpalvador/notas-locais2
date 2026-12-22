@@ -175,6 +175,6 @@
  /* título do corpo igual ao título da nota não repete na leitura */
  body.dlay #pv>h1.duph1{display:none}
 }
-@media(min-width:761px){.dbell{margin-left:auto;flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;width:36px;height:36px;cursor:pointer;opacity:.55}
+@media(min-width:761px){.dbell{margin-left:auto;flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;width:36px;height:36px;cursor:pointer;opacity:.8;font-size:15px}
 .dbell.on{background:var(--ac);color:var(--on-ac,#fff);opacity:1}}
 @media(min-width:761px){.dnewtask{float:right;border:0;background:var(--acs);color:var(--ac);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}}

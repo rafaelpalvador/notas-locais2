@@ -30,6 +30,9 @@
  ['theme','glass','gp','bg','real','st'].forEach(k=>delete UI[k]);
  if(!MODES.includes(UI.mmode))UI.mmode='system';
  if(!GLASSES.includes(UI.mglass))UI.mglass='frost';
+ /* página inicial escolhível; padrão Mesa */
+ const STARTS=['mesa','notas','biblioteca','last'];
+ if(!STARTS.includes(UI.startPage))UI.startPage='mesa';
 
  function paintTheme(){
   R.dataset.mtheme=UI.mtheme;
@@ -68,6 +71,10 @@
   let h=_stPage.apply(this,arguments);
   if(p!=='apar')return h;
   const rows=
+   stRow(T('Abrir o app em','Open the app on'),
+    T('A página que aparece ao abrir a Marginália.','The page shown when Marginália opens.'),
+    seg('startPage',UI.startPage,[['mesa',T('Mesa','Desk')],['notas',T('Notas','Notes')],
+     ['biblioteca',T('Biblioteca','Library')],['last',T('Onde parei','Where I left off')]]))+
    stRow(T('Tema','Theme'),
     T('Quatro famílias, cada uma com versão clara e escura desenhada. Muda o app inteiro.',
       'Four families, each with a designed light and dark version. Changes the whole app.'),
@@ -122,9 +129,23 @@
  }
  function closeSettings(){const m=$q('#stm');if(m)m.hidden=true;B.classList.remove('mset')}
  function clearScreens(){B.classList.remove('msrch','mlib','mhome')}
+ /* "Onde parei": guarda tela/lista/nota; só depois do arranque aplicado,
+    para o boot (que abre a 1.ª nota) não apagar o estado guardado */
+ function saveLast(){
+  if(!window.__startApplied)return;
+  try{localStorage.setItem('ln:last',JSON.stringify(
+   {nav:innerWidth>760?(B.dataset.dview==='mesa'?'mesa':'notas'):curNav,
+    view:typeof view!=='undefined'?view:{t:'all'},
+    curId:typeof curId!=='undefined'?curId:null}))}catch(e){}
+ }
+ window.__saveLast=saveLast;
  function activate(name){
   if(!mobile())return;
+  if(name!=='ajustes')B.classList.remove('mfoc','mfmt');
   if(name==='mesa'){clearScreens();closeSettings();
+   /* Mesa é tela principal: por baixo fica a lista, não o editor do boot,
+      senão data-v=n escondia a barra flutuante no arranque a frio */
+   if(B.dataset.v==='n')go(lastList&&lastList.t!=='n'?lastList:{t:'all'});
    B.classList.add('mhome');reflect('mesa');
    if(typeof renderMesaHome==='function')renderMesaHome()}
   else if(name==='notas'){clearScreens();closeSettings();
@@ -140,6 +161,7 @@
    if(curNav!=='ajustes')navBeforeSettings=curNav;
    clearScreens();B.classList.add('mset');reflect('ajustes');
    stOpen('apar');watchSettings()}
+  saveLast();
  }
  /* clique (teclado/leitor de tela) e arrastar o indicador (toque) */
  let suppressClickUntil=0;
@@ -206,6 +228,7 @@
   if(mobile()){B.classList.remove('mlib','mhome');
    if(v&&v.t==='n'){B.classList.remove('msrch');reflect('notas')}
    else if(curNav==='biblioteca')reflect('notas')}
+  saveLast();
   setTimeout(moveInd,30);return r};
  const mtb=$q('#mtb');
  if(mtb)mtb.addEventListener('click',e=>{
@@ -743,9 +766,9 @@
     .replace(/\s+/g,' ').trim();
    out.push({n,i,txt,date:dm[1],time:dm[2]||''})});return out};
  const eventsOf=()=>{const out=[];
-  S.notes.forEach(n=>String(n.body||'').split('\n').forEach(l=>{
+  S.notes.forEach(n=>String(n.body||'').split('\n').forEach((l,i)=>{
    const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
-   if(m&&validIso(m[1]))out.push({n,date:m[1],time:m[2]||'',end:m[3]||'',
+   if(m&&validIso(m[1]))out.push({n,i,date:m[1],time:m[2]||'',end:m[3]||'',
     txt:(typeof plain==='function'?plain(m[4]):m[4]).trim()})}));
   return out};
  function mesaHTML(){
@@ -759,12 +782,20 @@
   const due=t=>{const r=rel(t);
    return '<span class="mmesa-due'+(t.date<today?' over':t.date===today?' today':'')+'">'
     +(r?r+' · ':'')+fmt(t.date)+(t.time?' · '+t.time:'')+'</span>'};
-  const allTasks=S.notes.flatMap(datedTasksOf).sort(byWhen);
+  /* uma linha por tarefa: linhas idênticas (link tocado duas vezes,
+     nota duplicada na sincronização) colapsam numa só na Mesa */
+  const seenTask=new Set();
+  const allTasks=S.notes.flatMap(datedTasksOf).sort(byWhen).filter(t=>{
+   const k=(t.n.title||'')+'|'+t.txt+'|'+t.date+'|'+t.time;
+   if(seenTask.has(k))return false;seenTask.add(k);return true});
   /* agenda: eventos e tarefas de hoje/amanhã; as tarefas da agenda não
      se repetem nos grupos abaixo */
+  const seenEv=new Set();
   const agenda=[
    ...eventsOf().filter(e=>e.date===today||e.date===tomorrow)
-    .map(e=>({date:e.date,time:e.time,end:e.end,txt:e.txt,n:e.n,kind:'ev'})),
+    .filter(e=>{const k=(e.n.title||'')+'|'+e.txt+'|'+e.date+'|'+e.time;
+     if(seenEv.has(k))return false;seenEv.add(k);return true})
+    .map(e=>({date:e.date,time:e.time,end:e.end,txt:e.txt,n:e.n,kind:'ev',i:e.i})),
    ...allTasks.filter(t=>t.date===today||t.date===tomorrow)
     .map(t=>({date:t.date,time:t.time,txt:t.txt,n:t.n,kind:'task',i:t.i}))
   ].sort(byWhen);
@@ -803,7 +834,9 @@
        +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
       :'')
     +'<button class="mmesa-evtx" data-mmesa-open="'+e.n.id+'"><b>'+esc(e.txt)
-    +'</b><small>'+esc(e.n.title||T('Sem título','Untitled'))+'</small></button></div>'
+    +'</b><small>'+esc(e.n.title||T('Sem título','Untitled'))+'</small></button>'
+    +'<button class="mbell" data-tbell="'+e.n.id+'|'+e.i+'|'+e.date+'|'+(e.time||'')
+    +'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>'
    ).join('')+'</div>';
   }
   if(shown.length){
@@ -816,7 +849,7 @@
       +'<button class="mmesa-box" data-mmesa-task="'+t.n.id+'" data-mmesa-line="'+t.i
       +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
       +'<span>'+esc(t.txt)+'</span>'+due(t)
-      +'<button class="mbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔔</button></div>').join('')
+      +'<button class="mbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>').join('')
      +'</div>').join('');
   }
   if(hidden>0||(mesaAll&&(agenda.length>4||rest.length>5)))
@@ -833,6 +866,7 @@
   const html=mesaHTML();
   if(mesaSig===html&&home.innerHTML)return;
   mesaSig=html;home.innerHTML=html;
+  if(window.taskBellPaint)window.taskBellPaint();
  }
  window.renderMesaHome=renderMesaHome;
  const lvEl=$q('#lv');
@@ -842,8 +876,7 @@
    if(mesaQueued)return;mesaQueued=true;
    requestAnimationFrame(()=>{mesaQueued=false;if(B.classList.contains('mhome'))renderMesaHome()});
   }).observe(lvEl,{childList:true,subtree:true});
-  /* arranque: a lista pode já estar desenhada antes do observador */
-  setTimeout(()=>{if(mobile())activate('mesa')},60);
+  /* arranque tratado no fim do ficheiro (página inicial escolhida) */
   document.addEventListener('click',e=>{
    if(!(e.target.closest&&e.target.closest('#mhome')))return;
    const more=e.target.closest&&e.target.closest('[data-mmesa-more]');
@@ -874,8 +907,42 @@
  document.addEventListener('keydown',e=>{
   if(e.target.id==='mhome-q'&&e.key==='Enter'){e.preventDefault();
    const b=document.querySelector('[data-mhome-add]');if(b)b.click()}});
- /* ---------- arranque ---------- */
+ /* ---------- arranque: página inicial escolhida ----------
+    O boot() existente é assíncrono no Android (load_vault) e termina a
+    abrir a 1.ª nota (data-v=n). Aplicar a página inicial antes disso
+    fazia a Mesa entrar por cima do editor e a barra sumir, ou o boot
+    passar por cima da Mesa. Por isso espera-se o boot assentar
+    (notas carregadas e data-v definido) e só então se navega. */
+ function applyStart(){
+  if(!mobile())return;
+  const sp=UI.startPage;
+  if(sp==='notas'||sp==='biblioteca'){activate(sp);return}
+  if(sp==='last'){
+   let last=null;try{last=JSON.parse(localStorage.getItem('ln:last')||'null')}catch(e){}
+   if(last){
+    if(last.nav==='mesa'||last.nav==='biblioteca'||last.nav==='buscar'){
+     activate(last.nav);return}
+    const v=last.view||{};
+    if(v.t==='n'&&last.curId&&S.notes.some(n=>n.id===last.curId)){
+     clearScreens();closeSettings();reflect('notas');openId(last.curId);return}
+    if(['all','f','s','q','d','tr'].includes(v.t)){
+     clearScreens();closeSettings();reflect('notas');go(v);return}
+   }
+  }
+  activate('mesa');
+ }
  applyUI();
- reflect(mobile()?'mesa':'notas');
+ reflect(mobile()?(UI.startPage==='notas'?'notas'
+   :UI.startPage==='biblioteca'?'biblioteca':'mesa'):'notas');
+ let startTries=0;
+ const startWait=setInterval(()=>{
+  startTries++;
+  const booted=typeof S!=='undefined'&&S.notes&&S.notes.length&&B.dataset.v;
+  if(booted||startTries>100){
+   clearInterval(startWait);
+   if(mobile())applyStart();
+   window.__startApplied=true;saveLast();moveInd();
+  }
+ },100);
  setTimeout(moveInd,250);setTimeout(moveInd,900);
 })();
