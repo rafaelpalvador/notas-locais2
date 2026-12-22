@@ -374,14 +374,14 @@ def run_desktop_tests(browser, url: str):
     assert_eq(jump_res["lineNumber"], 7, "Cursor deve saltar exatamente para a linha 7")
     print("  ✓ Backlinks com contexto, destaque e salto direto para a linha validados")
 
-    # 11. Linux Desktop Nativo (Opção 3) + Tema OLED Roxo (amoledp)
+    # 11. Linux Desktop Nativo (Opção 3) + família Roxo escuro (sem temas legados)
     lin_theme = page.evaluate("""() => {
       const os = document.documentElement.dataset.os || '';
       const sbR = getComputedStyle(document.getElementById('sb')).borderRadius;
       const mnR = getComputedStyle(document.getElementById('mn')).borderRadius;
       const appPad = getComputedStyle(document.getElementById('app')).padding;
-      const hasBtn = !!document.querySelector('#ap [data-k="theme"] button[data-v="amoledp"]');
-      UI.theme = 'amoledp';
+      const hasBtn = !document.getElementById('ap');
+      UI.mtheme = 'roxo'; UI.mmode = 'dark';
       applyUI();
       const csBody = getComputedStyle(document.body);
       const csRoot = getComputedStyle(document.documentElement);
@@ -391,7 +391,7 @@ def run_desktop_tests(browser, url: str):
         mnR,
         appPad,
         hasBtn,
-        theme: document.documentElement.dataset.theme,
+        theme: document.documentElement.dataset.mtheme+'/'+document.documentElement.dataset.mmode,
         bg: csBody.backgroundColor,
         ac: csRoot.getPropertyValue('--ac').trim().toLowerCase(),
       };
@@ -400,11 +400,11 @@ def run_desktop_tests(browser, url: str):
     assert_eq(lin_theme["sbR"], "0px", "No Linux Desktop Nativo, #sb deve ter border-radius 0px")
     assert_eq(lin_theme["mnR"], "0px", "No Linux Desktop Nativo, #mn deve ter border-radius 0px")
     assert_eq(lin_theme["appPad"], "0px", "No Linux Desktop Nativo, #app deve ter padding 0px")
-    assert_true(lin_theme["hasBtn"], "Botão do tema OLED Roxo (amoledp) deve existir")
-    assert_eq(lin_theme["theme"], "amoledp", "Tema amoledp deve aplicar data-theme=amoledp")
-    assert_eq(lin_theme["bg"], "rgb(0, 0, 0)", "Tema OLED Roxo deve usar fundo preto puro #000")
-    assert_eq(lin_theme["ac"], "#8b5cf6", "Tema OLED Roxo deve usar destaque roxo #8b5cf6")
-    print("  ✓ Linux Desktop Nativo (Opção 3) e tema OLED Roxo (amoledp) validados")
+    assert_true(lin_theme["hasBtn"], "Popover legado de aparência não deve existir")
+    assert_eq(lin_theme["theme"], "roxo/dark", "Família Roxo escuro deve aplicar")
+    assert_eq(lin_theme["bg"], "rgb(12, 10, 18)", "Roxo escuro deve usar o fundo da família")
+    assert_true(lin_theme["ac"] not in ("", "#8b5cf6"), "Destaque vem da família Roxo, não do tema legado")
+    print("  ✓ Linux Desktop Nativo (Opção 3) e família Roxo escuro validados")
 
     assert_eq(errors, [], f"Erros no console/página (Desktop): {errors}")
     ctx.close()

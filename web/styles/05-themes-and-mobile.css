@@ -257,14 +257,6 @@ img.rimg{max-width:100%;height:auto;border-radius:12px;display:block;margin:6px 
 .vai-krow{display:flex;gap:6px;align-items:center;width:100%;max-width:340px}.vai-krow input,.vai-krow select{flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);font-size:13px}
 .vai-st{font-size:12.5px;line-height:1.45;color:var(--mu);margin:4px 2px 10px;white-space:normal;overflow-wrap:anywhere}.vai-st:empty{display:none}.vai-st.ok{color:#30a46c}.vai-st.err{color:#e5484d}
 
-/* Temas AMOLED/OLED: preto puro (#000), economiza bateria */
-:root[data-theme="amoled"]{--bg:#000;--sf:#0c0c0e;--ink:#f2f2f5;--mu:#8e8e96;--ln:#1f1f24;--ac:#0a84ff;--acs:#06223f;--hl:#0b3a66;--cd:#121216;--gold:#0a84ff;--dim:rgba(0,0,0,.7);--sh:0 10px 30px rgba(0,0,0,.8);--bd:rgba(255,255,255,.08);--k:#ff6ab3;--s:#ff8a7a;--c:#7a7a85;--n:#e0c56e;--tc-red-v:#ff7b72;--tc-orange-v:#ffa657;--tc-green-v:#56d364;--tc-blue-v:#79b8ff;--tc-purple-v:#d2a8ff;--tc-pink-v:#ff9bc6;--tc-gray-v:#a0a0ad;color-scheme:dark}
-:root[data-theme="amoledp"]{--bg:#000;--sf:#0b0a0e;--ink:#f3f1fa;--mu:#918c9e;--ln:#1e1c26;--ac:#8B5CF6;--acs:#231640;--hl:#382266;--cd:#121018;--gold:#8B5CF6;--dim:rgba(0,0,0,.75);--sh:0 10px 30px rgba(0,0,0,.85);--bd:rgba(255,255,255,.08);--k:#c4a5ff;--s:#ff8a7a;--c:#7d7890;--n:#e5c07b;--tc-red-v:#ff7b72;--tc-orange-v:#ffa657;--tc-green-v:#56d364;--tc-blue-v:#79b8ff;--tc-purple-v:#d2a8ff;--tc-pink-v:#ff9bc6;--tc-gray-v:#a0a0ad;color-scheme:dark}
-:is(html[data-theme=amoled],html[data-theme=amoledp]),:is(html[data-theme=amoled],html[data-theme=amoledp]) :is(body,#app,#mn,#sb,#ew,#cmw,.cm-editor,#pv){background:#000!important;background-image:none!important}
-:is(html[data-theme=amoled],html[data-theme=amoledp]) :is(#sb,#mn){border-color:#1a1a1e!important;box-shadow:none!important}
-:is(html[data-theme=amoled],html[data-theme=amoledp]) #mtb{background:linear-gradient(#000 70%,transparent)!important}
-:is(html[data-theme=amoled],html[data-theme=amoledp]) :is(#mtb .mr,#mtb .mpill,#mbb .mpill){background:#161618!important;border-color:#232328!important;box-shadow:none!important}
-:is(html[data-theme=amoled],html[data-theme=amoledp]) :is(.tok-keyword,.tok-operatorKeyword){color:#c678dd}:is(html[data-theme=amoled],html[data-theme=amoledp]) :is(.tok-string,.tok-string2){color:#98c379}:is(html[data-theme=amoled],html[data-theme=amoledp]) .tok-comment{color:#7f848e}
 /* Celular v3: título mais alto (estilo Honor), meta e menu ⋯ em cartão */
 @media(max-width:760px){
  body.mlay #bar{padding-top:calc(58px + env(safe-area-inset-top,0px))!important}
@@ -304,7 +296,6 @@ img.rimg{max-width:100%;height:auto;border-radius:12px;display:block;margin:6px 
  .mlv h3{font-size:16px;font-weight:650;margin:22px 8px 10px;color:var(--ink)}
  .mlv .mlg{display:flex;flex-direction:column;gap:10px}
  .mlv .mc{display:block;width:100%;text-align:left;border:0;background:color-mix(in srgb,var(--sf) 92%,var(--ink));border-radius:22px;padding:16px 18px;color:var(--ink);position:relative;overflow:hidden}
- :is(html[data-theme=amoled],html[data-theme=amoledp]) .mlv .mc{background:#141416}
  .mlv .mc:active{transform:scale(.985)}
  .mlv .mc b{display:block;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .mlv .mc p{margin:6px 0 0;color:var(--mu);font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -358,9 +349,6 @@ img.rimg{max-width:100%;height:auto;border-radius:12px;display:block;margin:6px 
 /* identidade nova: Colchete (roxo e preto) */
 .mrg2{width:30px!important;height:30px!important;filter:none!important;border-radius:8px}
 .mrg-word.mrg2w{font-family:"Space Grotesk",var(--ui),system-ui,sans-serif!important;font-weight:650!important;letter-spacing:-.045em!important;font-size:22px!important;color:var(--ink)}
-:root[data-theme="colchete"]{--bg:#0B0A10;--sf:#15131C;--ink:#F1EEFA;--mu:#9C96AE;--ln:#26222F;--ac:#8B5CF6;--acs:#2A1E4D;--hl:#3B2A6B;--cd:#1B1824;--gold:#8B5CF6;--dim:rgba(0,0,0,.6);--sh:0 12px 40px rgba(0,0,0,.55);--bd:rgba(255,255,255,.08);--k:#c4a5ff;--s:#ff9ac1;--c:#7d7890;--n:#e5c07b;--tc-red-v:#ff7b72;--tc-orange-v:#ffa657;--tc-green-v:#56d364;--tc-blue-v:#79b8ff;--tc-purple-v:#d2a8ff;--tc-pink-v:#ff9bc6;--tc-gray-v:#a0a0ad;color-scheme:dark}
-:root[data-theme="colchetev"]{--bg:#0A0909;--sf:#161313;--ink:#F7EFEE;--mu:#A39594;--ln:#2A2222;--ac:#E5383B;--acs:#3D1415;--hl:#5c1d1f;--cd:#1C1717;--gold:#E5383B;--dim:rgba(0,0,0,.6);--sh:0 12px 40px rgba(0,0,0,.55);--bd:rgba(255,255,255,.08);--k:#ff8b8d;--s:#ffb38a;--c:#8a7c7b;--n:#e5c07b;--tc-red-v:#ff7b72;--tc-orange-v:#ffa657;--tc-green-v:#56d364;--tc-blue-v:#79b8ff;--tc-purple-v:#d2a8ff;--tc-pink-v:#ff9bc6;--tc-gray-v:#a0a0ad;color-scheme:dark}
-:is(html[data-theme=colchete],html[data-theme=colchetev]) body{background:var(--bg)!important;background-image:none!important}
 
 /* menu lateral no celular: sem espaço duplo no topo e com fundo escurecido atrás */
 @media(max-width:760px){
@@ -418,9 +406,7 @@ img.rimg{max-width:100%;height:auto;border-radius:12px;display:block;margin:6px 
 .stbox nav>button:first-of-type{border-radius:18px 18px 0 0!important}.stbox nav>button:last-of-type{border-radius:0 0 18px 18px!important}
 .stbox nav>button>svg:first-child{box-sizing:border-box;width:32px!important;height:32px!important;padding:6px;border-radius:10px;background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac);stroke:var(--ac)!important;flex:none}
 .stbox nav>button.on{background:color-mix(in srgb,var(--ac) 16%,var(--sf))!important}
-:is(html[data-theme=amoled],html[data-theme=amoledp]) .stbox nav>button{background:#121214!important}
 .stbox .str{background:color-mix(in srgb,var(--sf) 92%,var(--ink))!important;border-color:var(--bd)!important}
-:is(html[data-theme=amoled],html[data-theme=amoledp]) .stbox .str{background:#121214!important}
 /* ===== Seletor de pasta (folha) ===== */
 .fpk{display:flex;flex-direction:column;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:18px;overflow:hidden}
 .fpk button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);font-size:16px;padding:13px 16px;text-align:left;border-radius:0;width:100%}
@@ -437,7 +423,6 @@ img.rimg{max-width:100%;height:auto;border-radius:12px;display:block;margin:6px 
  html[data-os="linux"] #app{padding:0!important;gap:0!important;background:var(--bg)!important}
  html[data-os="linux"] #sb{border-radius:0!important;border:0!important;border-right:1px solid var(--ln)!important;background:var(--sf)!important;box-shadow:none!important;padding:10px 10px 12px}
  html[data-os="linux"] #mn{border-radius:0!important;border:0!important;background:var(--bg)!important;box-shadow:none!important}
- html[data-os="linux"]:is([data-theme="amoled"],[data-theme="amoledp"]) #sb{background:#000!important;border-right:1px solid #1c1c22!important}
  /* cabeçalho da barra lateral: corrige corte no 'g' de marginália e espaça o botão '+' */
  html[data-os="linux"] #sb .sh{gap:8px;padding:2px 2px 10px;align-items:center}
  html[data-os="linux"] #sb .sh .brand{font-size:20px!important;line-height:1.3!important;overflow:visible!important;gap:8px}

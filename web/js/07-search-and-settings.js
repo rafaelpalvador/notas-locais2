@@ -90,7 +90,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(t.closest('[data-wdoff]')){WD.cfg={};WDB={};WDAS=new Set();WD.last=0;wdSaveCfg();wdPersist();$('#wdm').hidden=true;wdStatus();toast('Sincronização desconectada');return}
  if(t.id==='wdst'){e.stopPropagation();if(!WD.cfg.url)wdOpen();else wdSync(true);return}
  if(t.id==='wdo'){t.closest('.pop')&&(t.closest('.pop').hidden=true);wdOpen()}});
-(function(){const ap=$('#ap');if(ap)ap.insertAdjacentHTML('beforeend','<div class="row"><b>Sincronização</b><button id="wdo">Sincronizar com WebDAV / Nextcloud…</button></div>');
+(function(){
  const tr=$('#trk');if(tr)tr.insertAdjacentHTML('afterend','<button id="wdst" class="wdst">☁ Sincronizar</button>');wdStatus();
  let t5=null;const auto=()=>WD.cfg.url&&WD.cfg.auto!==false;setTimeout(()=>{if(auto())wdSync(false)},3000);setInterval(()=>{if(auto())wdSync(false)},300000);
  const sv=save;save=function(){const r=sv.apply(this,arguments);if(auto()){clearTimeout(t5);t5=setTimeout(()=>wdSync(false),20000)}return r};
@@ -288,7 +288,7 @@ function nmButtons(){document.querySelectorAll('#sb .it[data-id]').forEach(el=>{
 const _rs15=renderSB;renderSB=function(){_rs15.apply(this,arguments);try{nmButtons();sbLayout()}catch(e){console.error(e)}};
 
 /* ---------- barra lateral com blocos móveis ---------- */
-const ST0={secOrder:[],secHide:[],ftOrder:[],ftHide:[],confirmDel:true,newFolder:'',spell:false,syncScroll:true,lineW:1400,accent:'',zoom:100,uiFont:'',edFont:'',compact:false,counts:true,hdrAuto:true,openSettingsKey:true};
+const ST0={secOrder:[],secHide:[],ftOrder:[],ftHide:[],confirmDel:true,newFolder:'',spell:false,syncScroll:true,lineW:1400,zoom:100,uiFont:'',edFont:'',compact:false,counts:true,hdrAuto:true,openSettingsKey:true};
 let ST={...ST0};try{ST={...ST0,...JSON.parse(localStorage.getItem('ln:st')||'{}')}}catch(e){}
 const stSave=()=>{try{localStorage.setItem('ln:st',JSON.stringify(ST))}catch(e){}};
 const SECN={'s-fl':'Arquivos (árvore)','s-rn':'Recentes','s-fv':'Favoritos','s-tg':'Tags','s-sm':'Pastas inteligentes','s-cal':'Calendário','qn':'Botão "Nota rápida de hoje"','capb':'Botão "Captura rápida"','trk':'Lixeira','wdst':'Status da sincronização','nf':'Campo "Nova pasta"','gph':'Grafo de ligações','fcs':'Revisar flashcards','s-db':'Bancos de dados'};
@@ -316,7 +316,6 @@ function ftLayout(){const ft=$('#ft');if(!ft)return;ftUnits().forEach(el=>{const
 const ftLabel=el=>{const t=el.getAttribute('title')||el.getAttribute('aria-label')||el.textContent.trim();return el.classList.contains('sp')?'— separador —':t||el.dataset.fk};
 /* ---------- aplicar configurações ---------- */
 function stApply(){const r=document.documentElement,B=document.body;
- if(ST.accent){r.style.setProperty('--ac',ST.accent);r.style.setProperty('--acs',ST.accent+'2e')}else{r.style.removeProperty('--ac');r.style.removeProperty('--acs')}
  r.style.setProperty('--lw',(ST.lineW||760)+'px');B.classList.toggle('stfull',+ST.lineW>=1400);
  r.style.zoom=ST.zoom&&ST.zoom!==100?(ST.zoom/100):'';
  const F={'':'',inter:'Inter, system-ui, sans-serif',serif:'Georgia, "Iowan Old Style", "Times New Roman", serif',mono:'ui-monospace, "JetBrains Mono", Consolas, monospace',sys:'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',round:'"Nunito", "Segoe UI", system-ui, sans-serif'};
@@ -334,20 +333,17 @@ const stTog=(id,on)=>'<label class="sw"><input type="checkbox" data-st="'+id+'"'
 const stSel=(id,v,opts)=>'<select data-st="'+id+'">'+opts.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(v)===String(a)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select>';
 const stBtn=(id,l,c)=>'<button class="stb'+(c?' '+c:'')+'" data-sta="'+id+'">'+l+'</button>';
 function stPage(p){const custom=window.AppReg&&AppReg.getSettingsPage(p);if(custom)return custom();
- const ths=[...document.querySelectorAll('#ap .seg[data-k="theme"] button')].map(b=>[b.dataset.v,b.textContent.trim()||b.title||b.dataset.v]),bgs=[...document.querySelectorAll('#ap .seg[data-k="bg"] button')].map(b=>[b.dataset.v,b.textContent.trim()||b.dataset.v]);
- const fonts=[['','Padrão do app'],['sys','Sistema'],['inter','Inter'],['serif','Serifa'],['round','Arredondada'],['mono','Monoespaçada']];
+  const fonts=[['','Padrão do app'],['sys','Sistema'],['inter','Inter'],['serif','Serifa'],['round','Arredondada'],['mono','Monoespaçada']];
  const mode=(()=>{try{return localStorage.getItem('ln:mode')||'view'}catch(e){return'view'}})();
  switch(p){
  case'sobre':return'<h2>Lume</h2><p class="mu">Suas notas em Markdown, guardadas no seu aparelho. Sem conta, sem nuvem obrigatória.</p>'+
   stRow('Notas',S.notes.length+' notas em '+S.folders.length+' pastas','')+stRow('Onde ficam os dados',AT?'Na pasta do app (Pasta de notas no topo da barra lateral).':'No armazenamento deste navegador.','<button class="stb" data-sta="fp">Pasta de notas…</button>')+
   stRow('Versões novas','Os instaladores para Windows, Linux e Android ficam na página de Releases do GitHub.','')+stRow('Atalho','Abra as configurações com Ctrl + ,','');
- case'apar':return'<h2>Aparência</h2>'+stRow('Tema','Cores do app.',stSel('ui.theme',UI.theme,ths.length?ths:[['auto','Automático'],['light','Claro'],['dark','Escuro']]))+
-  stRow('Cor de destaque','Cor dos botões ativos, links e seleção.','<input type="color" data-st="accent" value="'+(ST.accent||'#f5c400')+'">'+stBtn('accent0','Padrão'))+
+ case'apar':return'<h2>Aparência</h2>'+
   stRow('Tamanho do texto','Tamanho da fonte das notas.','<input type="range" min="13" max="24" data-st="ui.fz" value="'+UI.fz+'"><span class="stv">'+UI.fz+'px</span>')+
   stRow('Fonte da interface','Menus, botões e barra lateral.',stSel('uiFont',ST.uiFont,fonts))+stRow('Fonte do texto','Fonte padrão das notas (cada nota ainda pode ter a sua).',stSel('edFont',ST.edFont,fonts))+
   stRow('Largura da linha','Largura máxima do texto na tela.','<input type="range" min="560" max="1400" step="20" data-st="lineW" value="'+ST.lineW+'"><span class="stv">'+(+ST.lineW>=1400?'Total':ST.lineW+'px')+'</span>')+
-  stRow('Modo vidro','Painéis translúcidos sobre o fundo.',stTog('ui.glass',UI.glass))+stRow('Transparência do vidro','',' <input type="range" min="25" max="95" data-st="ui.gp" value="'+UI.gp+'">')+
-  (bgs.length?stRow('Fundo','Imagem ou cor atrás dos painéis.',stSel('ui.bg',UI.bg,bgs)):'')+stRow('Idioma','',stSel('ui.lang',UI.lang,[['pt','Português'],['en','English']]));
+  stRow('Idioma','',stSel('ui.lang',UI.lang,[['pt','Português'],['en','English']]));
  case'inter':return'<h2>Interface</h2>'+stRow('Barra lateral compacta','Itens mais juntos, cabe mais coisa.',stTog('compact',ST.compact))+stRow('Mostrar contadores','Números ao lado das pastas e listas.',stTog('counts',ST.counts))+
   stRow('Esconder o cabeçalho ao rolar (celular)','O título e os botões sobem junto com o texto.',stTog('hdrAuto',ST.hdrAuto))+
   '<h3>Blocos da barra lateral</h3><p class="mu">Arraste pela alça ⠿ para mudar a ordem (aqui ou direto na barra lateral). Desligue para esconder.</p><div class="stl" data-list="sec">'+sbUnits().map(u=>'<div class="sti" data-id="'+u.id+'"><span class="stg">⠿</span><span class="stn">'+esc(SECN[u.id]||u.id)+'</span>'+stTog('sec:'+u.id,!ST.secHide.includes(u.id))+'</div>').join('')+'</div>'+stBtn('secreset','Restaurar ordem padrão');
@@ -357,8 +353,7 @@ function stPage(p){const custom=window.AppReg&&AppReg.getSettingsPage(p);if(cust
  case'arq':return'<h2>Arquivos e links</h2>'+stRow('Pasta padrão para novas notas','Onde o botão + cria notas.',stSel('newFolder',ST.newFolder,[['','Raiz'],...FL().sort().map(f=>[f,f])]))+
   stRow('Confirmar antes de apagar','Pergunta antes de mandar uma nota para a lixeira.',stTog('confirmDel',ST.confirmDel))+stRow('Importar','Notion (.zip), Evernote (.enex), HTML e Markdown.',stBtn('imp','Importar…'))+stRow('Exportar tudo','Todas as notas e anexos num arquivo.',stBtn('exp','Exportar…'));
  case'barra':{ftLayout();return'<h2>Barra de ferramentas</h2><p class="mu">Arraste pela alça ⠿ para mudar a ordem dos botões de formatação. Desligue os que não usa.</p><div class="stl" data-list="ft">'+ftUnits().filter(u=>u.dataset.fk).map(u=>'<div class="sti" data-id="'+esc(u.dataset.fk)+'"><span class="stg">⠿</span><span class="stn">'+esc(ftLabel(u))+'</span>'+stTog('ft:'+u.dataset.fk,!ST.ftHide.includes(u.dataset.fk))+'</div>').join('')+'</div>'+stBtn('ftreset','Restaurar padrão')}
- case'sync':return'<h2>Sincronização</h2>'+stRow('WebDAV / Nextcloud',WD.cfg.url?'Conectado a '+esc(WD.cfg.url)+(WD.last?' · última vez '+new Date(WD.last).toLocaleString(loc()):''):'Não configurado.',stBtn('wd',WD.cfg.url?'Configurar…':'Conectar…','pri')+(WD.cfg.url?stBtn('wdnow','Sincronizar agora'):''))+
-  stRow('Pasta sincronizada (computador)','Salva as notas numa pasta do disco (Proton Drive, OneDrive, Dropbox…).',stBtn('fp','Escolher pasta…'));
+ case'sync':return'<h2>Sincronização</h2>'+stRow('WebDAV / Nextcloud',WD.cfg.url?'Conectado a '+esc(WD.cfg.url)+(WD.last?' · última vez '+new Date(WD.last).toLocaleString(loc()):''):'Não configurado.',stBtn('wd',WD.cfg.url?'Configurar…':'Conectar…','pri')+(WD.cfg.url?stBtn('wdnow','Sincronizar agora'):''));
  case'atal':return'<h2>Atalhos de teclado</h2>'+[['Ctrl + K','Paleta de comandos / ir para nota'],['Ctrl + ,','Configurações'],['Ctrl + N','Nova nota'],['Ctrl + F','Localizar e substituir'],['Ctrl + B / I','Negrito / itálico'],['Ctrl + E','Código'],['Ctrl + Shift + H','Marca-texto'],['Ctrl + L','Lista de tarefas'],['Ctrl + 1/2/3','Títulos'],['Ctrl + Z / Y','Desfazer / refazer'],['Ctrl + Shift + Espaço','Captura rápida'],['Ctrl/Shift + clique','Selecionar várias notas'],['Esc','Fechar menus']].map(([k,d])=>stRow(d,'','<kbd>'+k+'</kbd>')).join('');
  case'avan':return'<h2>Avançado</h2>'+stRow('Zoom','Tamanho geral do app.','<input type="range" min="70" max="150" step="5" data-st="zoom" value="'+ST.zoom+'"><span class="stv">'+ST.zoom+'%</span>')+
   stRow('Exportar configurações','Salva todas as preferências num arquivo.',stBtn('stexp','Exportar'))+stRow('Importar configurações','',stBtn('stimp','Importar'))+stRow('Restaurar padrões','Volta todas as configurações ao original (as notas não são apagadas).',stBtn('streset','Restaurar','dng'))}return''}
@@ -379,7 +374,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
  if(t.closest('[data-stx]')||t.id==='stm'){$('#stm').hidden=true;return}
  const pb=t.closest('[data-stp]');if(pb){STPG=pb.dataset.stp;$('#stq').value='';document.querySelectorAll('#stm nav [data-stp]').forEach(b=>b.classList.toggle('on',b===pb));stRefresh();return}
  const a=t.closest('[data-sta]');if(!a)return;const k=a.dataset.sta;
- if(k==='accent0'){ST.accent='';stSave();stApply();stRefresh()}
+ if(false){}
  else if(k==='secreset'){ST.secOrder=[];ST.secHide=[];stSave();location.reload()}
  else if(k==='ftreset'){ST.ftOrder=[];ST.ftHide=[];stSave();location.reload()}
  else if(k==='wd'){$('#stm').hidden=true;wdOpen()}else if(k==='wdnow')wdSync(true).then(stRefresh)
@@ -403,13 +398,9 @@ function stDragLists(){document.querySelectorAll('#stm .stl').forEach(L=>{if(L._
 const LUME_SVG='<svg class="lume-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="lumeG" cx="50%" cy="62%" r="60%"><stop offset="0" style="stop-color:#fff6d8"/><stop offset=".45" style="stop-color:var(--gold)"/><stop offset="1" style="stop-color:var(--ac)"/></radialGradient></defs><circle cx="16" cy="19" r="10" class="lume-halo"/><path d="M16 3.5c2.2 4.4 7.6 7.7 7.6 14a7.6 7.6 0 0 1-15.2 0c0-3.3 1.6-5.7 3.5-7.6.3 2.3 1.4 3.8 3 4.4-.3-4.2.6-7.6 1.1-10.8z" fill="url(#lumeG)"/><path d="M16 15.2c1.4 1.9 3 3.2 3 5.3a3 3 0 0 1-6 0c0-1.5.8-2.6 1.7-3.4.1.9.5 1.5 1.1 1.8-.1-1.4 0-2.6.2-3.7z" fill="#fffbea" opacity=".9"/></svg>';
 (function(){const br=document.querySelector('#sb .brand');if(br){br.innerHTML=LUME_SVG+'<span class="lume-word">Lume</span>';br.title='Lume'}
  let fl=document.querySelector('link[rel="icon"]');if(!fl){fl=document.createElement('link');fl.rel='icon';document.head.appendChild(fl)}
- fl.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1c1730"/><path d="M16 4.5c2.1 4.2 7.2 7.3 7.2 13.3a7.2 7.2 0 0 1-14.4 0c0-3.1 1.5-5.4 3.3-7.2.3 2.2 1.3 3.6 2.9 4.2-.3-4 .5-7.2 1-10.3z" fill="#ffb53d"/><path d="M16 15.5c1.3 1.8 2.8 3 2.8 5a2.8 2.8 0 0 1-5.6 0c0-1.4.7-2.4 1.6-3.2.1.8.5 1.4 1 1.7-.1-1.3 0-2.4.2-3.5z" fill="#fff4d0"/></svg>');
- /* temas da marca */
- const seg=document.querySelector('#ap .seg[data-k="theme"]');if(seg&&!seg.querySelector('[data-v="lume"]'))seg.insertAdjacentHTML('afterbegin','<button data-v="lume"><i class="tsw" style="background:linear-gradient(135deg,#1c1730 50%,#ffb53d 50%)"></i><span class="tl">Marginália Noite</span></button><button data-v="lumec"><i class="tsw" style="background:linear-gradient(135deg,#fbf6ec 50%,#e8901a 50%)"></i><span class="tl">Marginália Papel</span></button>');
- try{if(!localStorage.getItem('ln:lumev')){if(!localStorage.getItem('ln:mode')&&UI.theme==='auto'){UI.theme='lumec';applyUI()}localStorage.setItem('ln:lumev','1')}}catch(e){}})();
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.stth [data-k] button');if(!b)return;UI[b.parentNode.dataset.k]=b.dataset.v;applyUI();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+ fl.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1c1730"/><path d="M16 4.5c2.1 4.2 7.2 7.3 7.2 13.3a7.2 7.2 0 0 1-14.4 0c0-3.1 1.5-5.4 3.3-7.2.3 2.2 1.3 3.6 2.9 4.2-.3-4 .5-7.2 1-10.3z" fill="#ffb53d"/><path d="M16 15.5c1.3 1.8 2.8 3 2.8 5a2.8 2.8 0 0 1-5.6 0c0-1.4.7-2.4 1.6-3.2.1.8.5 1.4 1 1.7-.1-1.3 0-2.4.2-3.5z" fill="#fff4d0"/></svg>');})();
 /* cabeçalho da barra lateral: só ⚙ e criar */
-(function(){['fp','ap','dp'].forEach(k=>{const b=document.querySelector('#sb .sh [data-pop="'+k+'"]');if(b)b.classList.add('shmv')});
+(function(){['fp','dp'].forEach(k=>{const b=document.querySelector('#sb .sh [data-pop="'+k+'"]');if(b)b.classList.add('shmv')});
  const tp=$('#tp');if(tp&&!$('#crm')){tp.insertAdjacentHTML('afterbegin','<div id="crm"><div class="row"><b>Criar</b></div>'+[['nota','📝','Nota em branco'],['hoje','📅','Nota de hoje'],['tarefa','☑️','Nota-tarefa'],['pdf','📄','Importar PDF (leitor)'],['desenho','✏️','Nota de desenho'],['kanban','🗂️','Quadro Kanban'],['canvas','🧩','Quadro livre (canvas)'],['cap','⚡','Captura rápida']].map(([k,i,l])=>'<button data-cr="'+k+'"><span class="cri">'+i+'</span>'+l+'</button>').join('')+'</div><hr>');
   const nn=document.querySelector('#sb [data-pop="tp"]');if(nn){nn.title='Criar…';nn.setAttribute('aria-label','Mais opções de criar')}}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cr]');if(!b)return;e.stopPropagation();const p=b.closest('.pop');if(p)p.hidden=true;const k=b.dataset.cr;
@@ -433,13 +424,11 @@ const _stPage16=stPage;stPage=function(p){
  if(p==='dados')return'<h2>Pasta de dados</h2><p class="mu">Onde o Marginália guarda as notas (arquivos .md) e os anexos. Escolha uma pasta dentro do OneDrive, Proton Drive, Dropbox ou Syncthing para levar para outros aparelhos.</p><div id="stfp" class="stbox2"></div>';
  if(p==='backup')return'<h2>Backup e lixeira</h2>'+stRow('Exportar tudo','Baixa um .zip com todas as notas e anexos.',stBtn('px:xz','Exportar (.zip)','pri'))+stRow('Importar arquivos','Markdown, .zip do Marginália, Notion (.zip), Evernote (.enex) e HTML.',stBtn('px:xi','Importar arquivos…'))+stRow('Importar pasta','Traz uma pasta inteira de arquivos .md.',stBtn('px:xd','Importar pasta…'))+stRow('Importar PDF','Cria uma nota só para o PDF, como leitor (pintar, grifar, organizar páginas).',stBtn('pdfimp','Importar PDF…'))+stRow('Lixeira','Notas apagadas ficam lá até você esvaziar.',stBtn('px:xt','Abrir lixeira'));
  if(p==='cabec')return'<h2>Cabeçalho da nota</h2><p class="mu">Desligue o que não usa para deixar a tela mais limpa. Dá para religar quando quiser.</p>'+stRow('Modo limpo','Esconde tudo, deixando só o título e o menu da nota.',stBtn('hdrclean','Deixar limpo')+stBtn('hdrall','Mostrar tudo'))+'<div class="stl">'+HDK.map(([k,l])=>'<div class="sti"><span class="stn">'+l+'</span>'+stTog('hdr:'+k,!ST.hdrHide.includes(k))+'</div>').join('')+'</div>';
- if(p==='apar'){let h=_stPage16(p);return h.replace(/<div class="str" data-sk="tema[^"]*">[\s\S]*?<\/select><\/div><\/div>/,'')}
  return _stPage16(p)};
-/* temas como amostras dentro de Aparência; pasta de dados dentro das configurações */
+/* pasta de dados dentro das configurações */
 function stMount(){const pg=document.querySelector('#stm .stpg');if(!pg)return;
- if(STPG==='apar'&&!pg.querySelector('.stth')){const seg=document.querySelector('#ap .seg[data-k="theme"]');if(seg){const w=document.createElement('div');w.className='stth';w.innerHTML='<h3>Tema</h3>';pg.querySelector('h2').after(w);w.appendChild(seg)}}
  if(STPG==='dados'){const box=$('#stfp'),fb=$('#fpb'),fm=$('#fpm');if(box&&fb){try{fpRender()}catch(e){}box.appendChild(fb);if(fm)box.appendChild(fm)}}}
-function stUnmount(){const fp=$('#fp'),fb=$('#fpb'),fm=$('#fpm');if(fp&&fb&&fb.parentElement!==fp){fp.appendChild(fb);if(fm)fp.appendChild(fm)}const ap=$('#ap'),seg=document.querySelector('.stth .seg[data-k="theme"]');if(ap&&seg){const row=[...ap.querySelectorAll('.row')].find(r=>/Tema/.test(r.textContent))||ap;row.appendChild(seg)}}
+function stUnmount(){const fp=$('#fp'),fb=$('#fpb'),fm=$('#fpm');if(fp&&fb&&fb.parentElement!==fp){fp.appendChild(fb);if(fm)fp.appendChild(fm)}}
 const _stOpen16=stOpen;stOpen=function(){stUnmount();_stOpen16.apply(this,arguments);stMount()};
 const _stRefresh16=stRefresh;stRefresh=function(){stUnmount();_stRefresh16.apply(this,arguments);stMount()};
 new MutationObserver(()=>{const m=$('#stm');if(m&&m.hidden)stUnmount()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
@@ -672,7 +661,7 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#
 const MRG_SVG='<svg class="lume-logo mrg-logo mrg2" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#0B0A10"/><path d="M48 28H34v64h14" stroke="#8B5CF6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 46h28M60 60h18M60 74h24" stroke="#EDE7FF" stroke-width="7" stroke-linecap="round"/></svg>';
 (function(){const br=document.querySelector('#sb .brand');if(br){br.innerHTML=MRG_SVG+'<span class="mrg-word mrg2w">marginália</span>';br.title='Marginália Notes'}document.title='Marginália Notes';
  const fl=document.querySelector('link[rel="icon"]');if(fl)fl.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="27" fill="#0B0A10"/><path d="M48 28H34v64h14" stroke="#8B5CF6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 46h28M60 60h18M60 74h24" stroke="#EDE7FF" stroke-width="7" stroke-linecap="round"/></svg>');
- document.querySelectorAll('.seg[data-k="theme"] [data-v="lume"] .tl').forEach(x=>x.textContent='Marginália Noite');document.querySelectorAll('.seg[data-k="theme"] [data-v="lumec"] .tl').forEach(x=>x.textContent='Marginália Papel')})();
+})();
 const _stPage17=stPage;stPage=function(p){return _stPage17(p).replace('<h2>Lume</h2>','<h2>Marginália Notes</h2>').replace('Onde o Marginália guarda','Onde o Marginália guarda').replace('.zip do Marginália','.zip do Marginália')};
 /* ---------- rodapé da barra lateral: sincronizar + configurações ---------- */
 (function(){const sb=$('#sb'),ws=$('#wdst');if(!sb||!ws)return;const ft=document.createElement('div');ft.id='sbft';ws.before(ft);ft.appendChild(ws);

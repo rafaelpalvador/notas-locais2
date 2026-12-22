@@ -13,7 +13,7 @@
  const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};
  const en=()=>UI.lang==='en';
  const T=(pt,enTxt)=>en()?enTxt:pt;
- if(typeof EN!=='undefined')Object.assign(EN,{"Biblioteca":"Library","Buscar":"Search","Ajustes":"Settings","Favoritas":"Favorites","Hoje":"Today","Com tarefas":"With tasks","Sem pasta":"No folder","Sem título":"Untitled","Fixada":"Pinned","Configurações":"Settings","Temas clássicos":"Classic themes","Criar":"Create","Nota":"Note","Nota de áudio":"Audio note","Desenho":"Drawing","Abrir PDF":"Open PDF","Texto, com o cursor pronto":"Text, cursor ready","Gravar e guardar na nota":"Record and save in the note","Rabiscar à mão livre":"Sketch by hand","Importar e anotar por cima":"Import and annotate on top","Em títulos, texto, tags e pastas":"In titles, text, tags and folders","Buscar nas suas notas":"Search your notes","Pastas, tags e coleções num lugar só":"Folders, tags and collections in one place","Buscar pastas e tags":"Search folders and tags","Lixeira":"Trash","Todas as notas":"All notes","Padrão do app":"App default","Sistema":"System","Serifa":"Serif","Arredondada":"Rounded","Monoespaçada":"Monospace","‹ Configurações":"‹ Settings","Localizar configurações…":"Find settings…","Fechar":"Close","Tarefas (notas)":"Tasks (notes)","Lembretes":"Reminders","Quadros":"Boards","Sincronizar":"Sync now","Sincronizando…":"Syncing…","Erro na sincronização":"Sync error"});
+ if(typeof EN!=='undefined')Object.assign(EN,{"Biblioteca":"Library","Buscar":"Search","Ajustes":"Settings","Favoritas":"Favorites","Hoje":"Today","Com tarefas":"With tasks","Sem pasta":"No folder","Sem título":"Untitled","Fixada":"Pinned","Configurações":"Settings","Criar":"Create","Nota":"Note","Nota de áudio":"Audio note","Desenho":"Drawing","Abrir PDF":"Open PDF","Texto, com o cursor pronto":"Text, cursor ready","Gravar e guardar na nota":"Record and save in the note","Rabiscar à mão livre":"Sketch by hand","Importar e anotar por cima":"Import and annotate on top","Em títulos, texto, tags e pastas":"In titles, text, tags and folders","Buscar nas suas notas":"Search your notes","Pastas, tags e coleções num lugar só":"Folders, tags and collections in one place","Buscar pastas e tags":"Search folders and tags","Lixeira":"Trash","Todas as notas":"All notes","Padrão do app":"App default","Sistema":"System","Serifa":"Serif","Arredondada":"Rounded","Monoespaçada":"Monospace","‹ Configurações":"‹ Settings","Localizar configurações…":"Find settings…","Fechar":"Close","Tarefas (notas)":"Tasks (notes)","Lembretes":"Reminders","Quadros":"Boards","Sincronizar":"Sync now","Sincronizando…":"Syncing…","Erro na sincronização":"Sync error"});
 
  /* ---------- migração segura dos temas antigos ---------- */
  const MAP={colchete:['roxo','dark'],amoledp:['roxo','dark'],proton:['roxo','light'],
@@ -22,30 +22,19 @@
   lume:['papel','light'],dark:['papel','dark'],auto:['papel','system'],
   lumec:['papel','system'],vpn:['salvia','dark'],monokai:['salvia','dark'],
   calendar:['vidro','dark']};
- if(!THEMES.includes(UI.mtheme)&&UI.mtheme!=='off'){
+ if(!THEMES.includes(UI.mtheme)){
   const m=MAP[UI.theme]||['papel','system'];
   UI.mtheme=m[0];if(!MODES.includes(UI.mmode))UI.mmode=m[1];
  }
+ /* campos dos temas clássicos saem de vez; a família nova é a única */
+ ['theme','glass','gp','bg','real','st'].forEach(k=>delete UI[k]);
  if(!MODES.includes(UI.mmode))UI.mmode='system';
  if(!GLASSES.includes(UI.mglass))UI.mglass='frost';
- let lastOldTheme=UI.theme;
 
  function paintTheme(){
-  /* escolher um tema clássico antigo desliga a família nova, sem apagar nada */
-  if(UI.theme!==lastOldTheme){lastOldTheme=UI.theme;if(THEMES.includes(UI.mtheme))UI.mtheme='off'}
-  if(THEMES.includes(UI.mtheme)){
-   /* sistema novo é autoritativo: nenhum atributo legado pode brigar com ele.
-      Sem isto, data-theme=amoled pintava tudo de preto com !important,
-      data-glass/data-bg traziam a Aurora e --gp deixava os painéis
-      transparentes, mesmo com Roxo claro escolhido. */
-   R.dataset.mtheme=UI.mtheme;
-   R.dataset.mmode=UI.mmode==='system'?(sysDark()?'dark':'light'):UI.mmode;
-   R.removeAttribute('data-theme');R.removeAttribute('data-bg');
-   R.removeAttribute('data-glass');R.removeAttribute('data-real');
-   R.dataset.st='vidro'; /* cantos arredondados do design novo */
-   R.style.setProperty('--gp','100%');
-   ['--ac','--acs','--on-ac'].forEach(k=>R.style.removeProperty(k));
-  }else{R.removeAttribute('data-mtheme');R.removeAttribute('data-mmode')}
+  R.dataset.mtheme=UI.mtheme;
+  R.dataset.mmode=UI.mmode==='system'?(sysDark()?'dark':'light'):UI.mmode;
+  R.dataset.st='vidro'; /* cantos arredondados do design novo */
   R.dataset.mglass=UI.mglass;
   const tb=$q('#tbr');
   if(tb)['--sf','--ink','--ac','--acs','--glb'].forEach(k=>tb.style.removeProperty(k));
@@ -65,11 +54,6 @@
   if(ss)ss.textContent=T('Em títulos, texto, tags e pastas','In titles, text, tags and folders');
   if(mqEl)mqEl.placeholder=T('Buscar nas suas notas','Search your notes');
  }
- /* cor de destaque legada não pode sobrescrever o acento da família */
- if(typeof stApply==='function'){const _stApply=stApply;
-  stApply=function(){const r=_stApply.apply(this,arguments);
-   if(THEMES.includes(UI.mtheme))['--ac','--acs'].forEach(k=>R.style.removeProperty(k));
-   return r}}
  const _apply=applyUI;
  applyUI=function(){const r=_apply.apply(this,arguments);paintTheme();return r};
  try{const mq=matchMedia('(prefers-color-scheme: dark)');
@@ -93,21 +77,12 @@
     T('Sistema segue o claro/escuro do aparelho.','System follows the device light/dark setting.'),
     seg('mmode',UI.mmode,[['system',T('Sistema','System')],['light',T('Claro','Light')],
      ['dark',T('Escuro','Dark')]]))+
-   stRow(T('Vidro das barras','Bar glass'),
+   (mobile()?stRow(T('Vidro das barras','Bar glass'),
     T('Só nas barras flutuantes e folhas, para não custar fluidez. Frostglass é o padrão calmo; Liquid Glass é o transparente forte, tipo Apple/Honor.',
       'Only on floating bars and sheets, so it never costs fluidity. Frostglass is the calm default; Liquid Glass is the strong transparent one, like Apple/Honor.'),
-    seg('mglass',UI.mglass,[['normal',T('Normal','Normal')],['liquid','Liquid Glass'],['frost','Frostglass']]));
+    seg('mglass',UI.mglass,[['normal',T('Normal','Normal')],['liquid','Liquid Glass'],['frost','Frostglass']])):'');
   h=h.replace(/<h2>[\s\S]*?<\/h2>/,m=>m+rows);
-  /* sem duplicação: com a família nova ativa, os controles legados que
-     brigavam com ela saem da tela (Vidro nos painéis, Transparência,
-     Background/Aurora, Estilo, Cor de destaque). No mobile saem sempre,
-     porque a Aparência mobile é só o sistema novo. */
   const dom=document.createElement('div');dom.innerHTML=h;
-  const kill=['accent','ui.glass','ui.gp','ui.bg','ui.st','ui.theme'];
-  dom.querySelectorAll('.str').forEach(r=>{
-   const ctl=r.querySelector('[data-st]');
-   if(ctl&&kill.includes(ctl.dataset.st)&&(mobile()||THEMES.includes(UI.mtheme)))r.remove();
-  });
   /* rótulos restantes no idioma escolhido */
   const LBL={'Tamanho do texto':['Text size','Tamanho da fonte das notas.','Font size of your notes.'],
    'Fonte da interface':['Interface font','Menus, botões e barra lateral.','Menus, buttons and sidebar.'],
@@ -380,24 +355,6 @@
  /* a navegação sai do #app para não ficar presa no stacking context dele
     (senão os Ajustes, que vivem no body, tapam a barra) */
  [tb,$q('#msrch'),$q('#mlib'),createSheet].forEach(el=>{if(el)document.body.appendChild(el)});
- /* temas clássicos: legado mutuamente exclusivo. No mobile nem aparecem
-    (a Aparência mobile é só o sistema novo); no desktop ficam no fim,
-    rotulados como legado, e escolher um desliga a família nova. */
- const _stMount=stMount;
- stMount=function(){const r=_stMount.apply(this,arguments);
-  const pg=document.querySelector('#stm .stpg');
-  if(pg&&typeof STPG!=='undefined'&&STPG==='apar'){
-   const th=pg.querySelector('.stth');
-   if(th&&mobile()){
-    const segEl=th.querySelector('.seg[data-k="theme"]'),ap=$q('#ap');
-    if(segEl&&ap){const row=[...ap.querySelectorAll('.row')]
-      .find(x=>/Tema|Theme/.test(x.textContent))||ap;row.appendChild(segEl)}
-    th.remove();
-   }else if(th){const h=th.querySelector('h3');
-    if(h)h.textContent=T('Temas clássicos (legado)','Classic themes (legacy)');
-    pg.appendChild(th)}
-  }
-  return r};
 
  /* ---------- Biblioteca: tela própria, não a gaveta ---------- */
  const libBody=$q('#mlib-body'),libQ=$q('#mlib-q');

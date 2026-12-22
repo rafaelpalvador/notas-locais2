@@ -219,7 +219,6 @@ document.addEventListener('mousedown',e=>{const t=e.target;if(!t.closest||!t.clo
 const _cmd10=cmd;cmd=function(c){if(window.cmView&&cmView()&&!c.startsWith('menu:')&&!c.startsWith('blk:')){document.querySelectorAll('#ft .tm').forEach(x=>x.hidden=true);if(cmCmd(c))return}return _cmd10.apply(this,arguments)};
 /* NEW11: explorador em árvore (estilo Obsidian) + correções de celular */
 const MOB=/Android|iPhone|iPad/i.test(navigator.userAgent);
-(function(){const ap=applyUI;applyUI=function(){ap.apply(this,arguments);if(MOB)document.documentElement.removeAttribute('data-real')}})();
 let FEXP=new Set();try{FEXP=new Set(JSON.parse(localStorage.getItem('ln:fexp')||'[]'))}catch(e){}
 const fexpSave=()=>{try{localStorage.setItem('ln:fexp',JSON.stringify([...FEXP]))}catch(e){}};
 const TRI='<svg class="tri" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
