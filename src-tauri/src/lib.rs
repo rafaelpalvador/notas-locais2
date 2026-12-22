@@ -680,12 +680,29 @@ fn mcp_info() -> McpInfo {
 #[tauri::command]
 fn mcp_install() -> Result<String, String> { mcp::install_claude_desktop(&mcp_command()) }
 
-/// URLs marginalia:// que abriram o app (app fechado); o JS valida e só cria nota.
+/// Fila de URLs marginalia:// recebidas. No Android a intent pode chegar
+/// antes de o JS registar o listener (cold start) ou depois do primeiro
+/// get_current; guardar aqui e drenar no comando evita perder o toque.
+static DL_QUEUE: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+fn dl_push(urls: &[String]) {
+    if let Ok(mut q) = DL_QUEUE.lock() {
+        for u in urls { if !q.contains(u) { q.push(u.clone()); } }
+    }
+}
+
+/// URLs marginalia:// que abriram o app (app fechado) ou chegaram com ele
+/// aberto; drena a fila e junta o get_current do plugin. O JS valida e
+/// só cria nota, tarefa ou agendamento.
 #[tauri::command]
 fn deep_link_current(app: tauri::AppHandle) -> Vec<String> {
-    app.deep_link().get_current().ok().flatten()
-        .map(|urls| urls.iter().map(|u| u.to_string()).collect())
-        .unwrap_or_default()
+    let mut out: Vec<String> = DL_QUEUE.lock().map(|mut q| std::mem::take(&mut *q)).unwrap_or_default();
+    if let Ok(Some(urls)) = app.deep_link().get_current() {
+        for u in urls {
+            let s = u.to_string();
+            if !out.contains(&s) { out.push(s); }
+        }
+    }
+    out
 }
 
 #[tauri::command]
@@ -722,7 +739,7 @@ pub fn run() {
     {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             let urls: Vec<String> = args.iter().filter(|a| a.starts_with("marginalia://")).cloned().collect();
-            if !urls.is_empty() { let _ = app.emit("marginalia-open", urls); }
+            if !urls.is_empty() { dl_push(&urls); let _ = app.emit("marginalia-open", urls); }
             if let Some(win) = app.get_webview_window("main") {
                 let _ = win.show();
                 let _ = win.unminimize();
@@ -740,7 +757,7 @@ pub fn run() {
             let handle = app.handle().clone();
             app.deep_link().on_open_url(move |event| {
                 let urls: Vec<String> = event.urls().iter().map(|u| u.to_string()).collect();
-                if !urls.is_empty() { let _ = handle.emit("marginalia-open", urls); }
+                if !urls.is_empty() { dl_push(&urls); let _ = handle.emit("marginalia-open", urls); }
                 if let Some(win) = handle.get_webview_window("main") {
                     let _ = win.show();
                     let _ = win.set_focus();

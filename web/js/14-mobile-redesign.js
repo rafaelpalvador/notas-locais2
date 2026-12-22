@@ -613,6 +613,8 @@
     if(cs.length)h+=libRow('data-lib-flash="1"',IC.cards,
      T('Revisar flashcards','Review flashcards'),'',
      typeof dueOf==='function'?cs.filter(dueOf).length:cs.length)}catch(e){}
+   h+=libRow('data-lib-pastelink="1"',IC.bolt,T('Colar link da Inde','Paste link from Inde'),
+     T('Se tocar no link do chat não abrir','If tapping the chat link does nothing'),null);
    h+=libCalendar();
   }
   if(!q){
@@ -662,6 +664,8 @@
    if(typeof kbNew==='function')kbNew();else newNote();return}
   if(e.target.closest('[data-lib-canvas]')){leave();
    if(typeof cnvNew==='function')cnvNew();else newNote();return}
+  if(e.target.closest('[data-lib-pastelink]')){
+   if(typeof window.__marginaliaPasteLink==='function')window.__marginaliaPasteLink();return}
   if(e.target.closest('[data-lib-graph]')){leave();go({t:'g'});return}
   if(e.target.closest('[data-lib-flash]')){
    if(typeof fcStart==='function')fcStart('all');return}

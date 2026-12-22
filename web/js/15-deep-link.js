@@ -116,13 +116,14 @@ function handle(rawUrl){
     if(!raw||raw.length>DL_MAX.url*2)return false;
     const nowMs=Date.now();
     if(seen.has(raw)&&nowMs-seen.get(raw)<8000)return true; /* get_current + evento duplicam */
-    seen.set(raw,nowMs);
     let u;try{u=new URL(raw)}catch(e){return false}
     if(u.protocol!=='marginalia:')return false;
     const route=(u.hostname||'')+(u.pathname||'').replace(/\/+$/,'');
-    if(route==='task'||route==='/task')return handleTaskEvent('task',u.searchParams);
-    if(route==='event'||route==='/event')return handleTaskEvent('event',u.searchParams);
-    if(route!=='new'&&route!=='/new')return false; /* só criar */
+    if(route==='task'||route==='/task'){seen.set(raw,nowMs);return handleTaskEvent('task',u.searchParams)}
+    if(route==='event'||route==='/event'){seen.set(raw,nowMs);return handleTaskEvent('event',u.searchParams)}
+    if(route!=='new'&&route!=='/new'){ /* só criar; rota nova em app velho avisa */
+      try{toast(UI.lang==='en'?'Link not recognised, update Marginália':'Link não reconhecido, atualize a Marginália')}catch(e){}
+      return false}
     const q=u.searchParams;
     let title=clean(q.get('title'),DL_MAX.title).replace(/\s+/g,' ').trim();
     let body=clean(q.get('body'),DL_MAX.body+1);
@@ -155,6 +156,7 @@ function handle(rawUrl){
         curId=(S.notes[0]&&S.notes[0].id)||null;save();go({t:'all'});
       });
     };
+    seen.set(raw,nowMs);
     create();
     return true;
   }catch(e){console.error('deep-link',e);return false}
@@ -173,6 +175,29 @@ try{
   }
 }catch(e){}
 window.__marginaliaDeepLink=handle;
+window.__marginaliaPasteLink=function(){
+  const en=typeof UI!=='undefined'&&UI.lang==='en';
+  let m=document.getElementById('dlpaste');
+  if(m)m.remove();
+  m=document.createElement('div');m.id='dlpaste';
+  m.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)';
+  m.innerHTML='<div style="background:var(--sf,#221a33);color:var(--tx,#f2eefb);border-radius:22px 22px 0 0;padding:22px;width:100%;max-width:560px">'
+    +'<b style="font-size:17px">'+(en?'Paste the link from Inde':'Colar o link da Inde')+'</b>'
+    +'<p style="opacity:.75;font-size:13.5px;line-height:1.5">'+(en?'If tapping the chat link did nothing, copy it and paste here. The note, task or event is created the same way, all local.':'Se tocar no link do chat não fez nada, copie e cole aqui. A nota, tarefa ou agendamento nasce do mesmo jeito, tudo local.')+'</p>'
+    +'<textarea id="dlpaste-tx" rows="3" placeholder="marginalia://task?..." style="width:100%;border-radius:14px;padding:12px;font-size:14px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit"></textarea>'
+    +'<div style="display:flex;gap:10px;margin-top:14px"><button id="dlpaste-go" style="flex:1;border:0;border-radius:999px;padding:13px;font-weight:700;background:var(--ac,#9a7bff);color:#fff">'+(en?'Create':'Criar')+'</button>'
+    +'<button id="dlpaste-x" style="border:0;border-radius:999px;padding:13px 20px;background:rgba(128,128,128,.25);color:inherit">'+(en?'Cancel':'Cancelar')+'</button></div></div>';
+  document.body.appendChild(m);
+  const tx=m.querySelector('#dlpaste-tx');setTimeout(()=>tx.focus(),60);
+  m.querySelector('#dlpaste-x').onclick=()=>m.remove();
+  m.addEventListener('click',e=>{if(e.target===m)m.remove()});
+  m.querySelector('#dlpaste-go').onclick=()=>{
+    const found=String(tx.value||'').match(/marginalia:\/\/\S+/);
+    if(!found){try{toast(en?'No marginalia:// link found':'Nenhum link marginalia:// encontrado')}catch(e){}return}
+    seen.delete(found[0]);
+    if(handle(found[0]))m.remove();
+  };
+};
 window.__marginaliaDeepLinkLimits=DL_MAX;
 try{
   const T=window.__TAURI__;
@@ -181,10 +206,14 @@ try{
     urls.forEach(handle);
   });
   if(T&&T.core&&T.core.invoke){
-    /* app fechado: URL que abriu o app; espera o boot carregar o cofre */
-    setTimeout(()=>{T.core.invoke('deep_link_current').then(urls=>{
+    /* app fechado: URL que abriu o app. No Android a intent pode ser
+       entregue depois do primeiro pedido e o evento pode disparar antes
+       do listener existir, por isso pede várias vezes; o dedupe de 8s
+       impede duplicar. */
+    const poll=()=>T.core.invoke('deep_link_current').then(urls=>{
       (urls||[]).forEach(handle);
-    }).catch(()=>{})},600);
+    }).catch(()=>{});
+    [0,600,2000,5000,10000].forEach(ms=>setTimeout(poll,ms));
   }
 }catch(e){}
 })();
