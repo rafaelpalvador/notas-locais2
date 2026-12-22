@@ -68,7 +68,7 @@ function inlineDecos(view){const st=view.state,doc=st.doc,b=new C.RangeSetBuilde
    if(/^\[\^[^\]\s]+\]:/.test(tx))add(ln.from,ln.from,C.Decoration.line({class:'cm-fnd'}));
    if(/^:\s+\S/.test(tx)){add(ln.from,ln.from,C.Decoration.line({class:'cm-dd'}));if(lp&&!act)hide(ln.from,ln.from+tx.match(/^:\s+/)[0].length)}
    if(lp&&!act){
-    if(m=tx.match(/^(\s*)([-*+])\s\[( |x|X)\]\s/)){const p=ln.from+m[1].length;add(p,p+m[0].length-m[1].length,C.Decoration.replace({widget:new CkW(m[3]!==' ',p+m[2].length+2)}));if(m[3]!==' ')add(ln.from,ln.from,C.Decoration.line({class:'cm-done'}))}
+    if(m=tx.match(/^(\s*)([-*+])\s\[( |x|X)\]\s/)){const p=ln.from+m[1].length;add(p,p+m[0].length-m[1].length,C.Decoration.replace({widget:new CkW(m[3]!==' ',p+m[2].length+2)}));add(ln.from,ln.from,C.Decoration.line({class:'cm-task'+(m[3]!==' '?' cm-done':'')}))}
     else if(m=tx.match(/^(\s*)([-*+])\s/))add(ln.from+m[1].length,ln.from+m[1].length+1,C.Decoration.replace({widget:new BulW('•')}));
     if(/^(\s*)(---|\*\*\*|___)\s*$/.test(tx))add(ln.from,ln.to,C.Decoration.replace({widget:new InlW('<hr>','hr','cm-iw-hr')}));
    }

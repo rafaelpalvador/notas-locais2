@@ -1581,6 +1581,97 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
  .mlib-sw.on{border-color:var(--ink)}
  .mlib-sw.none{background:var(--chip);color:var(--mu)}
 }
+
+/* ===== v5: igual ao protótipo (árvore, editor AIMA) =====
+   Reescreve no mobile os legados que conflitavam: checkbox redondo
+   dourado, título em input de uma linha que cortava, ícone mok com
+   cor sobre vidro, barra inferior escondida em leitura, scrollbar. */
+@media(max-width:760px){
+ /* --- Biblioteca: árvore hierárquica de pastas --- */
+ #mlib .mlib-fhead{display:flex;align-items:center;justify-content:space-between}
+ .mlib-expandall{border:0;background:var(--chip);color:var(--mu);border-radius:999px;
+  padding:0 14px;min-height:44px;font-size:13px;font-weight:650;letter-spacing:0;text-transform:none}
+ .mlib-trow{margin-left:calc(var(--d,0)*26px);position:relative;align-items:center}
+ .mlib-trow.child::before{content:"";position:absolute;left:-14px;top:-9px;bottom:50%;
+  width:2px;background:var(--ln);border-radius:2px}
+ .mlib-trow.child::after{content:"";position:absolute;left:-14px;top:50%;width:12px;height:2px;
+  background:var(--ln);border-radius:2px}
+ .mlib-tog{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--chip);
+  color:var(--mu);display:grid;place-items:center;cursor:pointer;padding:0}
+ .mlib-tog svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .22s}
+ .mlib-tog.open svg{transform:rotate(90deg)}
+ .mlib-tog.leaf{background:none;visibility:hidden}
+ .mlib-trow .mlib-row{min-height:58px}
+ .mlib-trow.child .mlib-row{background:color-mix(in srgb,var(--sf) 82%,var(--bg));box-shadow:none}
+ @media(max-width:400px){.mlib-trow{margin-left:calc(var(--d,0)*20px)}
+  .mlib-trow.child::before,.mlib-trow.child::after{left:-11px}}
+
+ /* --- Editor: título que quebra, nunca corta --- */
+ body.mlay #bar{padding-right:20px!important}
+ body.mlay #bar .tt{min-width:0}
+ body.mlay #ti{flex:1 1 100%;width:100%;min-width:0;resize:none;overflow:hidden;
+  font-family:var(--disp);font-size:32px!important;font-weight:650!important;
+  letter-spacing:-.01em!important;line-height:1.14!important;color:var(--ink);
+  background:none;border:0;outline:0;padding:2px 0!important;margin:0!important}
+ body.mlay #ti::placeholder{color:var(--mu);opacity:.65}
+ body.mlay #bar .sub{font-size:13px;color:var(--mu)}
+ body.mlay #fs{background:var(--chip);color:var(--mu);border:0}
+
+ /* --- Editor: documento arejado como o protótipo --- */
+ body.mlay #pv{padding:12px 24px 140px 34px!important;font-size:17px;line-height:1.66;
+  scrollbar-width:none}
+ body.mlay #pv::-webkit-scrollbar,body.mlay #cmw .cm-scroller::-webkit-scrollbar,
+ body.mlay .mlib-scroll::-webkit-scrollbar,body.mlay #lv::-webkit-scrollbar,
+ body.mlay #msrch .mres::-webkit-scrollbar{display:none}
+ body.mlay #cmw .cm-scroller,body.mlay .mlib-scroll,body.mlay #lv,
+ body.mlay #msrch .mres{scrollbar-width:none}
+ body.mlay #pv h1{font-family:var(--disp);font-size:29px;line-height:1.18;font-weight:650;margin:.7em 0 .45em}
+ body.mlay #pv h2{font-family:var(--disp);font-size:23px;line-height:1.25;font-weight:650;margin:1.15em 0 .5em}
+ body.mlay #pv h3{font-size:20px;line-height:1.3;font-weight:650;margin:1.1em 0 .45em}
+ body.mlay #pv p{margin:0 0 15px}
+ body.mlay #pv ul,body.mlay #pv ol{margin:.2em 0 14px;padding-left:24px}
+ /* checklist do protótipo: quadrado 25px, recuo pendurado */
+ body.mlay #pv ul:has(>li.tk){padding-left:0}
+ body.mlay #pv li.tk{position:relative;list-style:none;margin:0 0 11px!important;
+  padding-left:38px;line-height:1.55}
+ body.mlay #pv li.tk[data-i="2"]{margin-left:24px!important}
+ body.mlay #pv li.tk[data-i="4"]{margin-left:48px!important}
+ body.mlay #pv li.tk input{-webkit-appearance:none;appearance:none;position:absolute;
+  left:0;top:2px;width:25px;height:25px;margin:0;border:2px solid var(--mu);
+  border-radius:8px!important;background:transparent;cursor:pointer;flex:none}
+ body.mlay #pv li.tk input:checked{background:var(--ac) var(--chkw) center/14px no-repeat;
+  border-color:var(--ac)}
+ html[data-mmode=light] body.mlay #pv li.tk input:checked{
+  background:var(--ac) var(--chkw) center/14px no-repeat}
+ body.mlay #pv li.tk.dn{color:var(--mu);text-decoration:line-through;
+  text-decoration-color:color-mix(in srgb,var(--mu) 55%,transparent)}
+ /* CodeMirror (modo escrita): mesmo checkbox, mesmo recuo */
+ body.mlay #cmw .cm-ck{-webkit-appearance:none;appearance:none;width:25px;height:25px;
+  margin:0 13px 0 0;vertical-align:-6px;border:2px solid var(--mu);border-radius:8px;
+  background:transparent;cursor:pointer}
+ body.mlay #cmw .cm-ck:checked{background:var(--ac) var(--chkw) center/14px no-repeat;
+  border-color:var(--ac)}
+ body.mlay #cmw .cm-line.cm-task{padding-left:40px!important;text-indent:-38px}
+ body.mlay #cmw .cm-content{padding-right:24px!important;font-size:17px;line-height:1.66}
+
+ /* --- barras do editor: ícones legíveis, acessórios sempre visíveis --- */
+ body.mlay #mtb .mok{color:var(--ink)!important}
+ body.mlay.mfoc #mtb .mok{background:var(--ac)!important;color:var(--on-ac)!important;
+  border-color:transparent!important}
+ body.mlay:not([data-v=l]) #mbb{display:flex!important}
+ body.mlay[data-v=l] #mbb{display:none!important}
+}
+@media(max-width:760px){
+ body.mlay #ti{white-space:pre-wrap!important;overflow-wrap:anywhere;word-break:break-word}
+ .mlib-tog{border-radius:50%!important;width:38px;height:38px}
+ .mlib-trow .mlib-ic{width:38px;height:38px;border-radius:11px}
+ .mlib-trow .mlib-fact{width:44px}
+ .mlib-trow .mlib-tx b{font-size:16px}
+ .mlib-trow.child::before{top:-18px;bottom:-9px}
+}
+@media(max-width:760px){.mlib-trow{gap:7px}.mlib-trow .mlib-row{gap:10px;padding:11px 12px}
+ .mlib-trow .mlib-tx b{font-size:15.5px}}
 </style>
 </head>
 <body data-m="view" data-v="n">
@@ -1609,7 +1700,7 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
  <div id="cv" hidden><div class="cvi" id="cvi"></div><a id="cvcr" target="_blank" rel="noopener" hidden></a><div class="cvb"><button data-pop="cvp">Mudar capa</button><button id="cvmv">Reposicionar</button><button id="cvr">Remover</button></div><div id="cvhint" hidden>Arraste a imagem para cima ou para baixo · <button id="cvok">Pronto</button></div></div>
  <div id="bar">
   <button class="ib" id="mb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <div class="tt"><input id="ti" aria-label="Título da nota" placeholder="Título"><div class="sub"><select id="fs" aria-label="Pasta da nota"></select><button id="fv" class="fvb" title="Favorito" aria-label="Favorito">☆</button><button id="cvb" class="cvbtn" data-pop="cvp">+ Capa</button><span id="st"></span></div></div>
+  <div class="tt"><textarea id="ti" rows="1" aria-label="Título da nota" placeholder="Título"></textarea><div class="sub"><select id="fs" aria-label="Pasta da nota"></select><button id="fv" class="fvb" title="Favorito" aria-label="Favorito">☆</button><button id="cvb" class="cvbtn" data-pop="cvp">+ Capa</button><span id="st"></span></div></div>
   <div class="grp">
    <span class="seg2"><button data-m="split" title="Escrever em Markdown com a visualização ao lado">Markdown</button><button data-m="view" title="Escrever sem ver o Markdown">Escrita</button><button data-m="read" title="Somente leitura: clique em links e pastas">Leitura</button></span>
    <div class="mw"><button class="ib" data-pop="im" title="Inserir" aria-label="Inserir"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><div class="pop" id="im" hidden><button id="ad">Desenho</button><button id="at2">Tabela</button><button id="at">Anexar imagem, áudio ou PDF</button><button id="aun">Imagem do Unsplash</button></div></div>
@@ -4007,7 +4098,7 @@ function inlineDecos(view){const st=view.state,doc=st.doc,b=new C.RangeSetBuilde
    if(/^\[\^[^\]\s]+\]:/.test(tx))add(ln.from,ln.from,C.Decoration.line({class:'cm-fnd'}));
    if(/^:\s+\S/.test(tx)){add(ln.from,ln.from,C.Decoration.line({class:'cm-dd'}));if(lp&&!act)hide(ln.from,ln.from+tx.match(/^:\s+/)[0].length)}
    if(lp&&!act){
-    if(m=tx.match(/^(\s*)([-*+])\s\[( |x|X)\]\s/)){const p=ln.from+m[1].length;add(p,p+m[0].length-m[1].length,C.Decoration.replace({widget:new CkW(m[3]!==' ',p+m[2].length+2)}));if(m[3]!==' ')add(ln.from,ln.from,C.Decoration.line({class:'cm-done'}))}
+    if(m=tx.match(/^(\s*)([-*+])\s\[( |x|X)\]\s/)){const p=ln.from+m[1].length;add(p,p+m[0].length-m[1].length,C.Decoration.replace({widget:new CkW(m[3]!==' ',p+m[2].length+2)}));add(ln.from,ln.from,C.Decoration.line({class:'cm-task'+(m[3]!==' '?' cm-done':'')}))}
     else if(m=tx.match(/^(\s*)([-*+])\s/))add(ln.from+m[1].length,ln.from+m[1].length+1,C.Decoration.replace({widget:new BulW('•')}));
     if(/^(\s*)(---|\*\*\*|___)\s*$/.test(tx))add(ln.from,ln.to,C.Decoration.replace({widget:new InlW('<hr>','hr','cm-iw-hr')}));
    }
@@ -6296,12 +6387,12 @@ if(!UI.st)UI.st='vidro';
   setTimeout(()=>{if(a==='fav')$('#fv').click();else if(a==='lock')$('#lkm').click();else if(a==='bg')bgSheet();else if(a==='rem')$('#remb').click();else if(a==='share')fmtSheet();else if(a==='print')$('#prn').click();else if(a==='toc')$('#tocb').click();
    else if(a==='more'){const x=$('#mm');if(x){x.hidden=false;x.classList.add('mmo')}}else if(a==='del'){const n=cur();if(!n)return;askConfirm('Mover "'+(n.title||'Sem título')+'" para a lixeira?').then(ok=>{if(!ok)return;const d=$('#dl');d.dataset.c=1;d.click()})}},0)});
  /* linha "Hoje 00:29 · 5 630 caracteres" */
- if(matchMedia('(max-width:760px)').matches){const ti=$('#ti');if(ti)ti.placeholder='Título'}
+ if(matchMedia('(max-width:760px)').matches){const ti=$('#ti');if(ti)ti.placeholder=typeof UI!=='undefined'&&UI.lang==='en'?'Title':'Título'}
  const sub=$('#bar .sub');if(sub&&!$('#mmeta')){sub.insertAdjacentHTML('afterbegin','<span id="mmeta"></span>')}
  let mt=0;function meta(){const n=cur(),el=$('#mmeta');if(!el)return;if(!n){el.textContent='';return}const d=new Date(n.updated||n.created||Date.now()),t=new Date();
   const hh=d.toLocaleTimeString(UI.lang==='en'?'en-US':'pt-BR',{hour:'2-digit',minute:'2-digit'}),same=d.toDateString()===t.toDateString(),y=new Date(t-864e5).toDateString()===d.toDateString();
   const ds=same?(UI.lang==='en'?'Today ':'Hoje ')+hh:y?(UI.lang==='en'?'Yesterday ':'Ontem ')+hh:d.toLocaleDateString(UI.lang==='en'?'en-US':'pt-BR',{day:'2-digit',month:'short'})+' '+hh;const c=(n.body||'').replace(/\s/g,'').length;
-  el.textContent=ds+' · '+c.toLocaleString('pt-PT')+' caracteres';const ti=$('#ti');if(ti&&matchMedia('(max-width:760px)').matches)ti.placeholder='Título'}
+  el.textContent=ds+' · '+c.toLocaleString(UI.lang==='en'?'en-US':'pt-PT')+(UI.lang==='en'?' characters':' caracteres');const ti=$('#ti');if(ti&&matchMedia('(max-width:760px)').matches)ti.placeholder=UI.lang==='en'?'Title':'Título'}
  window.mMeta=meta;document.addEventListener('input',()=>{clearTimeout(mt);mt=setTimeout(meta,400)},true);
  const _o=openId;openId=function(){const r=_o.apply(this,arguments);setTimeout(meta,30);return r};setTimeout(meta,600);
 })();
@@ -7870,18 +7961,94 @@ boot();
    while(all.includes(nm))nm=f+'/'+v+' '+k++;
    S.folders.push(nm);
    if(typeof AT!=='undefined'&&AT)AT.invoke('create_folder',{path:nm}).catch(()=>{});
+   {const set=libCollapsed();set.delete(f);libSaveCollapsed(set)}
    save();try{renderSB()}catch(_){}renderLibrary();
    toast(T('Subpasta criada','Subfolder created'));return}
   if(a==='rename'){
    const v=await askText(T('Renomear pasta','Rename folder'),f);
-   if(v&&v.trim()&&v.trim()!==f){await renameFolder(f,v);renderLibrary()}return}
+   if(v&&v.trim()&&v.trim()!==f){const nv=v.trim().replace(/^\/+|\/+$/g,'');
+    await renameFolder(f,v);
+    libSaveCollapsed(new Set([...libCollapsed()].map(x=>
+     x===f?nv:x.startsWith(f+'/')?nv+x.slice(f.length):x)));
+    renderLibrary()}return}
   if(a==='del'){
    const n=S.notes.filter(x=>typeof inF==='function'?inF(x,f):x.folder===f).length;
    const ok=await askConfirm(T('Excluir a pasta “'+f+'” e mover '+n+' nota(s) para a lixeira?',
      'Delete folder “'+f+'” and move '+n+' note(s) to trash?'));
-   if(ok){await deleteFolder(f);renderLibrary()}return}
+   if(ok){await deleteFolder(f);
+    libSaveCollapsed(new Set([...libCollapsed()].filter(x=>x!==f&&!x.startsWith(f+'/'))));
+    renderLibrary()}return}
   if(['up','dn','in','out'].includes(a)&&typeof mvFolder==='function'){
    await mvFolder(a,f);renderLibrary()}
+ }
+
+ /* ---------- Biblioteca: árvore de pastas hierárquica ----------
+    O modelo existente já é caminho com "/" (Estudo/Mestrado). A árvore
+    é montada a partir dele, incluindo ancestrais implícitos, e a ordem
+    entre irmãs é a ordem salva em S.folders (a mesma que mover para
+    cima/baixo altera). Recolhidas persistem em UI.mlibCollapsed. */
+ const libCollapsed=()=>new Set(Array.isArray(UI.mlibCollapsed)?UI.mlibCollapsed:[]);
+ function libSaveCollapsed(set){
+  UI.mlibCollapsed=[...set];
+  try{localStorage.setItem('ln:ui',JSON.stringify(UI))}catch(e){}
+ }
+ function folderTree(){
+  const nodes=new Map();
+  const node=(path,order)=>{
+   if(!nodes.has(path))nodes.set(path,{path,name:path.split('/').pop(),children:[],order});
+   const n=nodes.get(path);n.order=Math.min(n.order,order);return n;
+  };
+  (S.folders||[]).forEach((f,i)=>{
+   const parts=String(f).split('/').filter(Boolean);
+   let parent=null;
+   parts.forEach((_,k)=>{
+    const path=parts.slice(0,k+1).join('/');
+    const n=node(path,i);
+    if(parent&&!parent.children.includes(n))parent.children.push(n);
+    parent=n;
+   });
+  });
+  const roots=[...nodes.values()].filter(n=>!n.path.includes('/'));
+  const sortKids=n=>{n.children.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
+   n.children.forEach(sortKids)};
+  roots.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
+  roots.forEach(sortKids);
+  return roots;
+ }
+ const descFolders=n=>n.children.reduce((s,c)=>s+1+descFolders(c),0);
+ function folderRow(f,depth,opts){
+  opts=opts||{};
+  const col=(typeof FCLR!=='undefined'&&FCLR[f])||'';
+  const count=S.notes.filter(n=>typeof inF==='function'?inF(n,f):n.folder===f).length;
+  const sub=opts.sub||'';
+  const tog=opts.search?'':(opts.hasKids
+   ?'<button class="mlib-tog'+(opts.open?' open':'')+'" data-lib-toggle="'+esc(f)+
+     '" aria-expanded="'+String(!!opts.open)+'" aria-label="'+
+     (opts.open?T('Recolher ','Collapse '):T('Expandir ','Expand '))+esc(f.split('/').pop())+
+     '"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>'
+   :'<span class="mlib-tog leaf" aria-hidden="true"></span>');
+  return '<div class="mlib-frow mlib-trow'+(depth?' child':'')+'" style="--d:'+
+   Math.min(depth,4)+'">'+tog+
+   '<button class="mlib-row mlib-main" data-lib-folder="'+esc(f)+'">'+
+   '<span class="mlib-ic"'+(col?' style="background:'+col+'33"':'')+'>'+IC.folder+'</span>'+
+   '<span class="mlib-tx"><b class="u">'+esc(f.split('/').pop())+'</b>'+
+   (sub?'<small class="u">'+esc(sub)+'</small>':'')+'</span>'+
+   '<span class="mlib-ct">'+count+'</span></button>'+
+   '<button class="mlib-fact" data-lib-fact="'+esc(f)+'" aria-label="'+
+   T('Ações da pasta ','Folder actions ')+esc(f)+'">···</button></div>';
+ }
+ function folderTreeHTML(){
+  const collapsed=libCollapsed();
+  const walk=(n,depth)=>{
+   const open=!collapsed.has(n.path);
+   const hidden=descFolders(n);
+   let out=folderRow(n.path,depth,{hasKids:n.children.length>0,open,
+    sub:(!open&&hidden)?hidden+' '+T(hidden===1?'subpasta recolhida':'subpastas recolhidas',
+      hidden===1?'subfolder hidden':'subfolders hidden'):''});
+   if(open)out+=n.children.map(c=>walk(c,depth+1)).join('');
+   return out;
+  };
+  return folderTree().map(n=>walk(n,0)).join('');
  }
  function renderLibrary(){
   if(!libBody)return;
@@ -7909,16 +8076,16 @@ boot();
   }
   const folders=[...S.folders].sort((a,b)=>a.localeCompare(b)).filter(match);
   if(folders.length||!q){
-   h+='<div class="msec">'+T('Pastas','Folders')+'</div>';
-   h+=folders.map(f=>{
-     const col=(typeof FCLR!=='undefined'&&FCLR[f])||'';
-     return '<div class="mlib-frow"><button class="mlib-row mlib-main" data-lib-folder="'+esc(f)+'">'+
-      '<span class="mlib-ic"'+(col?' style="background:'+col+'33"':'')+'>'+IC.folder+'</span>'+
-      '<span class="mlib-tx"><b class="u">'+esc(f.split('/').pop())+'</b>'+
-      (f.includes('/')?'<small class="u">'+esc(f.slice(0,f.lastIndexOf('/')))+'</small>':'')+'</span>'+
-      '<span class="mlib-ct">'+S.notes.filter(n=>typeof inF==='function'?inF(n,f):n.folder===f).length+'</span></button>'+
-      '<button class="mlib-fact" data-lib-fact="'+esc(f)+'" aria-label="'+
-      T('Ações da pasta ','Folder actions ')+esc(f)+'">···</button></div>'}).join('');
+   const anyCollapsed=libCollapsed().size>0;
+   h+='<div class="msec mlib-fhead"><span>'+T('Pastas','Folders')+'</span>'+
+    (!q&&S.folders.some(f=>f.includes('/'))
+     ?'<button class="mlib-expandall" data-lib-expandall>'+
+       (anyCollapsed?T('Expandir tudo','Expand all'):T('Recolher tudo','Collapse all'))+'</button>':'')+'</div>';
+   /* sem busca: árvore hierárquica. Com busca: resultados planos com o
+      caminho completo, para saber onde cada pasta encontrada vive. */
+   h+=q?folders.map(f=>folderRow(f,0,{search:true,
+        sub:f.includes('/')?f.split('/').join(' / '):''})).join('')
+       :folderTreeHTML();
    if(!q)h+='<div class="mlib-new"><input id="mlib-nf" type="text" placeholder="'+
      T('Nova pasta (ex.: Estudo/Tech)','New folder (e.g. Study/Tech)')+
      '" aria-label="'+T('Nova pasta','New folder')+'"><button data-lib-newfolder>'+
@@ -7976,6 +8143,16 @@ boot();
   const leave=()=>{B.classList.remove('mlib');reflect('notas')};
   const note=e.target.closest('[data-lib-note]');
   if(note){leave();openId(note.dataset.libNote);return}
+  const tog=e.target.closest('[data-lib-toggle]');
+  if(tog){const set=libCollapsed(),f=tog.dataset.libToggle;
+   if(set.has(f))set.delete(f);else set.add(f);
+   libSaveCollapsed(set);renderLibrary();return}
+  if(e.target.closest('[data-lib-expandall]')){
+   if(libCollapsed().size)libSaveCollapsed(new Set());
+   else{const set=new Set();
+    const walk=n=>{if(n.children.length)set.add(n.path);n.children.forEach(walk)};
+    folderTree().forEach(walk);libSaveCollapsed(set)}
+   renderLibrary();return}
   const fact=e.target.closest('[data-lib-fact]');
   if(fact){folderSheet(fact.dataset.libFact);return}
   const folder=e.target.closest('[data-lib-folder]');
@@ -8034,6 +8211,22 @@ boot();
  if(libBody)libBody.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='mlib-nf'){
    const b=libBody.querySelector('[data-lib-newfolder]');if(b)b.click()}});
+
+ /* título do editor: textarea que cresce e quebra, nunca corta */
+ const tiEl=$q('#ti');
+ function fitTitle(){if(!tiEl)return;tiEl.style.height='auto';
+  tiEl.style.setProperty('min-height',Math.min(tiEl.scrollHeight,220)+'px','important')}
+ if(tiEl){tiEl.addEventListener('input',fitTitle);
+  tiEl.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+  const _show=typeof show==='function'?show:null;
+  if(_show)show=function(){const r=_show.apply(this,arguments);
+   requestAnimationFrame(fitTitle);return r};
+  addEventListener('resize',fitTitle);setTimeout(fitTitle,300);
+  /* abrir a nota a partir da lista: o #bar estava escondido e a largura
+     do título era 0, por isso recalcula depois de a vista assentar */
+  const _open=typeof openId==='function'?openId:null;
+  if(_open)openId=function(){const r=_open.apply(this,arguments);
+   requestAnimationFrame(fitTitle);setTimeout(fitTitle,120);setTimeout(fitTitle,400);return r}}
 
  /* ---------- arranque ---------- */
  applyUI();

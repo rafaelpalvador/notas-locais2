@@ -278,12 +278,12 @@ if(!UI.st)UI.st='vidro';
   setTimeout(()=>{if(a==='fav')$('#fv').click();else if(a==='lock')$('#lkm').click();else if(a==='bg')bgSheet();else if(a==='rem')$('#remb').click();else if(a==='share')fmtSheet();else if(a==='print')$('#prn').click();else if(a==='toc')$('#tocb').click();
    else if(a==='more'){const x=$('#mm');if(x){x.hidden=false;x.classList.add('mmo')}}else if(a==='del'){const n=cur();if(!n)return;askConfirm('Mover "'+(n.title||'Sem título')+'" para a lixeira?').then(ok=>{if(!ok)return;const d=$('#dl');d.dataset.c=1;d.click()})}},0)});
  /* linha "Hoje 00:29 · 5 630 caracteres" */
- if(matchMedia('(max-width:760px)').matches){const ti=$('#ti');if(ti)ti.placeholder='Título'}
+ if(matchMedia('(max-width:760px)').matches){const ti=$('#ti');if(ti)ti.placeholder=typeof UI!=='undefined'&&UI.lang==='en'?'Title':'Título'}
  const sub=$('#bar .sub');if(sub&&!$('#mmeta')){sub.insertAdjacentHTML('afterbegin','<span id="mmeta"></span>')}
  let mt=0;function meta(){const n=cur(),el=$('#mmeta');if(!el)return;if(!n){el.textContent='';return}const d=new Date(n.updated||n.created||Date.now()),t=new Date();
   const hh=d.toLocaleTimeString(UI.lang==='en'?'en-US':'pt-BR',{hour:'2-digit',minute:'2-digit'}),same=d.toDateString()===t.toDateString(),y=new Date(t-864e5).toDateString()===d.toDateString();
   const ds=same?(UI.lang==='en'?'Today ':'Hoje ')+hh:y?(UI.lang==='en'?'Yesterday ':'Ontem ')+hh:d.toLocaleDateString(UI.lang==='en'?'en-US':'pt-BR',{day:'2-digit',month:'short'})+' '+hh;const c=(n.body||'').replace(/\s/g,'').length;
-  el.textContent=ds+' · '+c.toLocaleString('pt-PT')+' caracteres';const ti=$('#ti');if(ti&&matchMedia('(max-width:760px)').matches)ti.placeholder='Título'}
+  el.textContent=ds+' · '+c.toLocaleString(UI.lang==='en'?'en-US':'pt-PT')+(UI.lang==='en'?' characters':' caracteres');const ti=$('#ti');if(ti&&matchMedia('(max-width:760px)').matches)ti.placeholder=UI.lang==='en'?'Title':'Título'}
  window.mMeta=meta;document.addEventListener('input',()=>{clearTimeout(mt);mt=setTimeout(meta,400)},true);
  const _o=openId;openId=function(){const r=_o.apply(this,arguments);setTimeout(meta,30);return r};setTimeout(meta,600);
 })();

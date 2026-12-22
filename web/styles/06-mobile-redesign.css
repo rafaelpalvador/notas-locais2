@@ -263,3 +263,94 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
  .mlib-sw.on{border-color:var(--ink)}
  .mlib-sw.none{background:var(--chip);color:var(--mu)}
 }
+
+/* ===== v5: igual ao protótipo (árvore, editor AIMA) =====
+   Reescreve no mobile os legados que conflitavam: checkbox redondo
+   dourado, título em input de uma linha que cortava, ícone mok com
+   cor sobre vidro, barra inferior escondida em leitura, scrollbar. */
+@media(max-width:760px){
+ /* --- Biblioteca: árvore hierárquica de pastas --- */
+ #mlib .mlib-fhead{display:flex;align-items:center;justify-content:space-between}
+ .mlib-expandall{border:0;background:var(--chip);color:var(--mu);border-radius:999px;
+  padding:0 14px;min-height:44px;font-size:13px;font-weight:650;letter-spacing:0;text-transform:none}
+ .mlib-trow{margin-left:calc(var(--d,0)*26px);position:relative;align-items:center}
+ .mlib-trow.child::before{content:"";position:absolute;left:-14px;top:-9px;bottom:50%;
+  width:2px;background:var(--ln);border-radius:2px}
+ .mlib-trow.child::after{content:"";position:absolute;left:-14px;top:50%;width:12px;height:2px;
+  background:var(--ln);border-radius:2px}
+ .mlib-tog{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--chip);
+  color:var(--mu);display:grid;place-items:center;cursor:pointer;padding:0}
+ .mlib-tog svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .22s}
+ .mlib-tog.open svg{transform:rotate(90deg)}
+ .mlib-tog.leaf{background:none;visibility:hidden}
+ .mlib-trow .mlib-row{min-height:58px}
+ .mlib-trow.child .mlib-row{background:color-mix(in srgb,var(--sf) 82%,var(--bg));box-shadow:none}
+ @media(max-width:400px){.mlib-trow{margin-left:calc(var(--d,0)*20px)}
+  .mlib-trow.child::before,.mlib-trow.child::after{left:-11px}}
+
+ /* --- Editor: título que quebra, nunca corta --- */
+ body.mlay #bar{padding-right:20px!important}
+ body.mlay #bar .tt{min-width:0}
+ body.mlay #ti{flex:1 1 100%;width:100%;min-width:0;resize:none;overflow:hidden;
+  font-family:var(--disp);font-size:32px!important;font-weight:650!important;
+  letter-spacing:-.01em!important;line-height:1.14!important;color:var(--ink);
+  background:none;border:0;outline:0;padding:2px 0!important;margin:0!important}
+ body.mlay #ti::placeholder{color:var(--mu);opacity:.65}
+ body.mlay #bar .sub{font-size:13px;color:var(--mu)}
+ body.mlay #fs{background:var(--chip);color:var(--mu);border:0}
+
+ /* --- Editor: documento arejado como o protótipo --- */
+ body.mlay #pv{padding:12px 24px 140px 34px!important;font-size:17px;line-height:1.66;
+  scrollbar-width:none}
+ body.mlay #pv::-webkit-scrollbar,body.mlay #cmw .cm-scroller::-webkit-scrollbar,
+ body.mlay .mlib-scroll::-webkit-scrollbar,body.mlay #lv::-webkit-scrollbar,
+ body.mlay #msrch .mres::-webkit-scrollbar{display:none}
+ body.mlay #cmw .cm-scroller,body.mlay .mlib-scroll,body.mlay #lv,
+ body.mlay #msrch .mres{scrollbar-width:none}
+ body.mlay #pv h1{font-family:var(--disp);font-size:29px;line-height:1.18;font-weight:650;margin:.7em 0 .45em}
+ body.mlay #pv h2{font-family:var(--disp);font-size:23px;line-height:1.25;font-weight:650;margin:1.15em 0 .5em}
+ body.mlay #pv h3{font-size:20px;line-height:1.3;font-weight:650;margin:1.1em 0 .45em}
+ body.mlay #pv p{margin:0 0 15px}
+ body.mlay #pv ul,body.mlay #pv ol{margin:.2em 0 14px;padding-left:24px}
+ /* checklist do protótipo: quadrado 25px, recuo pendurado */
+ body.mlay #pv ul:has(>li.tk){padding-left:0}
+ body.mlay #pv li.tk{position:relative;list-style:none;margin:0 0 11px!important;
+  padding-left:38px;line-height:1.55}
+ body.mlay #pv li.tk[data-i="2"]{margin-left:24px!important}
+ body.mlay #pv li.tk[data-i="4"]{margin-left:48px!important}
+ body.mlay #pv li.tk input{-webkit-appearance:none;appearance:none;position:absolute;
+  left:0;top:2px;width:25px;height:25px;margin:0;border:2px solid var(--mu);
+  border-radius:8px!important;background:transparent;cursor:pointer;flex:none}
+ body.mlay #pv li.tk input:checked{background:var(--ac) var(--chkw) center/14px no-repeat;
+  border-color:var(--ac)}
+ html[data-mmode=light] body.mlay #pv li.tk input:checked{
+  background:var(--ac) var(--chkw) center/14px no-repeat}
+ body.mlay #pv li.tk.dn{color:var(--mu);text-decoration:line-through;
+  text-decoration-color:color-mix(in srgb,var(--mu) 55%,transparent)}
+ /* CodeMirror (modo escrita): mesmo checkbox, mesmo recuo */
+ body.mlay #cmw .cm-ck{-webkit-appearance:none;appearance:none;width:25px;height:25px;
+  margin:0 13px 0 0;vertical-align:-6px;border:2px solid var(--mu);border-radius:8px;
+  background:transparent;cursor:pointer}
+ body.mlay #cmw .cm-ck:checked{background:var(--ac) var(--chkw) center/14px no-repeat;
+  border-color:var(--ac)}
+ body.mlay #cmw .cm-line.cm-task{padding-left:40px!important;text-indent:-38px}
+ body.mlay #cmw .cm-content{padding-right:24px!important;font-size:17px;line-height:1.66}
+
+ /* --- barras do editor: ícones legíveis, acessórios sempre visíveis --- */
+ body.mlay #mtb .mok{color:var(--ink)!important}
+ body.mlay.mfoc #mtb .mok{background:var(--ac)!important;color:var(--on-ac)!important;
+  border-color:transparent!important}
+ body.mlay:not([data-v=l]) #mbb{display:flex!important}
+ body.mlay[data-v=l] #mbb{display:none!important}
+}
+@media(max-width:760px){
+ body.mlay #ti{white-space:pre-wrap!important;overflow-wrap:anywhere;word-break:break-word}
+ .mlib-tog{border-radius:50%!important;width:38px;height:38px}
+ .mlib-trow .mlib-ic{width:38px;height:38px;border-radius:11px}
+ .mlib-trow .mlib-fact{width:44px}
+ .mlib-trow .mlib-tx b{font-size:16px}
+ .mlib-trow.child::before{top:-18px;bottom:-9px}
+}
+@media(max-width:760px){.mlib-trow{gap:7px}.mlib-trow .mlib-row{gap:10px;padding:11px 12px}
+ .mlib-trow .mlib-tx b{font-size:15.5px}}

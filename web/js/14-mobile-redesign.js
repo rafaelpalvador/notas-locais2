@@ -494,18 +494,94 @@
    while(all.includes(nm))nm=f+'/'+v+' '+k++;
    S.folders.push(nm);
    if(typeof AT!=='undefined'&&AT)AT.invoke('create_folder',{path:nm}).catch(()=>{});
+   {const set=libCollapsed();set.delete(f);libSaveCollapsed(set)}
    save();try{renderSB()}catch(_){}renderLibrary();
    toast(T('Subpasta criada','Subfolder created'));return}
   if(a==='rename'){
    const v=await askText(T('Renomear pasta','Rename folder'),f);
-   if(v&&v.trim()&&v.trim()!==f){await renameFolder(f,v);renderLibrary()}return}
+   if(v&&v.trim()&&v.trim()!==f){const nv=v.trim().replace(/^\/+|\/+$/g,'');
+    await renameFolder(f,v);
+    libSaveCollapsed(new Set([...libCollapsed()].map(x=>
+     x===f?nv:x.startsWith(f+'/')?nv+x.slice(f.length):x)));
+    renderLibrary()}return}
   if(a==='del'){
    const n=S.notes.filter(x=>typeof inF==='function'?inF(x,f):x.folder===f).length;
    const ok=await askConfirm(T('Excluir a pasta “'+f+'” e mover '+n+' nota(s) para a lixeira?',
      'Delete folder “'+f+'” and move '+n+' note(s) to trash?'));
-   if(ok){await deleteFolder(f);renderLibrary()}return}
+   if(ok){await deleteFolder(f);
+    libSaveCollapsed(new Set([...libCollapsed()].filter(x=>x!==f&&!x.startsWith(f+'/'))));
+    renderLibrary()}return}
   if(['up','dn','in','out'].includes(a)&&typeof mvFolder==='function'){
    await mvFolder(a,f);renderLibrary()}
+ }
+
+ /* ---------- Biblioteca: árvore de pastas hierárquica ----------
+    O modelo existente já é caminho com "/" (Estudo/Mestrado). A árvore
+    é montada a partir dele, incluindo ancestrais implícitos, e a ordem
+    entre irmãs é a ordem salva em S.folders (a mesma que mover para
+    cima/baixo altera). Recolhidas persistem em UI.mlibCollapsed. */
+ const libCollapsed=()=>new Set(Array.isArray(UI.mlibCollapsed)?UI.mlibCollapsed:[]);
+ function libSaveCollapsed(set){
+  UI.mlibCollapsed=[...set];
+  try{localStorage.setItem('ln:ui',JSON.stringify(UI))}catch(e){}
+ }
+ function folderTree(){
+  const nodes=new Map();
+  const node=(path,order)=>{
+   if(!nodes.has(path))nodes.set(path,{path,name:path.split('/').pop(),children:[],order});
+   const n=nodes.get(path);n.order=Math.min(n.order,order);return n;
+  };
+  (S.folders||[]).forEach((f,i)=>{
+   const parts=String(f).split('/').filter(Boolean);
+   let parent=null;
+   parts.forEach((_,k)=>{
+    const path=parts.slice(0,k+1).join('/');
+    const n=node(path,i);
+    if(parent&&!parent.children.includes(n))parent.children.push(n);
+    parent=n;
+   });
+  });
+  const roots=[...nodes.values()].filter(n=>!n.path.includes('/'));
+  const sortKids=n=>{n.children.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
+   n.children.forEach(sortKids)};
+  roots.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
+  roots.forEach(sortKids);
+  return roots;
+ }
+ const descFolders=n=>n.children.reduce((s,c)=>s+1+descFolders(c),0);
+ function folderRow(f,depth,opts){
+  opts=opts||{};
+  const col=(typeof FCLR!=='undefined'&&FCLR[f])||'';
+  const count=S.notes.filter(n=>typeof inF==='function'?inF(n,f):n.folder===f).length;
+  const sub=opts.sub||'';
+  const tog=opts.search?'':(opts.hasKids
+   ?'<button class="mlib-tog'+(opts.open?' open':'')+'" data-lib-toggle="'+esc(f)+
+     '" aria-expanded="'+String(!!opts.open)+'" aria-label="'+
+     (opts.open?T('Recolher ','Collapse '):T('Expandir ','Expand '))+esc(f.split('/').pop())+
+     '"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>'
+   :'<span class="mlib-tog leaf" aria-hidden="true"></span>');
+  return '<div class="mlib-frow mlib-trow'+(depth?' child':'')+'" style="--d:'+
+   Math.min(depth,4)+'">'+tog+
+   '<button class="mlib-row mlib-main" data-lib-folder="'+esc(f)+'">'+
+   '<span class="mlib-ic"'+(col?' style="background:'+col+'33"':'')+'>'+IC.folder+'</span>'+
+   '<span class="mlib-tx"><b class="u">'+esc(f.split('/').pop())+'</b>'+
+   (sub?'<small class="u">'+esc(sub)+'</small>':'')+'</span>'+
+   '<span class="mlib-ct">'+count+'</span></button>'+
+   '<button class="mlib-fact" data-lib-fact="'+esc(f)+'" aria-label="'+
+   T('Ações da pasta ','Folder actions ')+esc(f)+'">···</button></div>';
+ }
+ function folderTreeHTML(){
+  const collapsed=libCollapsed();
+  const walk=(n,depth)=>{
+   const open=!collapsed.has(n.path);
+   const hidden=descFolders(n);
+   let out=folderRow(n.path,depth,{hasKids:n.children.length>0,open,
+    sub:(!open&&hidden)?hidden+' '+T(hidden===1?'subpasta recolhida':'subpastas recolhidas',
+      hidden===1?'subfolder hidden':'subfolders hidden'):''});
+   if(open)out+=n.children.map(c=>walk(c,depth+1)).join('');
+   return out;
+  };
+  return folderTree().map(n=>walk(n,0)).join('');
  }
  function renderLibrary(){
   if(!libBody)return;
@@ -533,16 +609,16 @@
   }
   const folders=[...S.folders].sort((a,b)=>a.localeCompare(b)).filter(match);
   if(folders.length||!q){
-   h+='<div class="msec">'+T('Pastas','Folders')+'</div>';
-   h+=folders.map(f=>{
-     const col=(typeof FCLR!=='undefined'&&FCLR[f])||'';
-     return '<div class="mlib-frow"><button class="mlib-row mlib-main" data-lib-folder="'+esc(f)+'">'+
-      '<span class="mlib-ic"'+(col?' style="background:'+col+'33"':'')+'>'+IC.folder+'</span>'+
-      '<span class="mlib-tx"><b class="u">'+esc(f.split('/').pop())+'</b>'+
-      (f.includes('/')?'<small class="u">'+esc(f.slice(0,f.lastIndexOf('/')))+'</small>':'')+'</span>'+
-      '<span class="mlib-ct">'+S.notes.filter(n=>typeof inF==='function'?inF(n,f):n.folder===f).length+'</span></button>'+
-      '<button class="mlib-fact" data-lib-fact="'+esc(f)+'" aria-label="'+
-      T('Ações da pasta ','Folder actions ')+esc(f)+'">···</button></div>'}).join('');
+   const anyCollapsed=libCollapsed().size>0;
+   h+='<div class="msec mlib-fhead"><span>'+T('Pastas','Folders')+'</span>'+
+    (!q&&S.folders.some(f=>f.includes('/'))
+     ?'<button class="mlib-expandall" data-lib-expandall>'+
+       (anyCollapsed?T('Expandir tudo','Expand all'):T('Recolher tudo','Collapse all'))+'</button>':'')+'</div>';
+   /* sem busca: árvore hierárquica. Com busca: resultados planos com o
+      caminho completo, para saber onde cada pasta encontrada vive. */
+   h+=q?folders.map(f=>folderRow(f,0,{search:true,
+        sub:f.includes('/')?f.split('/').join(' / '):''})).join('')
+       :folderTreeHTML();
    if(!q)h+='<div class="mlib-new"><input id="mlib-nf" type="text" placeholder="'+
      T('Nova pasta (ex.: Estudo/Tech)','New folder (e.g. Study/Tech)')+
      '" aria-label="'+T('Nova pasta','New folder')+'"><button data-lib-newfolder>'+
@@ -600,6 +676,16 @@
   const leave=()=>{B.classList.remove('mlib');reflect('notas')};
   const note=e.target.closest('[data-lib-note]');
   if(note){leave();openId(note.dataset.libNote);return}
+  const tog=e.target.closest('[data-lib-toggle]');
+  if(tog){const set=libCollapsed(),f=tog.dataset.libToggle;
+   if(set.has(f))set.delete(f);else set.add(f);
+   libSaveCollapsed(set);renderLibrary();return}
+  if(e.target.closest('[data-lib-expandall]')){
+   if(libCollapsed().size)libSaveCollapsed(new Set());
+   else{const set=new Set();
+    const walk=n=>{if(n.children.length)set.add(n.path);n.children.forEach(walk)};
+    folderTree().forEach(walk);libSaveCollapsed(set)}
+   renderLibrary();return}
   const fact=e.target.closest('[data-lib-fact]');
   if(fact){folderSheet(fact.dataset.libFact);return}
   const folder=e.target.closest('[data-lib-folder]');
@@ -658,6 +744,22 @@
  if(libBody)libBody.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='mlib-nf'){
    const b=libBody.querySelector('[data-lib-newfolder]');if(b)b.click()}});
+
+ /* título do editor: textarea que cresce e quebra, nunca corta */
+ const tiEl=$q('#ti');
+ function fitTitle(){if(!tiEl)return;tiEl.style.height='auto';
+  tiEl.style.setProperty('min-height',Math.min(tiEl.scrollHeight,220)+'px','important')}
+ if(tiEl){tiEl.addEventListener('input',fitTitle);
+  tiEl.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+  const _show=typeof show==='function'?show:null;
+  if(_show)show=function(){const r=_show.apply(this,arguments);
+   requestAnimationFrame(fitTitle);return r};
+  addEventListener('resize',fitTitle);setTimeout(fitTitle,300);
+  /* abrir a nota a partir da lista: o #bar estava escondido e a largura
+     do título era 0, por isso recalcula depois de a vista assentar */
+  const _open=typeof openId==='function'?openId:null;
+  if(_open)openId=function(){const r=_open.apply(this,arguments);
+   requestAnimationFrame(fitTitle);setTimeout(fitTitle,120);setTimeout(fitTitle,400);return r}}
 
  /* ---------- arranque ---------- */
  applyUI();
