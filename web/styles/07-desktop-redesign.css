@@ -46,7 +46,6 @@
  #dmesa{display:none;flex:1;overflow:auto;padding:42px 56px 60px;position:relative}
  body.dlay[data-dview=mesa] #dmesa{display:block}
  body.dlay[data-dview=mesa] :is(#bar,#ft,#ew,#lv,#cv,#pr,#dbar,#dprops,#dcover){display:none!important}
- #dmesa::before,#mn.dfolha::before{content:"";position:absolute;left:34px;top:0;bottom:0;width:1px;background:var(--ac);opacity:.25;pointer-events:none;z-index:0}
  .dwrap{max-width:920px;margin:0 auto;position:relative}
  .dhero{font:700 42px/1.12 var(--disp,var(--ui));margin:0 0 6px;letter-spacing:-.01em}
  .dmeta{color:var(--mu);font-size:13.5px;margin-bottom:20px}
