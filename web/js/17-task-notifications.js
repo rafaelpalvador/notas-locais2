@@ -3,7 +3,11 @@
    via registerActionTypes + onAction (actionPerformed): Concluir marca a
    caixinha na nota de origem, Adiar 1h reagenda só o aviso. O toque na
    notificação abre a nota. Sem hora, avisa às 9h se o sino estiver ligado.
-   Preferências por tarefa em ln:taskbell; ids determinísticos, sem duplicar. */
+   Preferências por tarefa em ln:taskbell; ids determinísticos, sem duplicar.
+   Android: o alarme é do sistema (AlarmManager via plugin), dispara com o
+   app fechado normalmente; forçar paragem pelo App info cancela os alarmes
+   (estado stopped) e nenhum app consegue avisar nesse estado. Canal
+   próprio de importância alta e ícone próprio, sem o ic_dialog_info. */
 (function(){
  const en=()=>typeof UI!=='undefined'&&UI.lang==='en';
  const T=(pt,e)=>en()?e:pt;
@@ -42,17 +46,40 @@
   const base=new Date(t.date+'T'+(t.time?t.time.padStart(5,'0'):'09:00')+':00');
   return base.getTime()-(lead||0)*60000;
  };
- async function notify(t,at){
+ const CH='marginalia-tasks';
+ let chReady=null;
+ function ensureChannel(){
+  if(!ANDR)return Promise.resolve(false);
+  if(!chReady)chReady=AT.invoke('plugin:notification|create_channel',{
+   id:CH,name:T('Tarefas e lembretes','Tasks and reminders'),
+   description:T('Avisos de tarefas com data da Marginália','Dated task alerts from Marginália'),
+   importance:4,visibility:0,vibration:true,lights:true,lightColor:'#8b5cf6'})
+   .then(()=>true).catch(e=>{console.error('create_channel',e);chReady=null;return false});
+  return chReady;
+ }
+ window.taskBellChannel=ensureChannel;
+ const cleanTxt=x=>String(x||'').replace(/#[\p{L}0-9_-]+/gu,'').replace(/\s+/g,' ').trim();
+ async function notify(t,at,immediate){
   if(!ANDR)return false;
   try{
-   await AT.invoke('plugin:notification|notify',{options:{
+   await ensureChannel();
+   const body=[t.n.title,t.time].filter(Boolean).join(' · ');
+   const opts={
     id:idOf(keyOf(t)),
-    title:'🔔 '+t.txt,
-    body:(t.n.title||'')+(t.time?' · '+t.time:''),
-    schedule:{at:{date:new Date(at).toISOString(),repeating:false,allowWhileIdle:true}},
+    title:cleanTxt(t.txt)||T('Tarefa','Task'),
+    body:body||'Marginália Notes',
+    largeBody:(cleanTxt(t.txt)||T('Tarefa','Task'))+(body?'\n'+body:''),
+    summary:'Marginália Notes',
+    channelId:CH,
+    icon:'ic_stat_marginalia',
+    largeIcon:'ic_notification_large',
+    iconColor:'#8b5cf6',
     actionTypeId:'task-actions',
     extra:{taskKey:keyOf(t),noteId:t.n.id},
-    autoCancel:true}});
+    autoCancel:true};
+   if(!immediate)opts.schedule={at:{date:new Date(at).toISOString(),
+    repeating:false,allowWhileIdle:true}};
+   await AT.invoke('plugin:notification|notify',{options:opts});
    return true;
   }catch(e){console.error('task notify',e);return false}
  }
@@ -63,12 +90,19 @@
  let lastSig='';
  async function sync(){
   const now=Date.now(),want=new Map();
+  const overdue=[];
   tasks().forEach(t=>{
    const p=PREF[keyOf(t)];
    if(!p||!p.on)return;
    const at=p.snooze&&p.snooze>now?p.snooze:whenOf(t,p.lead);
    if(at>now+3000)want.set(idOf(keyOf(t)),{t,at});
+   /* passou da hora com o app parado/forçado: avisa já ao abrir, uma vez
+      por horário, em vez de a tarefa sumir em silêncio */
+   else if(at<=now&&now-at<12*3600000&&p.firedFor!==at)overdue.push({t,at,p});
   });
+  for(const o of overdue){
+   if(await notify(o.t,o.at,true)){o.p.firedFor=o.at;prefSave()}
+  }
   const sig=[...want.entries()].map(([id,v])=>id+':'+v.at).sort().join(',');
   /* cancela ids que já não queremos (concluída, apagada, sino desligado) */
   let known=[];try{known=JSON.parse(localStorage.getItem('ln:taskbell-ids')||'[]')}catch(e){}
@@ -197,6 +231,7 @@
 
  async function registerActions(){
   if(!ANDR)return;
+  await ensureChannel();
   try{
    await AT.invoke('plugin:notification|register_action_types',{types:[{
     id:'task-actions',
@@ -216,7 +251,7 @@
      if(act==='complete'){await completeByKey(k)}
      else if(act==='snooze'){
       const p=PREF[k]||{on:true,lead:0};
-      p.on=true;p.snooze=Date.now()+3600000;PREF[k]=p;prefSave();
+      p.on=true;p.snooze=Date.now()+3600000;delete p.firedFor;PREF[k]=p;prefSave();
       lastSig='';await sync();
       if(typeof toast==='function')toast(T('Adiado 1 hora','Snoozed 1 hour'));
      }else if(extra.noteId&&typeof openId==='function'){openId(extra.noteId)}

@@ -13,4 +13,15 @@ for x in glob.glob(f'{R}/values*/ic_launcher_background.xml'):
 os.makedirs(f'{R}/values',exist_ok=True)
 x=f'{R}/values/ic_launcher_background.xml'
 if not os.path.exists(x):open(x,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">#0B0A10</color>\n</resources>\n')
+# ícone de notificação: silhueta branca (small, 24dp) + grande colorido.
+# Sem isto o plugin usa android.R.drawable.ic_dialog_info (bola com i).
+for d,sz in {'mdpi':24,'hdpi':36,'xhdpi':48,'xxhdpi':72,'xxxhdpi':96}.items():
+    p=f'{R}/drawable-{d}';os.makedirs(p,exist_ok=True)
+    alpha=fg.getchannel('A');bb=alpha.getbbox()
+    side=max(bb[2]-bb[0],bb[3]-bb[1]);pad=int(side*.12)
+    cx,cy=(bb[0]+bb[2])//2,(bb[1]+bb[3])//2;h=side//2+pad
+    a=alpha.crop((cx-h,cy-h,cx+h,cy+h)).resize((sz,sz),Image.LANCZOS)
+    white=Image.new('RGBA',(sz,sz),(255,255,255,0));white.putalpha(a)
+    white.save(f'{p}/ic_stat_marginalia.png')
+    lg=int(sz*2);full.resize((lg,lg),Image.LANCZOS).convert('RGBA').save(f'{p}/ic_notification_large.png')
 print('android icons ok')
