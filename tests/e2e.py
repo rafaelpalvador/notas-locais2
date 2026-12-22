@@ -68,7 +68,12 @@ def run_desktop_tests(browser, url: str):
     page.on("console", lambda m: errors.append(f"console.error: {m.text}") if m.type == "error" else None)
 
     page.goto(url, wait_until="domcontentloaded")
+    # Desktop abre na Mesa (redesign Windows); abrir uma nota vai para a Folha
+    page.wait_for_selector("#dmesa .dcard", timeout=15000)
+    assert_eq(page.evaluate("document.body.dataset.dview"), "mesa", "Desktop deve abrir na Mesa")
+    page.click("#dmesa .dcard")
     page.wait_for_selector("#cmw .cm-content", timeout=15000)
+    assert_eq(page.evaluate("document.body.dataset.dview"), "folha", "Clicar numa nota abre a Folha")
     page.wait_for_timeout(400)
 
     # 1. Remoção de código morto (#tqb) + AppBus/AppReg/SearchIndex disponíveis

@@ -7,7 +7,8 @@
   "web/styles/03-editor-and-components.css",
   "web/styles/04-table-grips.css",
   "web/styles/05-themes-and-mobile.css",
-  "web/styles/06-mobile-redesign.css"
+  "web/styles/06-mobile-redesign.css",
+  "web/styles/07-desktop-redesign.css"
  ],
  "scripts": [
   "web/js/00-bus.js",
@@ -25,6 +26,7 @@
   "web/js/12-search-index-and-backlinks.js",
   "web/js/13-voice-ai.js",
   "web/js/14-mobile-redesign.js",
-  "web/js/15-deep-link.js"
+  "web/js/15-deep-link.js",
+  "web/js/16-desktop-redesign.js"
  ]
 }

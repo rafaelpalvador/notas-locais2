@@ -1,5 +1,12 @@
-/* Link de um toque (chat da Inde): marginalia://new?title=&body=&folder=&tags=
-   Tudo local. O link SÓ cria nota: nenhuma outra ação é disparada por URL. */
+/* Links de um toque (chat da Inde), tudo local:
+   marginalia://new?title=&body=&folder=&tags=   cria nota
+   marginalia://task?title=&date=&time=&note=&folder=&tags=  cria tarefa
+   marginalia://event?title=&date=&time=&end=&note=&folder=&tags=  cria agendamento
+   O link SÓ cria: nenhuma outra ação é disparada por URL.
+   Tarefa: item '- [ ] título 📅 AAAA-MM-DD HH:MM' na nota Tarefas
+   (reusa o mecanismo de lembretes 📅 já existente: Mesa, calendário
+   e lembretes leem a data do próprio Markdown).
+   Agendamento: linha '- 📅 AAAA-MM-DD HH:MM–HH:MM título' na nota Agenda. */
 (function(){
 const DL_MAX={url:16000,title:200,body:12000,folder:200,tags:20,tag:40,depth:5,seg:60};
 const seen=new Map();
@@ -20,6 +27,89 @@ function sanTags(raw){
   }
   return out;
 }
+const validDate=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return false;
+  const x=new Date(d+'T12:00:00');return !isNaN(x)&&x.toISOString().slice(0,10)===d};
+const validTime=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||'');
+function ensureFolder(folder){
+  if(!folder)return;
+  folder.split('/').reduce((p,x)=>{const y=p?p+'/'+x:x;
+    if(!S.folders.includes(y))S.folders.push(y);return y},'');
+  if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:folder}).catch(()=>{});
+}
+function findOrCreateNote(title,folder,head){
+  let n=S.notes.find(x=>(x.title||'').toLowerCase()===title.toLowerCase()
+    &&(!folder||x.folder===folder));
+  if(n)return{n,created:false};
+  ensureFolder(folder);
+  n=mk(title,folder,head+'\n');
+  S.notes.unshift(n);
+  if(typeof persistNew==='function')persistNew(n);
+  return{n,created:true};
+}
+function appendLine(n,line,extra){
+  const before=n.body;
+  n.body=String(n.body||'').replace(/\s*$/,'\n')+line+'\n'+(extra?'  '+extra+'\n':'');
+  n.updated=now();
+  if(typeof persistNew==='function')persistNew(n);
+  save();renderSB();
+  return before;
+}
+function openResult(n){
+  if(innerWidth>760&&typeof window.__dsetView==='function')window.__dsetView('mesa');
+  else openId(n.id);
+}
+function undoAppend(n,before,created){
+  return ()=>{
+    if(created){try{trash(n)}catch(e){}
+      S.notes=S.notes.filter(x=>x.id!==n.id);
+      if(typeof TA!=='undefined'&&TA)inv('delete_note',{id:n.id}).catch(()=>{});
+      curId=(S.notes[0]&&S.notes[0].id)||null;
+    }else{n.body=before;n.updated=now();
+      if(typeof persistNew==='function')persistNew(n);}
+    save();renderSB();
+    if(innerWidth>760&&typeof window.__dsetView==='function')window.__dsetView('mesa');
+    else go({t:'all'});
+  };
+}
+function handleTaskEvent(route,q){
+  const en=UI.lang==='en';
+  const title=clean(q.get('title'),DL_MAX.title).replace(/\s+/g,' ').trim();
+  const date=clean(q.get('date'),10).trim();
+  const time=clean(q.get('time'),5).trim();
+  const end=clean(q.get('end'),5).trim();
+  const note=clean(q.get('note'),2000).replace(/\r\n?/g,'\n').trim();
+  const folder=sanFolder(q.get('folder'));
+  const tags=sanTags(q.get('tags'));
+  const bad=msg=>{try{toast(msg)}catch(e){}return true};
+  if(!title)return bad(en?'Empty link ignored':'Link vazio ignorado');
+  if(date&&!validDate(date))return bad(en?'Invalid date, link ignored':'Data inválida, link ignorado');
+  if(time&&!validTime(time))return bad(en?'Invalid time, link ignored':'Hora inválida, link ignorado');
+  if(end&&!validTime(end))return bad(en?'Invalid end time, link ignored':'Hora final inválida, link ignorado');
+  if(route==='event'&&!date)return bad(en?'Event needs a date, link ignored':'Agendamento precisa de data, link ignorado');
+  const doCreate=()=>{
+    if(!S||!Array.isArray(S.notes)||!S.notes.length){setTimeout(doCreate,300);return}
+    const tagStr=tags.length?' '+tags.map(t=>'#'+t).join(' '):'';
+    if(route==='task'){
+      const {n,created}=findOrCreateNote(en?'Tasks':'Tarefas',
+        folder||'Caixa de entrada','# '+(en?'Tasks':'Tarefas'));
+      const line='- [ ] '+title+(date?' 📅 '+date+(time?' '+time:''):'')+tagStr;
+      const before=appendLine(n,line,note);
+      openResult(n);
+      toast(en?'Task created from link':'Tarefa criada a partir do link',
+        en?'Undo':'Desfazer',undoAppend(n,before,created));
+    }else{
+      const {n,created}=findOrCreateNote(en?'Schedule':'Agenda',
+        folder||'Caixa de entrada','# '+(en?'Schedule':'Agenda'));
+      const line='- 📅 '+date+(time?' '+time+(end?'–'+end:''):'')+' '+title+tagStr;
+      const before=appendLine(n,line,note);
+      openResult(n);
+      toast(en?'Event created from link':'Agendamento criado a partir do link',
+        en?'Undo':'Desfazer',undoAppend(n,before,created));
+    }
+  };
+  doCreate();
+  return true;
+}
 function handle(rawUrl){
   try{
     const raw=String(rawUrl||'');
@@ -30,7 +120,9 @@ function handle(rawUrl){
     let u;try{u=new URL(raw)}catch(e){return false}
     if(u.protocol!=='marginalia:')return false;
     const route=(u.hostname||'')+(u.pathname||'').replace(/\/+$/,'');
-    if(route!=='new'&&route!=='/new')return false; /* só criar nota */
+    if(route==='task'||route==='/task')return handleTaskEvent('task',u.searchParams);
+    if(route==='event'||route==='/event')return handleTaskEvent('event',u.searchParams);
+    if(route!=='new'&&route!=='/new')return false; /* só criar */
     const q=u.searchParams;
     let title=clean(q.get('title'),DL_MAX.title).replace(/\s+/g,' ').trim();
     let body=clean(q.get('body'),DL_MAX.body+1);
@@ -67,6 +159,19 @@ function handle(rawUrl){
     return true;
   }catch(e){console.error('deep-link',e);return false}
 }
+try{
+  if(typeof noteDates==='function'){
+    const _nd=noteDates;
+    noteDates=function(n){
+      const a=_nd(n),out=[...a];
+      String(n.body||'').split('\n').forEach(l=>{
+        const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})/);
+        if(m&&validDate(m[1])&&!out.includes(m[1]))out.push(m[1]);
+      });
+      return out;
+    };
+  }
+}catch(e){}
 window.__marginaliaDeepLink=handle;
 window.__marginaliaDeepLinkLimits=DL_MAX;
 try{
