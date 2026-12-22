@@ -24,4 +24,13 @@ for d,sz in {'mdpi':24,'hdpi':36,'xhdpi':48,'xxhdpi':72,'xxxhdpi':96}.items():
     white=Image.new('RGBA',(sz,sz),(255,255,255,0));white.putalpha(a)
     white.save(f'{p}/ic_stat_marginalia.png')
     lg=int(sz*2);full.resize((lg,lg),Image.LANCZOS).convert('RGBA').save(f'{p}/ic_notification_large.png')
+# CRÍTICO: os ícones de notificação só são referenciados por nome em
+# runtime (plugin procura "ic_stat_marginalia" no drawable). Sem keep,
+# o shrinkResources do build release apaga os dois, o plugin resolve
+# ícone 0 e o build da notificação derruba o app ao abrir (v0.1.108).
+os.makedirs(f'{R}/raw',exist_ok=True)
+open(f'{R}/raw/keep.xml','w').write(
+ '<?xml version="1.0" encoding="utf-8"?>\n'
+ '<resources xmlns:tools="http://schemas.android.com/tools"\n'
+ '    tools:keep="@drawable/ic_stat_marginalia,@drawable/ic_notification_large" />\n')
 print('android icons ok')
