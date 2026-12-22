@@ -718,6 +718,129 @@
   if(_open)openId=function(){const r=_open.apply(this,arguments);
    requestAnimationFrame(fitTitle);setTimeout(fitTitle,120);setTimeout(fitTitle,400);return r}}
 
+
+ /* ---------- Mesa no topo de Notas (variante B aprovada) ----------
+    Barra aprovada não muda. Só na lista Todas as notas: agenda de
+    hoje/amanhã e próximas tarefas SÓ com data, agrupadas por nota.
+    Sem agenda nem tarefa datada, a secção some por completo. */
+ let mesaAll=false;
+ const validIso=iso=>{const d=new Date(iso+'T12:00:00');
+  return !isNaN(d)&&d.toISOString().slice(0,10)===iso};
+ const datedTasksOf=n=>{const out=[];
+  String(n.body||'').split('\n').forEach((l,i)=>{
+   const m=l.match(/^\s*[-*]\s\[ \]\s*(.+)$/);if(!m)return;
+   const dm=m[1].match(/(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/);
+   if(!dm||!validIso(dm[1]))return;
+   const txt=(typeof plain==='function'?plain(m[1]):m[1])
+    .replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'')
+    .replace(/\s+/g,' ').trim();
+   out.push({n,i,txt,date:dm[1],time:dm[2]||''})});return out};
+ const eventsOf=()=>{const out=[];
+  S.notes.forEach(n=>String(n.body||'').split('\n').forEach(l=>{
+   const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
+   if(m&&validIso(m[1]))out.push({n,date:m[1],time:m[2]||'',end:m[3]||'',
+    txt:(typeof plain==='function'?plain(m[4]):m[4]).trim()})}));
+  return out};
+ function mesaHTML(){
+  const today=new Date().toISOString().slice(0,10);
+  const tomorrow=new Date(Date.now()+864e5).toISOString().slice(0,10);
+  const byWhen=(a,b)=>(a.date+' '+(a.time||'99:99'))<(b.date+' '+(b.time||'99:99'))?-1:1;
+  const fmt=iso=>new Date(iso+'T12:00:00')
+   .toLocaleDateString(en()?'en-US':'pt-BR',{day:'numeric',month:'short'}).replace('.','');
+  const rel=t=>t.date<today?T('atrasada','overdue')
+   :t.date===today?T('hoje','today'):t.date===tomorrow?T('amanhã','tomorrow'):'';
+  const due=t=>{const r=rel(t);
+   return '<span class="mmesa-due'+(t.date<today?' over':t.date===today?' today':'')+'">'
+    +(r?r+' · ':'')+fmt(t.date)+(t.time?' · '+t.time:'')+'</span>'};
+  const allTasks=S.notes.flatMap(datedTasksOf).sort(byWhen);
+  /* agenda: eventos e tarefas de hoje/amanhã; as tarefas da agenda não
+     se repetem nos grupos abaixo */
+  const agenda=[
+   ...eventsOf().filter(e=>e.date===today||e.date===tomorrow)
+    .map(e=>({date:e.date,time:e.time,end:e.end,txt:e.txt,n:e.n,kind:'ev'})),
+   ...allTasks.filter(t=>t.date===today||t.date===tomorrow)
+    .map(t=>({date:t.date,time:t.time,txt:t.txt,n:t.n,kind:'task',i:t.i}))
+  ].sort(byWhen);
+  const rest=allTasks.filter(t=>t.date!==today&&t.date!==tomorrow);
+  if(!agenda.length&&!rest.length)return '';
+  const groups=[];const byNote=new Map();
+  rest.forEach(t=>{if(!byNote.has(t.n.id)){const g={n:t.n,tasks:[]};
+    byNote.set(t.n.id,g);groups.push(g)}byNote.get(t.n.id).tasks.push(t)});
+  let budget=mesaAll?Infinity:5;
+  const shown=groups.map(g=>{const take=Math.max(0,Math.min(budget,g.tasks.length));
+   budget-=take;return{n:g.n,tasks:g.tasks.slice(0,take)}}).filter(g=>g.tasks.length);
+  const shownCount=shown.reduce((a,g)=>a+g.tasks.length,0);
+  const agendaShown=mesaAll?agenda:agenda.slice(0,4);
+  const hidden=(agenda.length-agendaShown.length)+(rest.length-shownCount);
+  let h='<section class="mmesa" aria-label="'+T('A sua mesa','Your desk')+'">'
+   +'<h2>'+T('A sua mesa','Your desk')+'</h2>';
+  if(agendaShown.length){
+   h+='<div class="mmesa-card">'+agendaShown.map(e=>
+    '<div class="mmesa-ev"><span class="mmesa-when">'
+    +(e.date===today?T('Hoje','Today'):T('Amanhã','Tomorrow'))
+    +(e.time?'<small>'+e.time+(e.end?'–'+e.end:'')+'</small>':'')+'</span>'
+    +(e.kind==='task'
+      ?'<button class="mmesa-box" data-mmesa-task="'+e.n.id+'" data-mmesa-line="'+e.i
+       +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
+      :'')
+    +'<button class="mmesa-evtx" data-mmesa-open="'+e.n.id+'"><b>'+esc(e.txt)
+    +'</b><small>'+esc(e.n.title||T('Sem título','Untitled'))+'</small></button></div>'
+   ).join('')+'</div>';
+  }
+  if(shown.length){
+   h+='<h3 class="mmesa-sub">'+T('Próximas tarefas','Upcoming tasks')+'</h3>'
+    +shown.map(g=>'<div class="mmesa-card mmesa-group">'
+     +'<button class="mmesa-gt" data-mmesa-open="'+g.n.id+'"><b>'
+     +esc(g.n.title||T('Sem título','Untitled'))+'</b><small>'
+     +esc(g.n.folder||T('Sem pasta','No folder'))+'</small></button>'
+     +g.tasks.map(t=>'<div class="mmesa-task">'
+      +'<button class="mmesa-box" data-mmesa-task="'+t.n.id+'" data-mmesa-line="'+t.i
+      +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
+      +'<span>'+esc(t.txt)+'</span>'+due(t)+'</div>').join('')
+     +'</div>').join('');
+  }
+  if(hidden>0||(mesaAll&&(agenda.length>4||rest.length>5)))
+   h+='<button class="mmesa-more" data-mmesa-more="1">'
+    +(mesaAll?T('Ver menos','Show less')
+      :T('Ver mais ','See ')+hidden+T(' na mesa',' more on your desk'))+'</button>';
+  return h+'</section>';
+ }
+ function renderMesaMobile(){
+  if(!mobile())return;
+  const mlv=$q('#lv .mlv');if(!mlv)return;
+  const old=mlv.querySelector('.mmesa');if(old)old.remove();
+  if(!view||view.t!=='all')return;
+  const html=mesaHTML();if(!html)return;
+  const anchor=mlv.querySelector('.mlc')||mlv.querySelector('h1');
+  if(anchor)anchor.insertAdjacentHTML('afterend',html);
+  else mlv.insertAdjacentHTML('afterbegin',html);
+ }
+ const lvEl=$q('#lv');
+ if(lvEl){
+  let mesaQueued=false;
+  new MutationObserver(()=>{
+   if(mesaQueued)return;mesaQueued=true;
+   requestAnimationFrame(()=>{mesaQueued=false;renderMesaMobile()});
+  }).observe(lvEl,{childList:true});
+  lvEl.addEventListener('click',e=>{
+   const more=e.target.closest&&e.target.closest('[data-mmesa-more]');
+   if(more){e.preventDefault();e.stopPropagation();
+    mesaAll=!mesaAll;renderMesaMobile();return}
+   const box=e.target.closest&&e.target.closest('[data-mmesa-task]');
+   if(box){e.preventDefault();e.stopPropagation();
+    const n=S.notes.find(x=>x.id===box.dataset.mmesaTask);if(!n)return;
+    const L=String(n.body||'').split('\n'),i=+box.dataset.mmesaLine;
+    if(L[i]&&/\[ \]/.test(L[i])){L[i]=L[i].replace('[ ]','[x]');
+     n.body=L.join('\n');n.updated=now();
+     if(typeof persistNew==='function')persistNew(n);save();
+     if(typeof toast==='function')toast(T('Tarefa concluída','Task done'));
+     if(typeof mlRender==='function')mlRender();else renderMesaMobile()}
+    return}
+   const open=e.target.closest&&e.target.closest('[data-mmesa-open]');
+   if(open){e.preventDefault();e.stopPropagation();openId(open.dataset.mmesaOpen)}
+  },true);
+ }
+
  /* ---------- arranque ---------- */
  applyUI();
  reflect('notas');
