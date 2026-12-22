@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::{fs, path::{Path, PathBuf}};
-use tauri::Manager;
+use tauri::{Emitter, Manager};
+use tauri_plugin_deep_link::DeepLinkExt;
 mod mcp;
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -679,6 +680,14 @@ fn mcp_info() -> McpInfo {
 #[tauri::command]
 fn mcp_install() -> Result<String, String> { mcp::install_claude_desktop(&mcp_command()) }
 
+/// URLs marginalia:// que abriram o app (app fechado); o JS valida e só cria nota.
+#[tauri::command]
+fn deep_link_current(app: tauri::AppHandle) -> Vec<String> {
+    app.deep_link().get_current().ok().flatten()
+        .map(|urls| urls.iter().map(|u| u.to_string()).collect())
+        .unwrap_or_default()
+}
+
 #[tauri::command]
 fn win_ctrl(app: tauri::AppHandle, op: String) -> Result<bool, String> {
     #[cfg(not(mobile))]
@@ -711,7 +720,9 @@ pub fn run() {
     // mesmo cofre (corridas de gravação, lembretes duplicados).
     #[cfg(not(mobile))]
     {
-        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            let urls: Vec<String> = args.iter().filter(|a| a.starts_with("marginalia://")).cloned().collect();
+            if !urls.is_empty() { let _ = app.emit("marginalia-open", urls); }
             if let Some(win) = app.get_webview_window("main") {
                 let _ = win.show();
                 let _ = win.unminimize();
@@ -722,13 +733,28 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_deep_link::init())
+        .setup(|app| {
+            #[cfg(any(windows, target_os = "linux"))]
+            { let _ = app.deep_link().register_all(); }
+            let handle = app.handle().clone();
+            app.deep_link().on_open_url(move |event| {
+                let urls: Vec<String> = event.urls().iter().map(|u| u.to_string()).collect();
+                if !urls.is_empty() { let _ = handle.emit("marginalia-open", urls); }
+                if let Some(win) = handle.get_webview_window("main") {
+                    let _ = win.show();
+                    let _ = win.set_focus();
+                }
+            });
+            Ok(())
+        })
         .plugin(tauri_plugin_share_file::init())
         // Linux: a janela nasce sem decoração nativa (tauri.linux.conf.json,
         // "decorations": false) porque os controles são os integrados (CSD) da
         // barra de abas. Tirar a decoração depois de a janela abrir, com
         // set_decorations(false) no setup, não é respeitado por alguns
         // compositores (ex.: KWin/Wayland) e os botões ficavam duplicados.
-        .invoke_handler(tauri::generate_handler![load_vault, save_note, delete_note, create_folder, save_asset, read_asset, set_vault, rename_folder, delete_folder, http_req, lan_discover, ext_open, ext_poll, ext_reveal, open_external, update_install, lan_start, lan_stop, lan_info, oauth_listen, oauth_poll, mcp_info, mcp_install, win_ctrl])
+        .invoke_handler(tauri::generate_handler![load_vault, save_note, delete_note, create_folder, save_asset, read_asset, set_vault, rename_folder, delete_folder, http_req, lan_discover, ext_open, ext_poll, ext_reveal, open_external, update_install, lan_start, lan_stop, lan_info, oauth_listen, oauth_poll, mcp_info, mcp_install, deep_link_current, win_ctrl])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }

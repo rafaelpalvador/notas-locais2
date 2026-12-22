@@ -48,5 +48,20 @@
     "bundleMediaFramework": true
    }
   }
+ },
+ "plugins": {
+  "deep-link": {
+   "desktop": {
+    "schemes": [
+     "marginalia"
+    ]
+   },
+   "mobile": [
+    {
+     "scheme": "marginalia",
+     "appLink": false
+    }
+   ]
+  }
  }
 }
