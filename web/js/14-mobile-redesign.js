@@ -809,12 +809,21 @@
       :T('Ver mais ','See ')+hidden+T(' na mesa',' more on your desk'))+'</button>';
   return h+'</section>';
  }
+ let mesaSig='';
  function renderMesaMobile(){
   if(!mobile())return;
   const mlv=$q('#lv .mlv');if(!mlv)return;
-  const old=mlv.querySelector('.mmesa');if(old)old.remove();
-  if(!view||view.t!=='all')return;
-  const html=mesaHTML();if(!html)return;
+  /* qualquer lista de notas (Todas, pasta, inteligente, dia): voltar do
+     editor cai na última lista, que muitas vezes é uma pasta, e a Mesa
+     tem de estar lá. Busca e lixeira ficam de fora. */
+  if(!view||!['all','f','s','d'].includes(view.t)){
+   const old=mlv.querySelector('.mmesa');if(old)old.remove();mesaSig='';return}
+  const html=mesaHTML();
+  const old=mlv.querySelector('.mmesa');
+  if(!html){if(old)old.remove();mesaSig='';return}
+  if(old&&mesaSig===html)return; /* já está igual, não mexe (sem loop) */
+  if(old)old.remove();
+  mesaSig=html;
   const anchor=mlv.querySelector('.mlc')||mlv.querySelector('h1');
   if(anchor)anchor.insertAdjacentHTML('afterend',html);
   else mlv.insertAdjacentHTML('afterbegin',html);
@@ -825,7 +834,10 @@
   new MutationObserver(()=>{
    if(mesaQueued)return;mesaQueued=true;
    requestAnimationFrame(()=>{mesaQueued=false;renderMesaMobile()});
-  }).observe(lvEl,{childList:true});
+  }).observe(lvEl,{childList:true,subtree:true});
+  /* arranque: a lista pode já estar desenhada antes do observador */
+  renderMesaMobile();setTimeout(renderMesaMobile,400);
+  setTimeout(renderMesaMobile,1200);
   lvEl.addEventListener('click',e=>{
    const more=e.target.closest&&e.target.closest('[data-mmesa-more]');
    if(more){e.preventDefault();e.stopPropagation();

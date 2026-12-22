@@ -8345,12 +8345,21 @@ boot();
       :T('Ver mais ','See ')+hidden+T(' na mesa',' more on your desk'))+'</button>';
   return h+'</section>';
  }
+ let mesaSig='';
  function renderMesaMobile(){
   if(!mobile())return;
   const mlv=$q('#lv .mlv');if(!mlv)return;
-  const old=mlv.querySelector('.mmesa');if(old)old.remove();
-  if(!view||view.t!=='all')return;
-  const html=mesaHTML();if(!html)return;
+  /* qualquer lista de notas (Todas, pasta, inteligente, dia): voltar do
+     editor cai na última lista, que muitas vezes é uma pasta, e a Mesa
+     tem de estar lá. Busca e lixeira ficam de fora. */
+  if(!view||!['all','f','s','d'].includes(view.t)){
+   const old=mlv.querySelector('.mmesa');if(old)old.remove();mesaSig='';return}
+  const html=mesaHTML();
+  const old=mlv.querySelector('.mmesa');
+  if(!html){if(old)old.remove();mesaSig='';return}
+  if(old&&mesaSig===html)return; /* já está igual, não mexe (sem loop) */
+  if(old)old.remove();
+  mesaSig=html;
   const anchor=mlv.querySelector('.mlc')||mlv.querySelector('h1');
   if(anchor)anchor.insertAdjacentHTML('afterend',html);
   else mlv.insertAdjacentHTML('afterbegin',html);
@@ -8361,7 +8370,10 @@ boot();
   new MutationObserver(()=>{
    if(mesaQueued)return;mesaQueued=true;
    requestAnimationFrame(()=>{mesaQueued=false;renderMesaMobile()});
-  }).observe(lvEl,{childList:true});
+  }).observe(lvEl,{childList:true,subtree:true});
+  /* arranque: a lista pode já estar desenhada antes do observador */
+  renderMesaMobile();setTimeout(renderMesaMobile,400);
+  setTimeout(renderMesaMobile,1200);
   lvEl.addEventListener('click',e=>{
    const more=e.target.closest&&e.target.closest('[data-mmesa-more]');
    if(more){e.preventDefault();e.stopPropagation();
@@ -8426,19 +8438,25 @@ function ensureFolder(folder){
     if(!S.folders.includes(y))S.folders.push(y);return y},'');
   if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:folder}).catch(()=>{});
 }
-function findOrCreateNote(title,folder,head){
+function findOrCreateNote(title,folder){
   let n=S.notes.find(x=>(x.title||'').toLowerCase()===title.toLowerCase()
     &&(!folder||x.folder===folder));
-  if(n)return{n,created:false};
+  if(n){
+    /* corpo limpo: sem repetir o título da nota como cabeçalho
+       ('# Tasks' dentro da nota Tasks), remove o que já lá estava */
+    const re=new RegExp('^\\s*#\\s+'+title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\n?','i');
+    if(re.test(String(n.body||'')))n.body=String(n.body).replace(re,'');
+    return{n,created:false};
+  }
   ensureFolder(folder);
-  n=mk(title,folder,head+'\n');
+  n=mk(title,folder,'');
   S.notes.unshift(n);
   if(typeof persistNew==='function')persistNew(n);
   return{n,created:true};
 }
 function appendLine(n,line,extra){
   const before=n.body;
-  n.body=String(n.body||'').replace(/\s*$/,'\n')+line+'\n'+(extra?'  '+extra+'\n':'');
+  n.body=(String(n.body||'').trim()?String(n.body).replace(/\s*$/,'\n'):'')+line+'\n'+(extra?'  '+extra+'\n':'');
   n.updated=now();
   if(typeof persistNew==='function')persistNew(n);
   save();renderSB();
@@ -8481,7 +8499,7 @@ function handleTaskEvent(route,q){
     const tagStr=tags.length?' '+tags.map(t=>'#'+t).join(' '):'';
     if(route==='task'){
       const {n,created}=findOrCreateNote(en?'Tasks':'Tarefas',
-        folder||'Caixa de entrada','# '+(en?'Tasks':'Tarefas'));
+        folder||'Caixa de entrada');
       const line='- [ ] '+title+(date?' 📅 '+date+(time?' '+time:''):'')+tagStr;
       const before=appendLine(n,line,note);
       openResult(n);
@@ -8489,7 +8507,7 @@ function handleTaskEvent(route,q){
         en?'Undo':'Desfazer',undoAppend(n,before,created));
     }else{
       const {n,created}=findOrCreateNote(en?'Schedule':'Agenda',
-        folder||'Caixa de entrada','# '+(en?'Schedule':'Agenda'));
+        folder||'Caixa de entrada');
       const line='- 📅 '+date+(time?' '+time+(end?'–'+end:''):'')+' '+title+tagStr;
       const before=appendLine(n,line,note);
       openResult(n);

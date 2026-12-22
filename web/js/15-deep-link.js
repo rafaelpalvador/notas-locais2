@@ -36,19 +36,25 @@ function ensureFolder(folder){
     if(!S.folders.includes(y))S.folders.push(y);return y},'');
   if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:folder}).catch(()=>{});
 }
-function findOrCreateNote(title,folder,head){
+function findOrCreateNote(title,folder){
   let n=S.notes.find(x=>(x.title||'').toLowerCase()===title.toLowerCase()
     &&(!folder||x.folder===folder));
-  if(n)return{n,created:false};
+  if(n){
+    /* corpo limpo: sem repetir o título da nota como cabeçalho
+       ('# Tasks' dentro da nota Tasks), remove o que já lá estava */
+    const re=new RegExp('^\\s*#\\s+'+title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\n?','i');
+    if(re.test(String(n.body||'')))n.body=String(n.body).replace(re,'');
+    return{n,created:false};
+  }
   ensureFolder(folder);
-  n=mk(title,folder,head+'\n');
+  n=mk(title,folder,'');
   S.notes.unshift(n);
   if(typeof persistNew==='function')persistNew(n);
   return{n,created:true};
 }
 function appendLine(n,line,extra){
   const before=n.body;
-  n.body=String(n.body||'').replace(/\s*$/,'\n')+line+'\n'+(extra?'  '+extra+'\n':'');
+  n.body=(String(n.body||'').trim()?String(n.body).replace(/\s*$/,'\n'):'')+line+'\n'+(extra?'  '+extra+'\n':'');
   n.updated=now();
   if(typeof persistNew==='function')persistNew(n);
   save();renderSB();
@@ -91,7 +97,7 @@ function handleTaskEvent(route,q){
     const tagStr=tags.length?' '+tags.map(t=>'#'+t).join(' '):'';
     if(route==='task'){
       const {n,created}=findOrCreateNote(en?'Tasks':'Tarefas',
-        folder||'Caixa de entrada','# '+(en?'Tasks':'Tarefas'));
+        folder||'Caixa de entrada');
       const line='- [ ] '+title+(date?' 📅 '+date+(time?' '+time:''):'')+tagStr;
       const before=appendLine(n,line,note);
       openResult(n);
@@ -99,7 +105,7 @@ function handleTaskEvent(route,q){
         en?'Undo':'Desfazer',undoAppend(n,before,created));
     }else{
       const {n,created}=findOrCreateNote(en?'Schedule':'Agenda',
-        folder||'Caixa de entrada','# '+(en?'Schedule':'Agenda'));
+        folder||'Caixa de entrada');
       const line='- 📅 '+date+(time?' '+time+(end?'–'+end:''):'')+' '+title+tagStr;
       const before=appendLine(n,line,note);
       openResult(n);
