@@ -61,7 +61,7 @@ function inlineDecos(view){const st=view.state,doc=st.doc,b=new C.RangeSetBuilde
  for(const{from,to}of view.visibleRanges){
   let ln=doc.lineAt(from);
   while(true){const tx=ln.text,act=lineActive(st,ln);let m;
-   if(m=tx.match(/^(#{1,6})\s/)){add(ln.from,ln.from,C.Decoration.line({class:'cm-line-h cm-h'+m[1].length}));if(lp&&!act)hide(ln.from,ln.from+m[0].length)}
+   if(m=tx.match(/^(#{1,6})\s/)){const dupT=lp&&ln.number<=3&&m[1].length===1&&typeof cur==='function'&&cur()&&tx.slice(m[0].length).trim().toLowerCase()===(cur().title||'').trim().toLowerCase();if(dupT&&!act)add(ln.from,ln.to,C.Decoration.replace({}));else{add(ln.from,ln.from,C.Decoration.line({class:'cm-line-h cm-h'+m[1].length}));if(lp&&!act)hide(ln.from,ln.from+m[0].length)}}
    if(m=tx.match(/^>\s?\[!(\w+)((?:\|[^\]\n]*)?)\]([+-]?)\s*(.*)$/)){const ty=m[1].toLowerCase(),cmeta=coMeta(m[2]),cst=coStyle(cmeta);let k=ln.number+1;while(k<=doc.lines&&/^>/.test(doc.line(k).text))k++;const one=k===ln.number+1;add(ln.from,ln.from,C.Decoration.line({class:'cm-co cm-co-h cm-co-'+ty+(one?' cm-co-z':''),attributes:cst?{style:cst}:{}}));if(lp&&!act){add(ln.from,ln.from+tx.indexOf(']')+1+m[3].length,C.Decoration.replace({widget:new InlW('<i class="cm-coi">'+esc(cmeta.icon||CALLI[ty]||'✎')+'</i>'+(m[4]?'':'<span class="cm-con">'+esc(coName(ty))+'</span>'),'co'+ty+m[2]+(m[4]?1:0))}))}add(ln.to,ln.to,C.Decoration.widget({widget:new CoMenuW(),side:1}));
     k=ln.number+1;while(k<=doc.lines&&/^>/.test(doc.line(k).text)){const l2=doc.line(k);const last=!(k+1<=doc.lines&&/^>/.test(doc.line(k+1).text));add(l2.from,l2.from,C.Decoration.line({class:'cm-co cm-co-b cm-co-'+ty+(last?' cm-co-z':''),attributes:cst?{style:cst}:{}}));if(lp&&!lineActive(st,l2))hide(l2.from,l2.from+(l2.text.match(/^>\s?/)[0].length));k++}}
    else if(/^>/.test(tx)&&!(ln.number>1&&/^>/.test(doc.line(ln.number-1).text)&&cmCallStart(doc,ln.number))){add(ln.from,ln.from,C.Decoration.line({class:'cm-bq'}));if(lp&&!act)hide(ln.from,ln.from+(tx.match(/^>\s?/)[0].length))}
@@ -264,7 +264,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  addEventListener('keydown',e=>{if(e.key==='Escape'&&sb.classList.contains('open'))sb.classList.remove('open')});sync()})();
 
 /* NEW12: modos de edição como no Joplin (chave Markdown/Texto rico, layout Editor/Dividido/Visualização) + botão Leitura */
-(function(){const B=document.body,grp=document.querySelector('#bar .grp'),seg=document.querySelector('#bar .seg2');if(!grp||!seg)return;seg.style.display='none';
+(function(){const B=document.body,grp=document.querySelector('#bar .grp'),seg=document.querySelector('#bar .seg2');if(!grp)return;if(seg)seg.style.display='none';
  const ic={md:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6 15V9l2.5 3L11 9v6M15.5 9v6M13.5 13l2 2 2-2"/></svg>',
   rt:'<svg viewBox="0 0 24 24"><path d="M4 7V5h11v2M9.5 5v14M7.5 19h4M14 12h6M17 12v7M15.5 19h3"/></svg>',
   ed:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h10M7 12h10M7 15h6"/></svg>',
@@ -274,7 +274,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const w=document.createElement('span');w.className='jmode';
  w.innerHTML='<span class="jsw" role="group" aria-label="Editor"><button data-jm="md" title="Editor Markdown">'+ic.md+'<span>Markdown</span></button><button data-jm="rt" title="Editor de texto rico (escrita)">'+ic.rt+'<span>Texto rico</span></button></span>'+
   '<button class="jbtn" id="jly" title="Alternar layout do editor"></button><button class="jbtn" id="jrd" title="Modo leitura">'+ic.rd+'<span>Leitura</span></button>';
- seg.after(w);
+ (seg||grp).appendChild(w);
  const g=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},p=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  let LAST=g('ln:jlast','view');if(!['split','view'].includes(LAST))LAST='view';
  const setM=m=>{B.dataset.m=m;modeChanged()};

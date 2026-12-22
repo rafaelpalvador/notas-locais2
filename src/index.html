@@ -1659,6 +1659,20 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
 }
 @media(max-width:760px){.mlib-trow{gap:7px}.mlib-trow .mlib-row{gap:10px;padding:11px 12px}
  .mlib-trow .mlib-tx b{font-size:15.5px}}
+#mhome{display:none}
+body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;background:var(--bg);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(104px + env(safe-area-inset-bottom,0px))}
+.mhome-date{color:var(--mu);font-size:13px;font-weight:700;text-transform:capitalize;margin:8px 4px 2px}
+.mhome-h{font-family:var(--disp);font-size:34px;margin:0 4px 16px;letter-spacing:-.02em}
+.mhome-quick{display:flex;gap:8px;margin-bottom:8px}
+.mhome-quick input{flex:1;min-width:0;border:1px solid var(--bd);background:var(--sf);color:var(--ink);border-radius:16px;padding:14px 16px;font-size:16px}
+.mhome-quick button{flex:none;width:52px;border:0;border-radius:16px;background:var(--ac);color:var(--on-ac);font-size:26px;cursor:pointer}
+.mhome-rec{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.mhome-rec:last-child{border-bottom:0}.mhome-rec b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhome-rec small{color:var(--mu)}
+.mhome-newtask{float:right;border:0;background:var(--acs);color:var(--ac);border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
+.mhome-empty{padding:18px 16px;color:var(--mu)}
+.mbell{flex:none;border:0;background:var(--chip);border-radius:999px;width:38px;height:38px;opacity:.55;cursor:pointer}
+.mbell.on{background:var(--ac);opacity:1}
 
 /* >>> web/styles/07-desktop-redesign.css */
 /* ===== Redesign desktop/Windows aprovado (22/12/2026) =====
@@ -1825,6 +1839,22 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
  body.dlay[data-dview=foco]:not([data-m=split]) #cmw{width:min(776px,100%)!important}
  body.dlay .cm-content{box-sizing:border-box}
 }
+@media(min-width:761px){
+ /* limpeza de legado no desktop: duplicados do editor antigo saem.
+    Sumário antigo duplica o índice flutuante; backlinks duplicam as
+    notas ligadas do índice; botão Tarefa duplica as tarefas da Mesa. */
+ body.dlay #tocb,body.dlay #blb,body.dlay #tdw{display:none!important}
+ /* Markdown/layout estavam escondidos por CSS legado: voltam */
+ body.dlay .jsw [data-jm="md"],body.dlay #jly{display:inline-flex!important}
+ /* com o índice aberto, os controlos do topo não ficam por baixo dele */
+ body.dlay.didxopen #bar .grp{padding-right:318px}
+ body.dlay.didxopen #ft{padding-right:346px}
+ /* título do corpo igual ao título da nota não repete na leitura */
+ body.dlay #pv>h1.duph1{display:none}
+}
+@media(min-width:761px){.dbell{margin-left:auto;flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;width:36px;height:36px;cursor:pointer;opacity:.55}
+.dbell.on{background:var(--ac);color:var(--on-ac,#fff);opacity:1}}
+@media(min-width:761px){.dnewtask{float:right;border:0;background:var(--acs);color:var(--ac);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}}
 </style>
 </head>
 <body data-m="view" data-v="n">
@@ -1841,7 +1871,8 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
  <button id="qn" class="qn">Nota rápida de hoje</button>
  <div class="it" id="trk" style="margin-top:8px"><span>Lixeira</span><small id="trc"></small></div>
 </aside>
-<button id="lvm" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav id="tbr" aria-label="Navegação principal"><span class="nav-ind" id="nav-ind"></span><button class="navbtn on" data-nav="notas"><svg viewBox="0 0 24 24"><path d="M6 3.5h9L19 7v13.5H6Z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span class="mnavlab">Notas</span></button><button class="navbtn" data-nav="buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="mnavlab">Buscar</span></button><button class="navbtn" data-nav="biblioteca"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="mnavlab">Biblioteca</span></button><button class="navbtn" data-nav="ajustes"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg><span class="mnavlab">Ajustes</span></button><button id="mcreate-btn" aria-label="Nova nota. Segurar para mais opções" title="Toque: nova nota · Segurar: mais opções"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav><button id="fab" aria-label="Nova nota" hidden>+</button>
+<button id="lvm" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav id="tbr" aria-label="Navegação principal"><span class="nav-ind" id="nav-ind"></span><button class="navbtn" data-nav="mesa"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg><span class="mnavlab">Mesa</span></button><button class="navbtn on" data-nav="notas"><svg viewBox="0 0 24 24"><path d="M6 3.5h9L19 7v13.5H6Z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span class="mnavlab">Notas</span></button><button class="navbtn" data-nav="buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="mnavlab">Buscar</span></button><button class="navbtn" data-nav="biblioteca"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="mnavlab">Biblioteca</span></button><button class="navbtn" data-nav="ajustes"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg><span class="mnavlab">Ajustes</span></button><button id="mcreate-btn" aria-label="Nova nota. Segurar para mais opções" title="Toque: nova nota · Segurar: mais opções"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav><button id="fab" aria-label="Nova nota" hidden>+</button>
+<section id="mhome" aria-label="Mesa"></section>
 <section id="msrch" aria-label="Buscar"><h1>Buscar</h1><p class="msub">Em títulos, texto, tags e pastas</p><label class="mfield"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mq" type="search" placeholder="Buscar nas suas notas" autocomplete="off"></label><div class="mchips" id="mqchips"></div><div class="mres" id="mres"></div></section>
 <section id="mlib" aria-label="Biblioteca"><h1 id="mlib-t">Biblioteca</h1><p class="msub" id="mlib-sub">Pastas, tags e coleções num lugar só</p><label class="mfield"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mlib-q" type="search" placeholder="Buscar pastas e tags" autocomplete="off"></label><div class="mlib-scroll" id="mlib-body"></div></section>
 <div id="mcreate" class="mdl sht" hidden><div class="mdb" role="dialog" aria-label="Criar"><div class="shh"><button class="shx" data-mcx aria-label="Fechar">×</button><b>Criar</b><span></span></div><div class="create-grid"><button class="create-opt" data-create="nota"><svg viewBox="0 0 24 24"><path d="M6 3.5h9L19 7v13.5H6Z"/><path d="M9 9h6M9 13h6"/></svg><strong>Nota</strong><small>Texto, com o cursor pronto</small></button><button class="create-opt" data-create="audio"><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><strong>Nota de áudio</strong><small>Gravar e guardar na nota</small></button><button class="create-opt" data-create="desenho"><svg viewBox="0 0 24 24"><path d="m14.5 4.5 5 5L8 21H3v-5Z"/><path d="m12.5 6.5 5 5"/></svg><strong>Desenho</strong><small>Rabiscar à mão livre</small></button><button class="create-opt" data-create="pdf"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 16v4.5h16V16"/></svg><strong>Abrir PDF</strong><small>Importar e anotar por cima</small></button></div></div></div>
@@ -1855,7 +1886,6 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
   <button class="ib" id="mb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="tt"><textarea id="ti" rows="1" aria-label="Título da nota" placeholder="Título"></textarea><div class="sub"><select id="fs" aria-label="Pasta da nota"></select><button id="fv" class="fvb" title="Favorito" aria-label="Favorito">☆</button><button id="cvb" class="cvbtn" data-pop="cvp">+ Capa</button><span id="st"></span></div></div>
   <div class="grp">
-   <span class="seg2"><button data-m="split" title="Escrever em Markdown com a visualização ao lado">Markdown</button><button data-m="view" title="Escrever sem ver o Markdown">Escrita</button><button data-m="read" title="Somente leitura: clique em links e pastas">Leitura</button></span>
    <div class="mw"><button class="ib" data-pop="im" title="Inserir" aria-label="Inserir"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><div class="pop" id="im" hidden><button id="ad">Desenho</button><button id="at2">Tabela</button><button id="at">Anexar imagem, áudio ou PDF</button><button id="aun">Imagem do Unsplash</button></div></div>
    <button class="ib wide" id="rc">Gravar</button>
    <div class="mw"><button class="ib" data-pop="mm" title="Configurações da nota" aria-label="Configurações da nota"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="pop" id="mm" hidden>
@@ -3088,7 +3118,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 
 /* >>> web/js/03-i18n-fs-and-boot.js */
 /*I18N-START*/
-const EN={"Notas": "Notes", "Aparência": "Appearance", "Pasta de notas": "Notes folder", "Nova nota": "New note", "Buscar (ex.: reunião #urgente pasta:Projetos)": "Search (e.g. meeting #urgente folder:Projects)", "Recentes": "Recent", "Pastas inteligentes": "Smart folders", "Pastas": "Folders", "+ Nova pasta (ex.: Estudo/Tech) e Enter": "+ New folder (e.g. Study/Tech) and Enter", "Título da nota": "Note title", "Título": "Title", "Pasta da nota": "Note folder", "Dividir": "Split", "Modo leitura": "Reading mode", "Ler e editar sem ver o Markdown": "Read and edit without seeing Markdown", "Inserir": "Insert", "Desenho": "Drawing", "Anexar imagem, áudio ou PDF": "Attach image, audio or PDF", "Gravar": "Record", "Mais": "More", "Copiar Markdown": "Copy Markdown", "Exportar": "Export", "Página web (.html)": "Web page (.html)", "Texto (.txt)": "Text (.txt)", "Excluir": "Delete", "Confirmar?": "Confirm?", "Exportado": "Exported", "Não foi possível exportar": "Could not export", "Copiado": "Copied", "copiar": "copy", "Idioma": "Language", "Tema": "Theme", "Claro": "Light", "Escuro": "Dark", "Modo transparência (vidro)": "Transparency mode (glass)", "Transparência": "Transparency", "Fundo": "Background", "Mar": "Sea", "Grafite": "Graphite", "Janela transparente (app desktop)": "Transparent window (desktop app)", "Tamanho do texto": "Text size", "Negrito": "Bold", "Itálico": "Italic", "Riscado": "Strikethrough", "Marca-texto": "Highlighter", "Marca": "Mark", "Código": "Code", "Título 1": "Heading 1", "Título 2": "Heading 2", "Título 3": "Heading 3", "Lista": "List", "Tarefa": "Task", "Citação": "Quote", "Link para nota": "Note link", "Texto simples": "Plain text", "Todas as notas": "All notes", "Últimos 7 dias": "Last 7 days", "Tarefas pendentes": "Open tasks", "Raiz": "Root", "Nova nota aqui": "New note here", "Salvar como pasta inteligente": "Save as smart folder", "Nome para salvar a busca": "Name to save the search", "Excluir pasta inteligente": "Delete smart folder", "Nenhuma nota aqui. Use “Nova nota aqui” para criar a primeira.": "No notes here. Use “New note here” to create the first one.", "Metadados (YAML)": "Metadata (YAML)", "Relações": "Relations", "Citada por": "Cited by", "Nenhuma nota cita esta ainda.": "No note cites this one yet.", "Pasta": "Folder", "Caneta": "Pen", "Borracha": "Eraser", "Laço": "Lasso", "Desfazer": "Undo", "Limpar": "Clear", "Pontilhado": "Dotted", "Quadriculado": "Grid", "Pautado": "Ruled", "Liso": "Plain", "Grifar": "Highlight line", "Dedo: rolar": "Finger: scroll", "Dedo: anotar": "Finger: draw", "Cor": "Color", "Sem suporte": "Not supported", "Microfone indisponível": "Microphone unavailable", "Falhou ao salvar": "Failed to save", "Falhou": "Failed", "Anexar": "Attach", "Carregando PDF…": "Loading PDF…", "Erro ao gravar na pasta": "Error writing to folder", "Salvo": "Saved", "Armazenamento": "Storage", "Notas guardadas no navegador.": "Notes are stored in the browser.", "Escolher pasta…": "Choose folder…", "Trocar pasta…": "Change folder…", "Desconectar": "Disconnect", "Reconectar": "Reconnect", "Reconectar pasta": "Reconnect folder", "Pasta conectada": "Connected folder", "Pasta atual": "Current folder", "Usar esta pasta": "Use this folder", "Restaurar padrão": "Restore default", "As notas são arquivos .md nesta pasta; mídias ficam em assets/.": "Notes are .md files in this folder; media goes in assets/.", "Funciona no Chrome ou Edge no computador. Se a pasta estiver vazia, as notas atuais são copiadas para ela; se tiver arquivos .md, eles são carregados.": "Works in Chrome or Edge on desktop. If the folder is empty, your current notes are copied into it; if it has .md files, they are loaded.", "O app recarrega ao trocar de pasta.": "The app reloads when you change folders.", "Autorize o acesso à pasta para continuar.": "Grant access to the folder to continue.", "Seu navegador ou este ambiente não permite acessar pastas. Use o Chrome/Edge no computador ou o app desktop.": "Your browser or this environment does not allow folder access. Use Chrome/Edge on desktop or the desktop app."};
+const EN={"Texto rico":"Rich text","Tarefa":"Task","Notas": "Notes", "Aparência": "Appearance", "Pasta de notas": "Notes folder", "Nova nota": "New note", "Buscar (ex.: reunião #urgente pasta:Projetos)": "Search (e.g. meeting #urgente folder:Projects)", "Recentes": "Recent", "Pastas inteligentes": "Smart folders", "Pastas": "Folders", "+ Nova pasta (ex.: Estudo/Tech) e Enter": "+ New folder (e.g. Study/Tech) and Enter", "Título da nota": "Note title", "Título": "Title", "Pasta da nota": "Note folder", "Dividir": "Split", "Modo leitura": "Reading mode", "Ler e editar sem ver o Markdown": "Read and edit without seeing Markdown", "Inserir": "Insert", "Desenho": "Drawing", "Anexar imagem, áudio ou PDF": "Attach image, audio or PDF", "Gravar": "Record", "Mais": "More", "Copiar Markdown": "Copy Markdown", "Exportar": "Export", "Página web (.html)": "Web page (.html)", "Texto (.txt)": "Text (.txt)", "Excluir": "Delete", "Confirmar?": "Confirm?", "Exportado": "Exported", "Não foi possível exportar": "Could not export", "Copiado": "Copied", "copiar": "copy", "Idioma": "Language", "Tema": "Theme", "Claro": "Light", "Escuro": "Dark", "Modo transparência (vidro)": "Transparency mode (glass)", "Transparência": "Transparency", "Fundo": "Background", "Mar": "Sea", "Grafite": "Graphite", "Janela transparente (app desktop)": "Transparent window (desktop app)", "Tamanho do texto": "Text size", "Negrito": "Bold", "Itálico": "Italic", "Riscado": "Strikethrough", "Marca-texto": "Highlighter", "Marca": "Mark", "Código": "Code", "Título 1": "Heading 1", "Título 2": "Heading 2", "Título 3": "Heading 3", "Lista": "List", "Tarefa": "Task", "Citação": "Quote", "Link para nota": "Note link", "Texto simples": "Plain text", "Todas as notas": "All notes", "Últimos 7 dias": "Last 7 days", "Tarefas pendentes": "Open tasks", "Raiz": "Root", "Nova nota aqui": "New note here", "Salvar como pasta inteligente": "Save as smart folder", "Nome para salvar a busca": "Name to save the search", "Excluir pasta inteligente": "Delete smart folder", "Nenhuma nota aqui. Use “Nova nota aqui” para criar a primeira.": "No notes here. Use “New note here” to create the first one.", "Metadados (YAML)": "Metadata (YAML)", "Relações": "Relations", "Citada por": "Cited by", "Nenhuma nota cita esta ainda.": "No note cites this one yet.", "Pasta": "Folder", "Caneta": "Pen", "Borracha": "Eraser", "Laço": "Lasso", "Desfazer": "Undo", "Limpar": "Clear", "Pontilhado": "Dotted", "Quadriculado": "Grid", "Pautado": "Ruled", "Liso": "Plain", "Grifar": "Highlight line", "Dedo: rolar": "Finger: scroll", "Dedo: anotar": "Finger: draw", "Cor": "Color", "Sem suporte": "Not supported", "Microfone indisponível": "Microphone unavailable", "Falhou ao salvar": "Failed to save", "Falhou": "Failed", "Anexar": "Attach", "Carregando PDF…": "Loading PDF…", "Erro ao gravar na pasta": "Error writing to folder", "Salvo": "Saved", "Armazenamento": "Storage", "Notas guardadas no navegador.": "Notes are stored in the browser.", "Escolher pasta…": "Choose folder…", "Trocar pasta…": "Change folder…", "Desconectar": "Disconnect", "Reconectar": "Reconnect", "Reconectar pasta": "Reconnect folder", "Pasta conectada": "Connected folder", "Pasta atual": "Current folder", "Usar esta pasta": "Use this folder", "Restaurar padrão": "Restore default", "As notas são arquivos .md nesta pasta; mídias ficam em assets/.": "Notes are .md files in this folder; media goes in assets/.", "Funciona no Chrome ou Edge no computador. Se a pasta estiver vazia, as notas atuais são copiadas para ela; se tiver arquivos .md, eles são carregados.": "Works in Chrome or Edge on desktop. If the folder is empty, your current notes are copied into it; if it has .md files, they are loaded.", "O app recarrega ao trocar de pasta.": "The app reloads when you change folders.", "Autorize o acesso à pasta para continuar.": "Grant access to the folder to continue.", "Seu navegador ou este ambiente não permite acessar pastas. Use o Chrome/Edge no computador ou o app desktop.": "Your browser or this environment does not allow folder access. Use Chrome/Edge on desktop or the desktop app."};
 const ENR=[[/^Busca: (.*)$/,'Search: $1'],[/^Salvo (.*)$/,'Saved $1'],[/^(\d+) notas?$/,'$1 notes'],[/^Raiz · (.*)$/,'Root · $1'],[/^Incorporação ignorada para evitar ciclo: (.*)$/,'Embed skipped to avoid a loop: $1'],[/^Não foi possível abrir o PDF aqui \((.*)\)\. Se for restrição do ambiente, a versão Tauri roda o PDF\.js localmente\.$/,'Could not open the PDF here ($1). If this is an environment restriction, the Tauri version runs PDF.js locally.']];
 function tr(x){const t=x.trim();if(!t)return null;let r=EN[t];if(r===undefined)for(const[re,y]of ENR)if(re.test(t)){r=t.replace(re,y);break}return r===undefined?null:x.replace(t,()=>r)}
 const CH='#rel,.fm,.dt,.pv2,.eh,.emb>p,.dw,.pdfb';
@@ -3217,7 +3247,7 @@ async function boot(){
   S.notes.filter((n,k)=>!v.notes[k].id).forEach(persist);if(!S.notes.length){seed();S.notes.forEach(persist)}}catch(e){console.error(e);load()}}else load();
  curId=S.notes[0].id;
  let mm='view';try{const sv=localStorage.getItem('ln:mode');if(['split','view','read'].includes(sv))mm=sv}catch(e){}document.body.dataset.m=mm;
- document.querySelector('#bar [data-m="'+mm+'"]').classList.add('on');
+ const _mb=document.querySelector('#bar [data-m="'+mm+'"]');if(_mb)_mb.classList.add('on');
  go({t:'n'})}
 /*NEW5-START*/
 /* ajudantes */
@@ -4228,7 +4258,7 @@ function inlineDecos(view){const st=view.state,doc=st.doc,b=new C.RangeSetBuilde
  for(const{from,to}of view.visibleRanges){
   let ln=doc.lineAt(from);
   while(true){const tx=ln.text,act=lineActive(st,ln);let m;
-   if(m=tx.match(/^(#{1,6})\s/)){add(ln.from,ln.from,C.Decoration.line({class:'cm-line-h cm-h'+m[1].length}));if(lp&&!act)hide(ln.from,ln.from+m[0].length)}
+   if(m=tx.match(/^(#{1,6})\s/)){const dupT=lp&&ln.number<=3&&m[1].length===1&&typeof cur==='function'&&cur()&&tx.slice(m[0].length).trim().toLowerCase()===(cur().title||'').trim().toLowerCase();if(dupT&&!act)add(ln.from,ln.to,C.Decoration.replace({}));else{add(ln.from,ln.from,C.Decoration.line({class:'cm-line-h cm-h'+m[1].length}));if(lp&&!act)hide(ln.from,ln.from+m[0].length)}}
    if(m=tx.match(/^>\s?\[!(\w+)((?:\|[^\]\n]*)?)\]([+-]?)\s*(.*)$/)){const ty=m[1].toLowerCase(),cmeta=coMeta(m[2]),cst=coStyle(cmeta);let k=ln.number+1;while(k<=doc.lines&&/^>/.test(doc.line(k).text))k++;const one=k===ln.number+1;add(ln.from,ln.from,C.Decoration.line({class:'cm-co cm-co-h cm-co-'+ty+(one?' cm-co-z':''),attributes:cst?{style:cst}:{}}));if(lp&&!act){add(ln.from,ln.from+tx.indexOf(']')+1+m[3].length,C.Decoration.replace({widget:new InlW('<i class="cm-coi">'+esc(cmeta.icon||CALLI[ty]||'✎')+'</i>'+(m[4]?'':'<span class="cm-con">'+esc(coName(ty))+'</span>'),'co'+ty+m[2]+(m[4]?1:0))}))}add(ln.to,ln.to,C.Decoration.widget({widget:new CoMenuW(),side:1}));
     k=ln.number+1;while(k<=doc.lines&&/^>/.test(doc.line(k).text)){const l2=doc.line(k);const last=!(k+1<=doc.lines&&/^>/.test(doc.line(k+1).text));add(l2.from,l2.from,C.Decoration.line({class:'cm-co cm-co-b cm-co-'+ty+(last?' cm-co-z':''),attributes:cst?{style:cst}:{}}));if(lp&&!lineActive(st,l2))hide(l2.from,l2.from+(l2.text.match(/^>\s?/)[0].length));k++}}
    else if(/^>/.test(tx)&&!(ln.number>1&&/^>/.test(doc.line(ln.number-1).text)&&cmCallStart(doc,ln.number))){add(ln.from,ln.from,C.Decoration.line({class:'cm-bq'}));if(lp&&!act)hide(ln.from,ln.from+(tx.match(/^>\s?/)[0].length))}
@@ -4431,7 +4461,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  addEventListener('keydown',e=>{if(e.key==='Escape'&&sb.classList.contains('open'))sb.classList.remove('open')});sync()})();
 
 /* NEW12: modos de edição como no Joplin (chave Markdown/Texto rico, layout Editor/Dividido/Visualização) + botão Leitura */
-(function(){const B=document.body,grp=document.querySelector('#bar .grp'),seg=document.querySelector('#bar .seg2');if(!grp||!seg)return;seg.style.display='none';
+(function(){const B=document.body,grp=document.querySelector('#bar .grp'),seg=document.querySelector('#bar .seg2');if(!grp)return;if(seg)seg.style.display='none';
  const ic={md:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6 15V9l2.5 3L11 9v6M15.5 9v6M13.5 13l2 2 2-2"/></svg>',
   rt:'<svg viewBox="0 0 24 24"><path d="M4 7V5h11v2M9.5 5v14M7.5 19h4M14 12h6M17 12v7M15.5 19h3"/></svg>',
   ed:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h10M7 12h10M7 15h6"/></svg>',
@@ -4441,7 +4471,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const w=document.createElement('span');w.className='jmode';
  w.innerHTML='<span class="jsw" role="group" aria-label="Editor"><button data-jm="md" title="Editor Markdown">'+ic.md+'<span>Markdown</span></button><button data-jm="rt" title="Editor de texto rico (escrita)">'+ic.rt+'<span>Texto rico</span></button></span>'+
   '<button class="jbtn" id="jly" title="Alternar layout do editor"></button><button class="jbtn" id="jrd" title="Modo leitura">'+ic.rd+'<span>Leitura</span></button>';
- seg.after(w);
+ (seg||grp).appendChild(w);
  const g=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},p=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  let LAST=g('ln:jlast','view');if(!['split','view'].includes(LAST))LAST='view';
  const setM=m=>{B.dataset.m=m;modeChanged()};
@@ -7577,7 +7607,7 @@ boot();
   localizeChrome();
  }
  function localizeChrome(){
-  const labs={notas:T('Notas','Notes'),buscar:T('Buscar','Search'),
+  const labs={mesa:T('Mesa','Desk'),notas:T('Notas','Notes'),buscar:T('Buscar','Search'),
    biblioteca:T('Biblioteca','Library'),ajustes:T('Ajustes','Settings')};
   document.querySelectorAll('#tbr .navbtn').forEach(b=>{
    const sp=b.querySelector('.mnavlab');if(sp)sp.textContent=labs[b.dataset.nav]||sp.textContent});
@@ -7643,7 +7673,7 @@ boot();
  /* ---------- navegação inferior ---------- */
  const tb=$q('#tbr'),ind=$q('#nav-ind');
  const navBtns=()=>[...tb.querySelectorAll('.navbtn')];
- let curNav='notas',navBeforeSettings='notas',lastList={t:'all'};
+ let curNav='mesa',navBeforeSettings='notas',lastList={t:'all'};
  function moveInd(){
   if(!tb||!ind)return;
   const b=tb.querySelector('.navbtn.on')||navBtns()[0];if(!b)return;
@@ -7657,16 +7687,19 @@ boot();
   requestAnimationFrame(moveInd);setTimeout(moveInd,60);
  }
  function closeSettings(){const m=$q('#stm');if(m)m.hidden=true;B.classList.remove('mset')}
- function clearScreens(){B.classList.remove('msrch','mlib')}
+ function clearScreens(){B.classList.remove('msrch','mlib','mhome')}
  function activate(name){
   if(!mobile())return;
-  if(name==='notas'){clearScreens();closeSettings();
+  if(name==='mesa'){clearScreens();closeSettings();
+   B.classList.add('mhome');reflect('mesa');
+   if(typeof renderMesaHome==='function')renderMesaHome()}
+  else if(name==='notas'){clearScreens();closeSettings();
    const sb=$q('#sb');if(sb)sb.classList.remove('open');
    reflect('notas');go({t:'all'})}
-  else if(name==='buscar'){B.classList.remove('mlib');closeSettings();
+  else if(name==='buscar'){B.classList.remove('mlib','mhome');closeSettings();
    B.classList.add('msrch');reflect('buscar');renderSearch();
    setTimeout(()=>{const i=$q('#mq');if(i)i.focus()},80)}
-  else if(name==='biblioteca'){B.classList.remove('msrch');closeSettings();
+  else if(name==='biblioteca'){B.classList.remove('msrch','mhome');closeSettings();
    const sbEl=$q('#sb');if(sbEl)sbEl.classList.remove('open');
    B.classList.add('mlib');reflect('biblioteca');renderLibrary()}
   else if(name==='ajustes'){
@@ -7736,7 +7769,7 @@ boot();
  const _go=go;
  go=function(v){const r=_go.apply(this,arguments);
   if(v&&['all','f','s','q','d','tr'].includes(v.t))lastList=v;
-  if(mobile()){B.classList.remove('mlib');
+  if(mobile()){B.classList.remove('mlib','mhome');
    if(v&&v.t==='n'){B.classList.remove('msrch');reflect('notas')}
    else if(curNav==='biblioteca')reflect('notas')}
   setTimeout(moveInd,30);return r};
@@ -8302,7 +8335,10 @@ boot();
     .map(t=>({date:t.date,time:t.time,txt:t.txt,n:t.n,kind:'task',i:t.i}))
   ].sort(byWhen);
   const rest=allTasks.filter(t=>t.date!==today&&t.date!==tomorrow);
-  if(!agenda.length&&!rest.length)return '';
+  const hr=new Date().getHours();
+  const greet=hr<12?T('Bom dia','Good morning'):hr<19?T('Boa tarde','Good afternoon'):T('Boa noite','Good evening');
+  const dateStr=new Date().toLocaleDateString(en()?'en-US':'pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const recents=[...S.notes].filter(n=>!n.trash).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,4);
   const groups=[];const byNote=new Map();
   rest.forEach(t=>{if(!byNote.has(t.n.id)){const g={n:t.n,tasks:[]};
     byNote.set(t.n.id,g);groups.push(g)}byNote.get(t.n.id).tasks.push(t)});
@@ -8312,8 +8348,17 @@ boot();
   const shownCount=shown.reduce((a,g)=>a+g.tasks.length,0);
   const agendaShown=mesaAll?agenda:agenda.slice(0,4);
   const hidden=(agenda.length-agendaShown.length)+(rest.length-shownCount);
-  let h='<section class="mmesa" aria-label="'+T('A sua mesa','Your desk')+'">'
-   +'<h2>'+T('A sua mesa','Your desk')+'</h2>';
+  let h='<div class="mhome-in"><p class="mhome-date">'+esc(dateStr)+'</p>'
+   +'<h1 class="mhome-h">'+greet+'</h1>'
+   +'<div class="mhome-quick"><input id="mhome-q" type="text" placeholder="'
+   +T('Captura rápida…','Quick capture…')+'" aria-label="'+T('Captura rápida','Quick capture')+'">'
+   +'<button data-mhome-add aria-label="'+T('Guardar captura','Save capture')+'">+</button></div>'
+   +(recents.length?'<h3 class="mmesa-sub">'+T('Continuar de onde parou','Pick up where you left off')+'</h3>'
+     +'<div class="mmesa-card">'+recents.map(n=>'<button class="mhome-rec" data-mmesa-open="'+n.id+'"><b>'
+       +esc(n.title||T('Sem título','Untitled'))+'</b><small>'+esc(n.folder||T('Sem pasta','No folder'))
+       +'</small></button>').join('')+'</div>':'')
+   +'<h3 class="mmesa-sub">'+T('Agenda e tarefas','Schedule and tasks')
+   +' <button class="mhome-newtask" data-newtask="1">'+T('+ Nova tarefa','+ New task')+'</button></h3>';
   if(agendaShown.length){
    h+='<div class="mmesa-card">'+agendaShown.map(e=>
     '<div class="mmesa-ev"><span class="mmesa-when">'
@@ -8336,48 +8381,40 @@ boot();
      +g.tasks.map(t=>'<div class="mmesa-task">'
       +'<button class="mmesa-box" data-mmesa-task="'+t.n.id+'" data-mmesa-line="'+t.i
       +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
-      +'<span>'+esc(t.txt)+'</span>'+due(t)+'</div>').join('')
+      +'<span>'+esc(t.txt)+'</span>'+due(t)
+      +'<button class="mbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔔</button></div>').join('')
      +'</div>').join('');
   }
   if(hidden>0||(mesaAll&&(agenda.length>4||rest.length>5)))
    h+='<button class="mmesa-more" data-mmesa-more="1">'
     +(mesaAll?T('Ver menos','Show less')
       :T('Ver mais ','See ')+hidden+T(' na mesa',' more on your desk'))+'</button>';
-  return h+'</section>';
+  if(!agendaShown.length&&!shown.length)h+='<div class="mmesa-card mhome-empty">'+T('Nada datado por aqui. Sem pressa.','Nothing dated here. No rush.')+'</div>';
+  return h+'</div>';
  }
  let mesaSig='';
- function renderMesaMobile(){
+ function renderMesaHome(){
   if(!mobile())return;
-  const mlv=$q('#lv .mlv');if(!mlv)return;
-  /* qualquer lista de notas (Todas, pasta, inteligente, dia): voltar do
-     editor cai na última lista, que muitas vezes é uma pasta, e a Mesa
-     tem de estar lá. Busca e lixeira ficam de fora. */
-  if(!view||!['all','f','s','d'].includes(view.t)){
-   const old=mlv.querySelector('.mmesa');if(old)old.remove();mesaSig='';return}
+  const home=$q('#mhome');if(!home)return;
   const html=mesaHTML();
-  const old=mlv.querySelector('.mmesa');
-  if(!html){if(old)old.remove();mesaSig='';return}
-  if(old&&mesaSig===html)return; /* já está igual, não mexe (sem loop) */
-  if(old)old.remove();
-  mesaSig=html;
-  const anchor=mlv.querySelector('.mlc')||mlv.querySelector('h1');
-  if(anchor)anchor.insertAdjacentHTML('afterend',html);
-  else mlv.insertAdjacentHTML('afterbegin',html);
+  if(mesaSig===html&&home.innerHTML)return;
+  mesaSig=html;home.innerHTML=html;
  }
+ window.renderMesaHome=renderMesaHome;
  const lvEl=$q('#lv');
  if(lvEl){
   let mesaQueued=false;
   new MutationObserver(()=>{
    if(mesaQueued)return;mesaQueued=true;
-   requestAnimationFrame(()=>{mesaQueued=false;renderMesaMobile()});
+   requestAnimationFrame(()=>{mesaQueued=false;if(B.classList.contains('mhome'))renderMesaHome()});
   }).observe(lvEl,{childList:true,subtree:true});
   /* arranque: a lista pode já estar desenhada antes do observador */
-  renderMesaMobile();setTimeout(renderMesaMobile,400);
-  setTimeout(renderMesaMobile,1200);
-  lvEl.addEventListener('click',e=>{
+  setTimeout(()=>{if(mobile())activate('mesa')},60);
+  document.addEventListener('click',e=>{
+   if(!(e.target.closest&&e.target.closest('#mhome')))return;
    const more=e.target.closest&&e.target.closest('[data-mmesa-more]');
    if(more){e.preventDefault();e.stopPropagation();
-    mesaAll=!mesaAll;renderMesaMobile();return}
+    mesaAll=!mesaAll;mesaSig='';renderMesaHome();return}
    const box=e.target.closest&&e.target.closest('[data-mmesa-task]');
    if(box){e.preventDefault();e.stopPropagation();
     const n=S.notes.find(x=>x.id===box.dataset.mmesaTask);if(!n)return;
@@ -8386,16 +8423,26 @@ boot();
      n.body=L.join('\n');n.updated=now();
      if(typeof persistNew==='function')persistNew(n);save();
      if(typeof toast==='function')toast(T('Tarefa concluída','Task done'));
-     if(typeof mlRender==='function')mlRender();else renderMesaMobile()}
+     mesaSig='';renderMesaHome()}
     return}
    const open=e.target.closest&&e.target.closest('[data-mmesa-open]');
    if(open){e.preventDefault();e.stopPropagation();openId(open.dataset.mmesaOpen)}
   },true);
  }
 
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-mhome-add]');if(!b)return;
+  const inp=$q('#mhome-q');const txt=inp&&inp.value.trim();if(!txt)return;
+  const n=mk(txt.split('\n')[0].slice(0,80),'',txt);S.notes.unshift(n);save();
+  inp.value='';mesaSig='';renderMesaHome();
+  if(typeof toast==='function')toast(T('Captura guardada','Capture saved'));
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.target.id==='mhome-q'&&e.key==='Enter'){e.preventDefault();
+   const b=document.querySelector('[data-mhome-add]');if(b)b.click()}});
  /* ---------- arranque ---------- */
  applyUI();
- reflect('notas');
+ reflect(mobile()?'mesa':'notas');
  setTimeout(moveInd,250);setTimeout(moveInd,900);
 })();
 
@@ -8690,7 +8737,7 @@ try{
  const dstatus=document.createElement('div');dstatus.id='dstatus';app.appendChild(dstatus);
 
  function setView(v){
-  dview=v;B.dataset.dview=v;
+  dview=v;B.dataset.dview=v;B.classList.toggle('didxopen',idxOpen&&v==='folha');
   mn.classList.toggle('dfolha',v==='folha'||v==='foco');
   renderSidebar();renderBar();
   if(v==='mesa')renderMesa();
@@ -8809,7 +8856,7 @@ try{
      +fmtDateBR(t.date)+(t.time?' '+t.time:'')+'</b></span>'};
   const task=t=>'<div class="dtask"><button class="dbox" data-dtask="'+t.n.id+'" data-dline="'+t.i
    +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button><span>'+esc(t.txt)
-   +dueTag(t)+'</span></div>';
+   +dueTag(t)+'</span><button class="dbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>';
   const taskGroups=shownGroups.map(g=>'<section class="dtgroup">'
    +'<button class="dtgroup-t" data-dopen="'+g.n.id+'">'+esc(g.n.title||T('Sem título','Untitled'))
    +'<small>'+esc(g.n.folder||T('Sem pasta','No folder'))+'</small></button>'
@@ -8838,13 +8885,14 @@ try{
    +(recents.length?'<div class="dgrid">'+recents.map(card).join('')+'</div>'
      :'<p class="dempty">'+T('Nenhuma nota ainda. Crie a primeira acima.','No notes yet. Create the first one above.')+'</p>')
    +agendaHTML
-   +'<h2 class="dsect" id="dtasks-sect">'+T('O que você tem para fazer','What you have to do')+'</h2>'
+   +'<h2 class="dsect" id="dtasks-sect">'+T('O que você tem para fazer','What you have to do')+' <button class="dnewtask" data-newtask="1">'+T('+ Nova tarefa','+ New task')+'</button></h2>'
    +(totalDated?taskGroups
      +(totalDated>shownCount||(tasksAll&&totalDated>8)?'<button class="dmore" data-dtasksall="1">'
        +(tasksAll?T('Ver menos','Show less'):T('Ver todas as ','See all ')+totalDated+T(' tarefas com data',' dated tasks'))
        +'</button>':'')
      :'<p class="dempty">'+T('Nenhuma tarefa com data por aqui. Só tarefas datadas aparecem nesta lista: ponha 📅 e a data no item da nota, por exemplo - [ ] Imprimir extratos 📅 2026-12-26, ou peça à Inde no chat e toque no link que ela mandar.','No dated tasks here. Only dated tasks appear in this list: add 📅 and a date to the item in your note, for example - [ ] Print statements 📅 2026-12-26, or ask Inde in chat and tap the link she sends.')+'</p>')
    +'</div>';
+  if(window.taskBellPaint)setTimeout(window.taskBellPaint,30);
  }
 
  /* ---------- Folha: barra, propriedades, índice, foco ---------- */
@@ -8900,11 +8948,18 @@ try{
   const tc=taskCounts(n),tags=typeof tagsOf==='function'?tagsOf(n):[];
   const prazo=(n.props&&(n.props.prazo||n.props.deadline||n.props.date))||'';
   dprops.innerHTML=
-   '<span class="dtag">'+T('Pasta','Folder')+' <b>'+esc(n.folder||T('Sem pasta','No folder'))+'</b></span>'
+   ''
    +(tags.length?'<span class="dtag">Tags <b>'+tags.map(t=>'#'+esc(t)).join(' ')+'</b></span>':'')
    +(tc.total?'<span class="dtag">'+T('Tarefas','Tasks')+' <b>'+tc.done+' '+T('de','of')+' '+tc.total+'</b></span>':'')
    +(prazo?'<span class="dtag">'+T('Prazo','Due')+' <b>'+esc(String(prazo).slice(0,10))+'</b></span>':'')
    +'<span class="dtag">'+T('Atualizada','Updated')+' <b>'+relDate(n)+'</b></span>';
+  const pr=$q('#pr');if(pr){const ks=Object.keys(n.props||{}).filter(k=>typeof RES==='undefined'||!RES.includes(k));
+   pr.style.display=ks.length?'':'none'}
+  const dedupePv=()=>{const pv=$q('#pv');if(pv){const h1=pv.querySelector('h1');
+   if(h1){const dup=h1.textContent.trim().toLowerCase()===(n.title||'').trim().toLowerCase();
+    const sum=h1.closest('summary');
+    if(sum)sum.style.display=dup?'none':'';
+    else h1.classList.toggle('duph1',dup)}}};dedupePv();setTimeout(dedupePv,120);setTimeout(dedupePv,500);
   const hasCover=!!(n.props&&n.props.cover);
   dcover.style.display=hasCover?'none':'';
  }
@@ -8932,6 +8987,22 @@ try{
   show=function(){const r=_show.apply(this,arguments);
    if(desk()&&(dview==='folha'||dview==='foco')){renderBar();renderProps();renderIndex()}
    return r}}
+
+ /* rolagem preservada ao alternar leitura/escrita/markdown */
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#jrd,[data-jm],#jly');
+  if(!b||!desk())return;
+  const pv=$q('#pv'),v=window.cmView&&cmView();
+  const src=document.body.dataset.m==='read'?pv:(v&&v.scrollDOM);
+  if(!src)return;
+  const max=src.scrollHeight-src.clientHeight;
+  const ratio=max>0?src.scrollTop/max:0;
+  setTimeout(()=>{
+   const dst=document.body.dataset.m==='read'?pv:(window.cmView&&cmView()&&cmView().scrollDOM);
+   if(dst){const m2=dst.scrollHeight-dst.clientHeight;
+    if(m2>0)dst.scrollTop=ratio*m2}
+  },90);
+ },true);
 
  /* ---------- ações ---------- */
  function create(kind){
@@ -9004,7 +9075,7 @@ try{
   if(t.closest('[data-dtasksall]')){tasksAll=!tasksAll;renderMesa();return}
   if(t.closest('[data-didxbtn]')){idxOpen=!idxOpen;
    try{localStorage.setItem('ln:didx',idxOpen?'1':'0')}catch(x){}
-   didx.classList.toggle('open',idxOpen);renderBar();return}
+   didx.classList.toggle('open',idxOpen);B.classList.toggle('didxopen',idxOpen&&dview==='folha');renderBar();return}
   if(t.closest('[data-dfocus]')){
    setView(dview==='foco'?'folha':'foco');return}
   if(a=t.closest('[data-dhead]')){
@@ -9036,7 +9107,7 @@ try{
   else if(mod&&e.key==='.'){e.preventDefault();
    if(dview==='folha'){idxOpen=!idxOpen;
      try{localStorage.setItem('ln:didx',idxOpen?'1':'0')}catch(x){}
-     didx.classList.toggle('open',idxOpen);renderBar()}}
+     didx.classList.toggle('open',idxOpen);B.classList.toggle('didxopen',idxOpen&&dview==='folha');renderBar()}}
   else if(e.key==='Escape'&&dview==='foco'){setView('folha')}
  });
 
@@ -9063,6 +9134,214 @@ try{
   }else if(tries>60){clearInterval(bootWait);syncLayout()}
  },100);
  syncLayout();
+})();
+
+/* >>> web/js/17-task-notifications.js */
+/* Tarefas datadas com notificação (protótipo aprovado 22/12/2026).
+   O tauri-plugin-notification oficial suporta botões de ação no Android
+   via registerActionTypes + onAction (actionPerformed): Concluir marca a
+   caixinha na nota de origem, Adiar 1h reagenda só o aviso. O toque na
+   notificação abre a nota. Sem hora, avisa às 9h se o sino estiver ligado.
+   Preferências por tarefa em ln:taskbell; ids determinísticos, sem duplicar. */
+(function(){
+ const en=()=>typeof UI!=='undefined'&&UI.lang==='en';
+ const T=(pt,e)=>en()?e:pt;
+ const ANDR=/Android/i.test(navigator.userAgent)&&typeof AT!=='undefined'&&!!AT;
+ let PREF={};try{PREF=JSON.parse(localStorage.getItem('ln:taskbell')||'{}')}catch(e){}
+ const prefSave=()=>{try{localStorage.setItem('ln:taskbell',JSON.stringify(PREF))}catch(e){}};
+ const validIso=iso=>{const d=new Date(iso+'T12:00:00');
+  return !isNaN(d)&&d.toISOString().slice(0,10)===iso};
+ function tasks(){
+  const out=[];
+  (typeof S!=='undefined'?S.notes:[]).forEach(n=>{
+   if(n.trash)return;
+   String(n.body||'').split('\n').forEach((l,i)=>{
+    const m=l.match(/^\s*[-*]\s\[ \]\s*(.+)$/);if(!m)return;
+    const dm=m[1].match(/(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/);
+    if(!dm||!validIso(dm[1]))return;
+    const txt=m[1].replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'')
+     .replace(/\s+/g,' ').trim();
+    out.push({n,i,txt,date:dm[1],time:dm[2]||'',line:l});
+   })});
+  return out;
+ }
+ const keyOf=t=>t.n.id+'|'+t.txt+'|'+t.date+'|'+t.time;
+ const idOf=k=>{let h=5381;for(let i=0;i<k.length;i++)h=((h<<5)+h+k.charCodeAt(i))>>>0;
+  return 100000000+(h%1900000000)};
+ const whenOf=(t,lead)=>{
+  const base=new Date(t.date+'T'+(t.time?t.time.padStart(5,'0'):'09:00')+':00');
+  return base.getTime()-(lead||0)*60000;
+ };
+ async function notify(t,at){
+  if(!ANDR)return false;
+  try{
+   await AT.invoke('plugin:notification|notify',{options:{
+    id:idOf(keyOf(t)),
+    title:'🔔 '+t.txt,
+    body:(t.n.title||'')+(t.time?' · '+t.time:''),
+    schedule:{at:{date:new Date(at).toISOString(),repeating:false,allowWhileIdle:true}},
+    actionTypeId:'task-actions',
+    extra:{taskKey:keyOf(t),noteId:t.n.id},
+    autoCancel:true}});
+   return true;
+  }catch(e){console.error('task notify',e);return false}
+ }
+ async function cancelId(id){
+  if(!ANDR)return;
+  try{await AT.invoke('plugin:notification|cancel',{notifications:[id]})}catch(e){}
+ }
+ let lastSig='';
+ async function sync(){
+  const now=Date.now(),want=new Map();
+  tasks().forEach(t=>{
+   const p=PREF[keyOf(t)];
+   if(!p||!p.on)return;
+   const at=p.snooze&&p.snooze>now?p.snooze:whenOf(t,p.lead);
+   if(at>now+3000)want.set(idOf(keyOf(t)),{t,at});
+  });
+  const sig=[...want.entries()].map(([id,v])=>id+':'+v.at).sort().join(',');
+  /* cancela ids que já não queremos (concluída, apagada, sino desligado) */
+  let known=[];try{known=JSON.parse(localStorage.getItem('ln:taskbell-ids')||'[]')}catch(e){}
+  for(const id of known)if(!want.has(id))await cancelId(id);
+  if(sig!==lastSig){
+   for(const {t,at} of want.values())await notify(t,at);
+   lastSig=sig;
+  }
+  try{localStorage.setItem('ln:taskbell-ids',JSON.stringify([...want.keys()]))}catch(e){}
+  paintBells();
+  return want;
+ }
+ function paintBells(){
+  document.querySelectorAll('[data-tbell]').forEach(b=>{
+   const [nid,line,date,time]=b.dataset.tbell.split('|');
+   const t=tasks().find(x=>x.n.id===nid&&x.i===+line);
+   const on=t&&PREF[keyOf(t)]&&PREF[keyOf(t)].on;
+   b.classList.toggle('on',!!on);
+   b.textContent=on?'🔔':'🔕';
+  });
+ }
+ window.taskBellSync=sync;window.taskBellPaint=paintBells;
+ window.taskBellTasks=tasks;window.taskBellWhen=whenOf;window.taskBellKey=keyOf;
+
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest&&e.target.closest('[data-tbell]');
+  if(b){
+   e.preventDefault();e.stopPropagation();
+   const [nid,line]=b.dataset.tbell.split('|');
+   const t=tasks().find(x=>x.n.id===nid&&x.i===+line);
+   if(!t)return;
+   const k=keyOf(t),p=PREF[k]||{on:false,lead:0};
+   p.on=!p.on;delete p.snooze;PREF[k]=p;prefSave();
+   if(p.on&&typeof lembPerm==='function')await lembPerm();
+   await sync();
+   if(typeof toast==='function')toast(p.on
+    ?T('Aviso ligado para esta tarefa','Notification on for this task')
+    :T('Aviso desligado','Notification off'));
+   return;
+  }
+  const nt=e.target.closest&&e.target.closest('[data-newtask]');
+  if(nt){e.preventDefault();e.stopPropagation();taskForm()}
+ },true);
+
+ function taskForm(){
+  const notes=S.notes.filter(n=>!n.trash);
+  const today=new Date().toISOString().slice(0,10);
+  const opts=notes.map(n=>'<option value="'+n.id+'">'+esc(n.title||T('Sem título','Untitled'))+'</option>').join('');
+  modal('taskform','<div class="teh"><b>'+T('Nova tarefa','New task')
+   +'</b><button data-tfx aria-label="'+T('Fechar','Close')+'">×</button></div>'
+   +'<label class="kbf">'+T('Tarefa','Task')+'<input id="tf-title" type="text" placeholder="'
+   +T('O que precisa fazer?','What needs doing?')+'"></label>'
+   +'<div class="remc"><input type="date" id="tf-date" value="'+today+'">'
+   +'<input type="time" id="tf-time"></div>'
+   +'<label class="kbf">'+T('Avisar','Notify')
+   +'<select id="tf-lead"><option value="0">'+T('Na hora','At the time')+'</option>'
+   +'<option value="60">'+T('1 hora antes','1 hour before')+'</option>'
+   +'<option value="1440">'+T('1 dia antes','1 day before')+'</option>'
+   +'<option value="-1">'+T('Não avisar','Do not notify')+'</option></select></label>'
+   +'<label class="kbf">'+T('Nota onde mora','Note it lives in')
+   +'<select id="tf-note">'+opts+'</select></label>'
+   +'<div class="remc"><button id="tf-ok" class="pri">'+T('Criar tarefa','Create task')+'</button></div>'
+   +'<small class="mu">'+T('Sem hora, o aviso chega às 9h. A tarefa fica como caixinha datada na nota escolhida.',
+     'Without a time, the notification arrives at 9am. The task lives as a dated checkbox in the chosen note.')+'</small>');
+  setTimeout(()=>{const i=document.querySelector('#tf-title');i&&i.focus()},40);
+ }
+ document.addEventListener('click',async e=>{
+  if(e.target.closest&&e.target.closest('[data-tfx]')){
+   const m=document.querySelector('#taskform');if(m)m.hidden=true;return}
+  if(e.target.id!=='tf-ok')return;
+  const title=document.querySelector('#tf-title').value.trim();
+  const date=document.querySelector('#tf-date').value;
+  const time=document.querySelector('#tf-time').value;
+  const lead=+document.querySelector('#tf-lead').value;
+  const n=S.notes.find(x=>x.id===document.querySelector('#tf-note').value);
+  if(!title||!validIso(date)||!n){toast(T('Dê um título e uma data válida','Add a title and a valid date'));return}
+  const line='- [ ] '+title+' 📅 '+date+(time?' '+time:'');
+  n.body=(n.body?n.body.replace(/\s+$/,'')+'\n':'')+line+'\n';
+  n.updated=now();
+  if(typeof persistNew==='function')persistNew(n);
+  save();
+  if(lead>=0){
+   const t={n,txt:title,date,time};
+   PREF[keyOf(t)]={on:true,lead};prefSave();
+   if(typeof lembPerm==='function')await lembPerm();
+  }
+  document.querySelector('#taskform').hidden=true;
+  await sync();
+  if(typeof renderMesaHome==='function'){window.mesaSig='';renderMesaHome()}
+  if(typeof toast==='function')toast(T('Tarefa criada','Task created'));
+ },true);
+
+ async function completeByKey(k){
+  const t=tasks().find(x=>keyOf(x)===k);
+  if(!t)return false;
+  const L=String(t.n.body||'').split('\n');
+  if(L[t.i]&&/\[ \]/.test(L[t.i])){
+   L[t.i]=L[t.i].replace('[ ]','[x]');
+   t.n.body=L.join('\n');t.n.updated=now();
+   if(typeof persistNew==='function')persistNew(t.n);
+   save();
+  }
+  delete PREF[k];prefSave();
+  await sync();
+  if(typeof toast==='function')toast(T('Tarefa concluída','Task done'));
+  return true;
+ }
+ window.taskBellComplete=completeByKey;
+
+ async function registerActions(){
+  if(!ANDR)return;
+  try{
+   await AT.invoke('plugin:notification|register_action_types',{types:[{
+    id:'task-actions',
+    actions:[
+     {id:'complete',title:T('Concluir','Complete'),foreground:true},
+     {id:'snooze',title:T('Adiar 1h','Snooze 1h'),foreground:true},
+     {id:'open',title:T('Abrir','Open'),foreground:true}
+    ]}]});
+  }catch(e){console.error('register_action_types',e)}
+  try{
+   const core=window.__TAURI__&&window.__TAURI__.core;
+   if(core&&core.addPluginListener)
+    await core.addPluginListener('notification','actionPerformed',async ev=>{
+     const extra=(ev&&ev.notification&&ev.notification.extra)||{};
+     const k=extra.taskKey;if(!k)return;
+     const act=ev.actionId||'tap';
+     if(act==='complete'){await completeByKey(k)}
+     else if(act==='snooze'){
+      const p=PREF[k]||{on:true,lead:0};
+      p.on=true;p.snooze=Date.now()+3600000;PREF[k]=p;prefSave();
+      lastSig='';await sync();
+      if(typeof toast==='function')toast(T('Adiado 1 hora','Snoozed 1 hour'));
+     }else if(extra.noteId&&typeof openId==='function'){openId(extra.noteId)}
+    });
+  }catch(e){console.error('actionPerformed',e)}
+ }
+ /* reagenda ao guardar/editar e no arranque; sem duplicar (ids fixos) */
+ const _save=typeof save==='function'?save:null;
+ if(_save)save=function(){const r=_save.apply(this,arguments);
+  setTimeout(()=>{sync();paintBells()},400);return r};
+ setTimeout(async()=>{await registerActions();await sync()},1800);
+ setInterval(()=>{sync()},5*60000);
 })();
 </script>
 </body>

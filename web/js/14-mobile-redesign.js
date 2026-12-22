@@ -41,7 +41,7 @@
   localizeChrome();
  }
  function localizeChrome(){
-  const labs={notas:T('Notas','Notes'),buscar:T('Buscar','Search'),
+  const labs={mesa:T('Mesa','Desk'),notas:T('Notas','Notes'),buscar:T('Buscar','Search'),
    biblioteca:T('Biblioteca','Library'),ajustes:T('Ajustes','Settings')};
   document.querySelectorAll('#tbr .navbtn').forEach(b=>{
    const sp=b.querySelector('.mnavlab');if(sp)sp.textContent=labs[b.dataset.nav]||sp.textContent});
@@ -107,7 +107,7 @@
  /* ---------- navegação inferior ---------- */
  const tb=$q('#tbr'),ind=$q('#nav-ind');
  const navBtns=()=>[...tb.querySelectorAll('.navbtn')];
- let curNav='notas',navBeforeSettings='notas',lastList={t:'all'};
+ let curNav='mesa',navBeforeSettings='notas',lastList={t:'all'};
  function moveInd(){
   if(!tb||!ind)return;
   const b=tb.querySelector('.navbtn.on')||navBtns()[0];if(!b)return;
@@ -121,16 +121,19 @@
   requestAnimationFrame(moveInd);setTimeout(moveInd,60);
  }
  function closeSettings(){const m=$q('#stm');if(m)m.hidden=true;B.classList.remove('mset')}
- function clearScreens(){B.classList.remove('msrch','mlib')}
+ function clearScreens(){B.classList.remove('msrch','mlib','mhome')}
  function activate(name){
   if(!mobile())return;
-  if(name==='notas'){clearScreens();closeSettings();
+  if(name==='mesa'){clearScreens();closeSettings();
+   B.classList.add('mhome');reflect('mesa');
+   if(typeof renderMesaHome==='function')renderMesaHome()}
+  else if(name==='notas'){clearScreens();closeSettings();
    const sb=$q('#sb');if(sb)sb.classList.remove('open');
    reflect('notas');go({t:'all'})}
-  else if(name==='buscar'){B.classList.remove('mlib');closeSettings();
+  else if(name==='buscar'){B.classList.remove('mlib','mhome');closeSettings();
    B.classList.add('msrch');reflect('buscar');renderSearch();
    setTimeout(()=>{const i=$q('#mq');if(i)i.focus()},80)}
-  else if(name==='biblioteca'){B.classList.remove('msrch');closeSettings();
+  else if(name==='biblioteca'){B.classList.remove('msrch','mhome');closeSettings();
    const sbEl=$q('#sb');if(sbEl)sbEl.classList.remove('open');
    B.classList.add('mlib');reflect('biblioteca');renderLibrary()}
   else if(name==='ajustes'){
@@ -200,7 +203,7 @@
  const _go=go;
  go=function(v){const r=_go.apply(this,arguments);
   if(v&&['all','f','s','q','d','tr'].includes(v.t))lastList=v;
-  if(mobile()){B.classList.remove('mlib');
+  if(mobile()){B.classList.remove('mlib','mhome');
    if(v&&v.t==='n'){B.classList.remove('msrch');reflect('notas')}
    else if(curNav==='biblioteca')reflect('notas')}
   setTimeout(moveInd,30);return r};
@@ -766,7 +769,10 @@
     .map(t=>({date:t.date,time:t.time,txt:t.txt,n:t.n,kind:'task',i:t.i}))
   ].sort(byWhen);
   const rest=allTasks.filter(t=>t.date!==today&&t.date!==tomorrow);
-  if(!agenda.length&&!rest.length)return '';
+  const hr=new Date().getHours();
+  const greet=hr<12?T('Bom dia','Good morning'):hr<19?T('Boa tarde','Good afternoon'):T('Boa noite','Good evening');
+  const dateStr=new Date().toLocaleDateString(en()?'en-US':'pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const recents=[...S.notes].filter(n=>!n.trash).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,4);
   const groups=[];const byNote=new Map();
   rest.forEach(t=>{if(!byNote.has(t.n.id)){const g={n:t.n,tasks:[]};
     byNote.set(t.n.id,g);groups.push(g)}byNote.get(t.n.id).tasks.push(t)});
@@ -776,8 +782,17 @@
   const shownCount=shown.reduce((a,g)=>a+g.tasks.length,0);
   const agendaShown=mesaAll?agenda:agenda.slice(0,4);
   const hidden=(agenda.length-agendaShown.length)+(rest.length-shownCount);
-  let h='<section class="mmesa" aria-label="'+T('A sua mesa','Your desk')+'">'
-   +'<h2>'+T('A sua mesa','Your desk')+'</h2>';
+  let h='<div class="mhome-in"><p class="mhome-date">'+esc(dateStr)+'</p>'
+   +'<h1 class="mhome-h">'+greet+'</h1>'
+   +'<div class="mhome-quick"><input id="mhome-q" type="text" placeholder="'
+   +T('Captura rápida…','Quick capture…')+'" aria-label="'+T('Captura rápida','Quick capture')+'">'
+   +'<button data-mhome-add aria-label="'+T('Guardar captura','Save capture')+'">+</button></div>'
+   +(recents.length?'<h3 class="mmesa-sub">'+T('Continuar de onde parou','Pick up where you left off')+'</h3>'
+     +'<div class="mmesa-card">'+recents.map(n=>'<button class="mhome-rec" data-mmesa-open="'+n.id+'"><b>'
+       +esc(n.title||T('Sem título','Untitled'))+'</b><small>'+esc(n.folder||T('Sem pasta','No folder'))
+       +'</small></button>').join('')+'</div>':'')
+   +'<h3 class="mmesa-sub">'+T('Agenda e tarefas','Schedule and tasks')
+   +' <button class="mhome-newtask" data-newtask="1">'+T('+ Nova tarefa','+ New task')+'</button></h3>';
   if(agendaShown.length){
    h+='<div class="mmesa-card">'+agendaShown.map(e=>
     '<div class="mmesa-ev"><span class="mmesa-when">'
@@ -800,48 +815,40 @@
      +g.tasks.map(t=>'<div class="mmesa-task">'
       +'<button class="mmesa-box" data-mmesa-task="'+t.n.id+'" data-mmesa-line="'+t.i
       +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
-      +'<span>'+esc(t.txt)+'</span>'+due(t)+'</div>').join('')
+      +'<span>'+esc(t.txt)+'</span>'+due(t)
+      +'<button class="mbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔔</button></div>').join('')
      +'</div>').join('');
   }
   if(hidden>0||(mesaAll&&(agenda.length>4||rest.length>5)))
    h+='<button class="mmesa-more" data-mmesa-more="1">'
     +(mesaAll?T('Ver menos','Show less')
       :T('Ver mais ','See ')+hidden+T(' na mesa',' more on your desk'))+'</button>';
-  return h+'</section>';
+  if(!agendaShown.length&&!shown.length)h+='<div class="mmesa-card mhome-empty">'+T('Nada datado por aqui. Sem pressa.','Nothing dated here. No rush.')+'</div>';
+  return h+'</div>';
  }
  let mesaSig='';
- function renderMesaMobile(){
+ function renderMesaHome(){
   if(!mobile())return;
-  const mlv=$q('#lv .mlv');if(!mlv)return;
-  /* qualquer lista de notas (Todas, pasta, inteligente, dia): voltar do
-     editor cai na última lista, que muitas vezes é uma pasta, e a Mesa
-     tem de estar lá. Busca e lixeira ficam de fora. */
-  if(!view||!['all','f','s','d'].includes(view.t)){
-   const old=mlv.querySelector('.mmesa');if(old)old.remove();mesaSig='';return}
+  const home=$q('#mhome');if(!home)return;
   const html=mesaHTML();
-  const old=mlv.querySelector('.mmesa');
-  if(!html){if(old)old.remove();mesaSig='';return}
-  if(old&&mesaSig===html)return; /* já está igual, não mexe (sem loop) */
-  if(old)old.remove();
-  mesaSig=html;
-  const anchor=mlv.querySelector('.mlc')||mlv.querySelector('h1');
-  if(anchor)anchor.insertAdjacentHTML('afterend',html);
-  else mlv.insertAdjacentHTML('afterbegin',html);
+  if(mesaSig===html&&home.innerHTML)return;
+  mesaSig=html;home.innerHTML=html;
  }
+ window.renderMesaHome=renderMesaHome;
  const lvEl=$q('#lv');
  if(lvEl){
   let mesaQueued=false;
   new MutationObserver(()=>{
    if(mesaQueued)return;mesaQueued=true;
-   requestAnimationFrame(()=>{mesaQueued=false;renderMesaMobile()});
+   requestAnimationFrame(()=>{mesaQueued=false;if(B.classList.contains('mhome'))renderMesaHome()});
   }).observe(lvEl,{childList:true,subtree:true});
   /* arranque: a lista pode já estar desenhada antes do observador */
-  renderMesaMobile();setTimeout(renderMesaMobile,400);
-  setTimeout(renderMesaMobile,1200);
-  lvEl.addEventListener('click',e=>{
+  setTimeout(()=>{if(mobile())activate('mesa')},60);
+  document.addEventListener('click',e=>{
+   if(!(e.target.closest&&e.target.closest('#mhome')))return;
    const more=e.target.closest&&e.target.closest('[data-mmesa-more]');
    if(more){e.preventDefault();e.stopPropagation();
-    mesaAll=!mesaAll;renderMesaMobile();return}
+    mesaAll=!mesaAll;mesaSig='';renderMesaHome();return}
    const box=e.target.closest&&e.target.closest('[data-mmesa-task]');
    if(box){e.preventDefault();e.stopPropagation();
     const n=S.notes.find(x=>x.id===box.dataset.mmesaTask);if(!n)return;
@@ -850,15 +857,25 @@
      n.body=L.join('\n');n.updated=now();
      if(typeof persistNew==='function')persistNew(n);save();
      if(typeof toast==='function')toast(T('Tarefa concluída','Task done'));
-     if(typeof mlRender==='function')mlRender();else renderMesaMobile()}
+     mesaSig='';renderMesaHome()}
     return}
    const open=e.target.closest&&e.target.closest('[data-mmesa-open]');
    if(open){e.preventDefault();e.stopPropagation();openId(open.dataset.mmesaOpen)}
   },true);
  }
 
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-mhome-add]');if(!b)return;
+  const inp=$q('#mhome-q');const txt=inp&&inp.value.trim();if(!txt)return;
+  const n=mk(txt.split('\n')[0].slice(0,80),'',txt);S.notes.unshift(n);save();
+  inp.value='';mesaSig='';renderMesaHome();
+  if(typeof toast==='function')toast(T('Captura guardada','Capture saved'));
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.target.id==='mhome-q'&&e.key==='Enter'){e.preventDefault();
+   const b=document.querySelector('[data-mhome-add]');if(b)b.click()}});
  /* ---------- arranque ---------- */
  applyUI();
- reflect('notas');
+ reflect(mobile()?'mesa':'notas');
  setTimeout(moveInd,250);setTimeout(moveInd,900);
 })();

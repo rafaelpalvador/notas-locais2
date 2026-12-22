@@ -162,3 +162,19 @@
  body.dlay[data-dview=foco]:not([data-m=split]) #cmw{width:min(776px,100%)!important}
  body.dlay .cm-content{box-sizing:border-box}
 }
+@media(min-width:761px){
+ /* limpeza de legado no desktop: duplicados do editor antigo saem.
+    Sumário antigo duplica o índice flutuante; backlinks duplicam as
+    notas ligadas do índice; botão Tarefa duplica as tarefas da Mesa. */
+ body.dlay #tocb,body.dlay #blb,body.dlay #tdw{display:none!important}
+ /* Markdown/layout estavam escondidos por CSS legado: voltam */
+ body.dlay .jsw [data-jm="md"],body.dlay #jly{display:inline-flex!important}
+ /* com o índice aberto, os controlos do topo não ficam por baixo dele */
+ body.dlay.didxopen #bar .grp{padding-right:318px}
+ body.dlay.didxopen #ft{padding-right:346px}
+ /* título do corpo igual ao título da nota não repete na leitura */
+ body.dlay #pv>h1.duph1{display:none}
+}
+@media(min-width:761px){.dbell{margin-left:auto;flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;width:36px;height:36px;cursor:pointer;opacity:.55}
+.dbell.on{background:var(--ac);color:var(--on-ac,#fff);opacity:1}}
+@media(min-width:761px){.dnewtask{float:right;border:0;background:var(--acs);color:var(--ac);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}}

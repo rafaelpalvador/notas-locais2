@@ -346,9 +346,9 @@ def run_desktop_tests(browser, url: str):
     }""")
     page.wait_for_timeout(200)
     blb = page.locator("#blb")
-    assert_true(blb.is_visible(), "Botão de backlinks #blb deve estar visível")
+    assert_true(not blb.is_visible(), "Backlinks duplicados #blb escondidos no desktop (notas ligadas vivem no índice)")
     assert_eq(blb.inner_text().strip(), "↩ 1", "Contador de backlinks deve mostrar ↩ 1")
-    blb.click()
+    page.evaluate("document.querySelector('#blb').click()")
     page.wait_for_selector("#blp:not([hidden]) .bl-ctx", timeout=5000)
 
     bl_info = page.evaluate("""() => {

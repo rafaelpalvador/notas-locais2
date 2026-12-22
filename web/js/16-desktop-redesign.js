@@ -61,7 +61,7 @@
  const dstatus=document.createElement('div');dstatus.id='dstatus';app.appendChild(dstatus);
 
  function setView(v){
-  dview=v;B.dataset.dview=v;
+  dview=v;B.dataset.dview=v;B.classList.toggle('didxopen',idxOpen&&v==='folha');
   mn.classList.toggle('dfolha',v==='folha'||v==='foco');
   renderSidebar();renderBar();
   if(v==='mesa')renderMesa();
@@ -180,7 +180,7 @@
      +fmtDateBR(t.date)+(t.time?' '+t.time:'')+'</b></span>'};
   const task=t=>'<div class="dtask"><button class="dbox" data-dtask="'+t.n.id+'" data-dline="'+t.i
    +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button><span>'+esc(t.txt)
-   +dueTag(t)+'</span></div>';
+   +dueTag(t)+'</span><button class="dbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>';
   const taskGroups=shownGroups.map(g=>'<section class="dtgroup">'
    +'<button class="dtgroup-t" data-dopen="'+g.n.id+'">'+esc(g.n.title||T('Sem título','Untitled'))
    +'<small>'+esc(g.n.folder||T('Sem pasta','No folder'))+'</small></button>'
@@ -209,13 +209,14 @@
    +(recents.length?'<div class="dgrid">'+recents.map(card).join('')+'</div>'
      :'<p class="dempty">'+T('Nenhuma nota ainda. Crie a primeira acima.','No notes yet. Create the first one above.')+'</p>')
    +agendaHTML
-   +'<h2 class="dsect" id="dtasks-sect">'+T('O que você tem para fazer','What you have to do')+'</h2>'
+   +'<h2 class="dsect" id="dtasks-sect">'+T('O que você tem para fazer','What you have to do')+' <button class="dnewtask" data-newtask="1">'+T('+ Nova tarefa','+ New task')+'</button></h2>'
    +(totalDated?taskGroups
      +(totalDated>shownCount||(tasksAll&&totalDated>8)?'<button class="dmore" data-dtasksall="1">'
        +(tasksAll?T('Ver menos','Show less'):T('Ver todas as ','See all ')+totalDated+T(' tarefas com data',' dated tasks'))
        +'</button>':'')
      :'<p class="dempty">'+T('Nenhuma tarefa com data por aqui. Só tarefas datadas aparecem nesta lista: ponha 📅 e a data no item da nota, por exemplo - [ ] Imprimir extratos 📅 2026-12-26, ou peça à Inde no chat e toque no link que ela mandar.','No dated tasks here. Only dated tasks appear in this list: add 📅 and a date to the item in your note, for example - [ ] Print statements 📅 2026-12-26, or ask Inde in chat and tap the link she sends.')+'</p>')
    +'</div>';
+  if(window.taskBellPaint)setTimeout(window.taskBellPaint,30);
  }
 
  /* ---------- Folha: barra, propriedades, índice, foco ---------- */
@@ -271,11 +272,18 @@
   const tc=taskCounts(n),tags=typeof tagsOf==='function'?tagsOf(n):[];
   const prazo=(n.props&&(n.props.prazo||n.props.deadline||n.props.date))||'';
   dprops.innerHTML=
-   '<span class="dtag">'+T('Pasta','Folder')+' <b>'+esc(n.folder||T('Sem pasta','No folder'))+'</b></span>'
+   ''
    +(tags.length?'<span class="dtag">Tags <b>'+tags.map(t=>'#'+esc(t)).join(' ')+'</b></span>':'')
    +(tc.total?'<span class="dtag">'+T('Tarefas','Tasks')+' <b>'+tc.done+' '+T('de','of')+' '+tc.total+'</b></span>':'')
    +(prazo?'<span class="dtag">'+T('Prazo','Due')+' <b>'+esc(String(prazo).slice(0,10))+'</b></span>':'')
    +'<span class="dtag">'+T('Atualizada','Updated')+' <b>'+relDate(n)+'</b></span>';
+  const pr=$q('#pr');if(pr){const ks=Object.keys(n.props||{}).filter(k=>typeof RES==='undefined'||!RES.includes(k));
+   pr.style.display=ks.length?'':'none'}
+  const dedupePv=()=>{const pv=$q('#pv');if(pv){const h1=pv.querySelector('h1');
+   if(h1){const dup=h1.textContent.trim().toLowerCase()===(n.title||'').trim().toLowerCase();
+    const sum=h1.closest('summary');
+    if(sum)sum.style.display=dup?'none':'';
+    else h1.classList.toggle('duph1',dup)}}};dedupePv();setTimeout(dedupePv,120);setTimeout(dedupePv,500);
   const hasCover=!!(n.props&&n.props.cover);
   dcover.style.display=hasCover?'none':'';
  }
@@ -303,6 +311,22 @@
   show=function(){const r=_show.apply(this,arguments);
    if(desk()&&(dview==='folha'||dview==='foco')){renderBar();renderProps();renderIndex()}
    return r}}
+
+ /* rolagem preservada ao alternar leitura/escrita/markdown */
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#jrd,[data-jm],#jly');
+  if(!b||!desk())return;
+  const pv=$q('#pv'),v=window.cmView&&cmView();
+  const src=document.body.dataset.m==='read'?pv:(v&&v.scrollDOM);
+  if(!src)return;
+  const max=src.scrollHeight-src.clientHeight;
+  const ratio=max>0?src.scrollTop/max:0;
+  setTimeout(()=>{
+   const dst=document.body.dataset.m==='read'?pv:(window.cmView&&cmView()&&cmView().scrollDOM);
+   if(dst){const m2=dst.scrollHeight-dst.clientHeight;
+    if(m2>0)dst.scrollTop=ratio*m2}
+  },90);
+ },true);
 
  /* ---------- ações ---------- */
  function create(kind){
@@ -375,7 +399,7 @@
   if(t.closest('[data-dtasksall]')){tasksAll=!tasksAll;renderMesa();return}
   if(t.closest('[data-didxbtn]')){idxOpen=!idxOpen;
    try{localStorage.setItem('ln:didx',idxOpen?'1':'0')}catch(x){}
-   didx.classList.toggle('open',idxOpen);renderBar();return}
+   didx.classList.toggle('open',idxOpen);B.classList.toggle('didxopen',idxOpen&&dview==='folha');renderBar();return}
   if(t.closest('[data-dfocus]')){
    setView(dview==='foco'?'folha':'foco');return}
   if(a=t.closest('[data-dhead]')){
@@ -407,7 +431,7 @@
   else if(mod&&e.key==='.'){e.preventDefault();
    if(dview==='folha'){idxOpen=!idxOpen;
      try{localStorage.setItem('ln:didx',idxOpen?'1':'0')}catch(x){}
-     didx.classList.toggle('open',idxOpen);renderBar()}}
+     didx.classList.toggle('open',idxOpen);B.classList.toggle('didxopen',idxOpen&&dview==='folha');renderBar()}}
   else if(e.key==='Escape'&&dview==='foco'){setView('folha')}
  });
 
