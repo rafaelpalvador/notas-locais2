@@ -13,7 +13,7 @@
  const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};
  const en=()=>UI.lang==='en';
  const T=(pt,enTxt)=>en()?enTxt:pt;
- if(typeof EN!=='undefined')Object.assign(EN,{"Biblioteca":"Library","Buscar":"Search","Ajustes":"Settings","Favoritas":"Favorites","Hoje":"Today","Com tarefas":"With tasks","Sem pasta":"No folder","Sem título":"Untitled","Fixada":"Pinned","Configurações":"Settings","Temas clássicos":"Classic themes","Criar":"Create","Nota":"Note","Nota de áudio":"Audio note","Desenho":"Drawing","Abrir PDF":"Open PDF","Texto, com o cursor pronto":"Text, cursor ready","Gravar e guardar na nota":"Record and save in the note","Rabiscar à mão livre":"Sketch by hand","Importar e anotar por cima":"Import and annotate on top","Em títulos, texto, tags e pastas":"In titles, text, tags and folders","Buscar nas suas notas":"Search your notes","Pastas, tags e coleções num lugar só":"Folders, tags and collections in one place","Buscar pastas e tags":"Search folders and tags","Lixeira":"Trash","Todas as notas":"All notes","Padrão do app":"App default","Sistema":"System","Serifa":"Serif","Arredondada":"Rounded","Monoespaçada":"Monospace","‹ Configurações":"‹ Settings","Localizar configurações…":"Find settings…","Fechar":"Close"});
+ if(typeof EN!=='undefined')Object.assign(EN,{"Biblioteca":"Library","Buscar":"Search","Ajustes":"Settings","Favoritas":"Favorites","Hoje":"Today","Com tarefas":"With tasks","Sem pasta":"No folder","Sem título":"Untitled","Fixada":"Pinned","Configurações":"Settings","Temas clássicos":"Classic themes","Criar":"Create","Nota":"Note","Nota de áudio":"Audio note","Desenho":"Drawing","Abrir PDF":"Open PDF","Texto, com o cursor pronto":"Text, cursor ready","Gravar e guardar na nota":"Record and save in the note","Rabiscar à mão livre":"Sketch by hand","Importar e anotar por cima":"Import and annotate on top","Em títulos, texto, tags e pastas":"In titles, text, tags and folders","Buscar nas suas notas":"Search your notes","Pastas, tags e coleções num lugar só":"Folders, tags and collections in one place","Buscar pastas e tags":"Search folders and tags","Lixeira":"Trash","Todas as notas":"All notes","Padrão do app":"App default","Sistema":"System","Serifa":"Serif","Arredondada":"Rounded","Monoespaçada":"Monospace","‹ Configurações":"‹ Settings","Localizar configurações…":"Find settings…","Fechar":"Close","Tarefas (notas)":"Tasks (notes)","Lembretes":"Reminders","Quadros":"Boards","Sincronizar":"Sync now","Sincronizando…":"Syncing…","Erro na sincronização":"Sync error"});
 
  /* ---------- migração segura dos temas antigos ---------- */
  const MAP={colchete:['roxo','dark'],amoledp:['roxo','dark'],proton:['roxo','light'],
@@ -219,8 +219,7 @@
  const mlt=$q('#mlt');
  if(mlt)mlt.addEventListener('click',e=>{
   const b=e.target.closest('[data-ml]');if(!b)return;
-  if(b.dataset.ml==='menu'){e.preventDefault();e.stopPropagation();activate('biblioteca')}
-  else if(b.dataset.ml==='search'){e.preventDefault();e.stopPropagation();activate('buscar')}
+  if(b.dataset.ml==='search'){e.preventDefault();e.stopPropagation();activate('buscar')}
  },true);
  /* voltar do editor e memória da última lista */
  const _go=go;
@@ -404,7 +403,7 @@
  const libBody=$q('#mlib-body'),libQ=$q('#mlib-q');
  const libRow=(attrs,icon,title,sub,count)=>
   '<button class="mlib-row" '+attrs+'><span class="mlib-ic">'+icon+'</span>'+
-  '<span class="mlib-tx"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+
+  '<span class="mlib-tx"><b class="u">'+esc(title)+'</b>'+(sub?'<small class="u">'+esc(sub)+'</small>':'')+
   '</span>'+(count!=null?'<span class="mlib-ct">'+count+'</span>':'')+
   '<span class="mlib-ch">›</span></button>';
  const IC={
@@ -413,7 +412,101 @@
   folder:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
   tag:'<svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-8 8-9-9Z"/><circle cx="8" cy="8" r="1.6"/></svg>',
   trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
-  all:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>'};
+  all:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  db:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-13"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg>',
+  smart:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="m15.5 10 .8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8Z"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  graph:'<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="8" r="2.6"/><circle cx="10" cy="18" r="2.6"/><path d="m8.3 7 7 .7M7.3 8.4l1.7 7M16 10.3l-4 5.4"/></svg>',
+  cards:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-1"/></svg>',
+  sync:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg>'};
+ function libCalendar(){
+  try{
+   const base=(typeof CALM!=='undefined'?CALM:new Date());
+   const y=base.getFullYear(),m=base.getMonth(),cnt={};
+   if(typeof noteDates==='function')S.notes.forEach(n=>noteDates(n).forEach(d=>cnt[d]=(cnt[d]||0)+1));
+   const first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
+   const td=new Date(),today=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');
+   let g=Array.from({length:7},(_,i)=>'<span class="mlib-cw">'+
+     new Date(2023,0,1+i).toLocaleDateString(en()?'en-US':'pt-BR',{weekday:'narrow'})+'</span>').join('')+
+     '<span></span>'.repeat(first);
+   for(let d=1;d<=dim;d++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    g+='<button class="mlib-cd'+(k===today?' today':'')+(cnt[k]?' has':'')+'" data-lib-day="'+k+'">'+d+'</button>'}
+   return '<div class="mlib-cal"><div class="mlib-chd"><button data-lib-cm="-1" aria-label="'+
+    T('Mês anterior','Previous month')+'">‹</button><b>'+
+    base.toLocaleDateString(en()?'en-US':'pt-BR',{month:'long',year:'numeric'})+
+    '</b><button data-lib-cm="1" aria-label="'+T('Mês seguinte','Next month')+'">›</button></div>'+
+    '<div class="mlib-cg">'+g+'</div></div>';
+  }catch(e){return ''}
+ }
+ /* ações da pasta: folha inferior, reaproveitando renameFolder/deleteFolder/mvFolder */
+ let actSheet=null,actFolder='';
+ function folderSheet(f){
+  actFolder=f;
+  if(!actSheet){
+   actSheet=document.createElement('div');
+   actSheet.id='mlib-act';actSheet.className='mdl sht';actSheet.hidden=true;
+   document.body.appendChild(actSheet);
+   actSheet.addEventListener('click',e=>{
+    if(e.target===actSheet||e.target.closest('[data-actx]')){actSheet.hidden=true;return}
+    const c=e.target.closest('[data-actcolor]');
+    if(c){const v=c.dataset.actcolor;
+     if(typeof FCLR!=='undefined'){if(v)FCLR[actFolder]=v;else delete FCLR[actFolder];
+      if(typeof fsv==='function')fsv();try{renderSB()}catch(_){}}
+     actSheet.hidden=true;renderLibrary();return}
+    const b=e.target.closest('[data-act]');if(!b)return;
+    const a=b.dataset.act,folder=actFolder;actSheet.hidden=true;
+    folderAction(a,folder);
+   });
+  }
+  const cols=(typeof FCP!=='undefined'?FCP:[]);
+  const cur=(typeof FCLR!=='undefined'&&FCLR[f])||'';
+  actSheet.innerHTML='<div class="mdb" role="dialog" aria-label="'+T('Ações da pasta','Folder actions')+'">'+
+   '<div class="shh"><button class="shx" data-actx aria-label="'+T('Fechar','Close')+'">×</button><b>'+
+   '<span class="u">'+esc(f.split('/').pop())+'</span></b><span></span></div>'+
+   '<p class="mlib-actpath">'+esc(f)+'</p><div class="mlib-acts">'+
+   '<button data-act="open">'+T('Abrir pasta','Open folder')+'</button>'+
+   '<button data-act="note">'+T('Nova nota aqui','New note here')+'</button>'+
+   '<button data-act="sub">'+T('Nova subpasta','New subfolder')+'</button>'+
+   '<button data-act="rename">'+T('Renomear','Rename')+'</button>'+
+   '<button data-act="up">'+T('Mover para cima','Move up')+'</button>'+
+   '<button data-act="dn">'+T('Mover para baixo','Move down')+'</button>'+
+   '<button data-act="in">'+T('Tornar subpasta da anterior','Nest under previous')+'</button>'+
+   '<button data-act="out">'+T('Tirar da pasta-mãe','Move out of parent')+'</button>'+
+   '</div><div class="mlib-actcols"><span>'+T('Cor da pasta','Folder color')+'</span>'+
+   cols.map(c=>'<button class="mlib-sw'+(cur===c?' on':'')+'" data-actcolor="'+c+
+     '" style="background:'+c+'" aria-label="'+c+'"></button>').join('')+
+   '<button class="mlib-sw none'+(!cur?' on':'')+'" data-actcolor="" aria-label="'+
+   T('Sem cor','No color')+'">✕</button></div>'+
+   '<div class="mlib-acts"><button class="dng" data-act="del">'+
+   T('Excluir pasta','Delete folder')+'</button></div></div>';
+  actSheet.hidden=false;
+ }
+ async function folderAction(a,f){
+  const leave=()=>{B.classList.remove('mlib');reflect('notas')};
+  if(a==='open'){leave();go({t:'f',f});return}
+  if(a==='note'){leave();newNote(f);return}
+  if(a==='sub'){
+   const v=((await askText(T('Nova subpasta em “','New subfolder in “')+f+'”',
+     T('Nova pasta','New folder')))||'').trim().replace(/[\\/]+/g,'-');
+   if(!v)return;let nm=f+'/'+v,k=2;
+   const all=typeof FL==='function'?FL():S.folders;
+   while(all.includes(nm))nm=f+'/'+v+' '+k++;
+   S.folders.push(nm);
+   if(typeof AT!=='undefined'&&AT)AT.invoke('create_folder',{path:nm}).catch(()=>{});
+   save();try{renderSB()}catch(_){}renderLibrary();
+   toast(T('Subpasta criada','Subfolder created'));return}
+  if(a==='rename'){
+   const v=await askText(T('Renomear pasta','Rename folder'),f);
+   if(v&&v.trim()&&v.trim()!==f){await renameFolder(f,v);renderLibrary()}return}
+  if(a==='del'){
+   const n=S.notes.filter(x=>typeof inF==='function'?inF(x,f):x.folder===f).length;
+   const ok=await askConfirm(T('Excluir a pasta “'+f+'” e mover '+n+' nota(s) para a lixeira?',
+     'Delete folder “'+f+'” and move '+n+' note(s) to trash?'));
+   if(ok){await deleteFolder(f);renderLibrary()}return}
+  if(['up','dn','in','out'].includes(a)&&typeof mvFolder==='function'){
+   await mvFolder(a,f);renderLibrary()}
+ }
  function renderLibrary(){
   if(!libBody)return;
   const q=(libQ?libQ.value:'').trim().toLowerCase();
@@ -433,13 +526,23 @@
    h+='<div class="msec">'+T('Coleções','Collections')+'</div>';
    h+=libRow('data-lib-all="1"',IC.all,T('Todas as notas','All notes'),'',S.notes.length);
    h+=libRow('data-lib-fav="1"',IC.star,T('Favoritas','Favorites'),'',favs.length);
+   if(typeof sms==='function')sms().forEach(s=>{
+    h+=libRow('data-lib-smart="'+esc(s[0])+'"',IC.smart,
+     en()&&typeof EN!=='undefined'&&EN[s[1]]?EN[s[1]]:s[1],
+     T('Pasta inteligente','Smart folder'),S.notes.filter(s[2]).length)});
   }
   const folders=[...S.folders].sort((a,b)=>a.localeCompare(b)).filter(match);
   if(folders.length||!q){
    h+='<div class="msec">'+T('Pastas','Folders')+'</div>';
-   h+=folders.map(f=>libRow('data-lib-folder="'+esc(f)+'"',IC.folder,
-     f.split('/').pop(),f.includes('/')?f.slice(0,f.lastIndexOf('/')):'',
-     S.notes.filter(n=>typeof inF==='function'?inF(n,f):n.folder===f).length)).join('');
+   h+=folders.map(f=>{
+     const col=(typeof FCLR!=='undefined'&&FCLR[f])||'';
+     return '<div class="mlib-frow"><button class="mlib-row mlib-main" data-lib-folder="'+esc(f)+'">'+
+      '<span class="mlib-ic"'+(col?' style="background:'+col+'33"':'')+'>'+IC.folder+'</span>'+
+      '<span class="mlib-tx"><b class="u">'+esc(f.split('/').pop())+'</b>'+
+      (f.includes('/')?'<small class="u">'+esc(f.slice(0,f.lastIndexOf('/')))+'</small>':'')+'</span>'+
+      '<span class="mlib-ct">'+S.notes.filter(n=>typeof inF==='function'?inF(n,f):n.folder===f).length+'</span></button>'+
+      '<button class="mlib-fact" data-lib-fact="'+esc(f)+'" aria-label="'+
+      T('Ações da pasta ','Folder actions ')+esc(f)+'">···</button></div>'}).join('');
    if(!q)h+='<div class="mlib-new"><input id="mlib-nf" type="text" placeholder="'+
      T('Nova pasta (ex.: Estudo/Tech)','New folder (e.g. Study/Tech)')+
      '" aria-label="'+T('Nova pasta','New folder')+'"><button data-lib-newfolder>'+
@@ -450,8 +553,43 @@
    h+='<div class="msec">Tags</div><div class="mchips mlib-tags">'+
     visTags.map(([t,c])=>'<button class="mchip" data-lib-tag="'+esc(t)+'">#'+esc(t)+' · '+c+'</button>').join('')+'</div>';
   }
-  if(!q)h+='<div class="msec">'+T('Sistema','System')+'</div>'+
-   libRow('data-lib-trash="1"',IC.trash,T('Lixeira','Trash'),'',null);
+  const dbs=(typeof dbList==='function'?dbList():[]).filter(d=>match(d.title));
+  if(dbs.length||!q){
+   h+='<div class="msec">'+T('Bancos de dados','Databases')+'</div>';
+   h+=dbs.map(d=>libRow('data-lib-db="'+d.id+'"',IC.db,d.title,
+     T('Banco de dados','Database'),
+     typeof dbRecs==='function'?dbRecs(d).length:null)).join('');
+   if(!q)h+='<button class="mlib-row mlib-add" data-lib-newdb><span class="mlib-ic">'+IC.db+
+     '</span><span class="mlib-tx"><b>'+T('Novo banco de dados','New database')+
+     '</b><small>'+T('Livros, projetos, tarefas…','Books, projects, tasks…')+'</small></span>'+
+     '<span class="mlib-ch">+</span></button>';
+  }
+  if(!q){
+   h+='<div class="msec">'+T('Ferramentas','Tools')+'</div>';
+   h+=libRow('data-lib-today="1"',IC.cal,T('Nota de hoje','Today\'s note'),
+     T('Nota rápida do dia','Quick daily note'),null);
+   h+=libRow('data-lib-cap="1"',IC.bolt,T('Captura rápida','Quick capture'),
+     T('Escrever e guardar já','Write and save right away'),null);
+   h+=libRow('data-lib-kanban="1"',IC.all,T('Quadro Kanban','Kanban board'),
+     T('Nova nota em quadro','New board note'),null);
+   h+=libRow('data-lib-canvas="1"',IC.graph,T('Quadro livre (canvas)','Free canvas'),
+     T('Desenhar e ligar ideias','Sketch and connect ideas'),null);
+   h+=libRow('data-lib-graph="1"',IC.graph,T('Grafo de ligações','Link graph'),
+     T('Mapa das suas notas','Map of your notes'),null);
+   try{const cs=typeof allCards==='function'?allCards():[];
+    if(cs.length)h+=libRow('data-lib-flash="1"',IC.cards,
+     T('Revisar flashcards','Review flashcards'),'',
+     typeof dueOf==='function'?cs.filter(dueOf).length:cs.length)}catch(e){}
+   h+=libCalendar();
+  }
+  if(!q){
+   const wd=$q('#wdst');
+   h+='<div class="msec">'+T('Sistema','System')+'</div>';
+   h+=libRow('data-lib-sync="1"',IC.sync,T('Sincronização','Sync'),
+     wd?(en()&&typeof EN!=='undefined'&&EN[wd.textContent.replace(/^☁\s*/,'')]||wd.textContent.replace(/^☁\s*/,'')):T('Toque para sincronizar','Tap to sync'),null);
+   h+=libRow('data-lib-trash="1"',IC.trash,T('Lixeira','Trash'),'',
+     typeof TRASH!=='undefined'?TRASH.length:null);
+  }
   if(q&&!folders.length&&!visTags.length)
    h+='<div class="mempty" style="text-align:center;padding:40px 20px;color:var(--mu)">'+
     T('Nenhuma pasta ou tag com esse nome.','No folder or tag with that name.')+'</div>';
@@ -462,8 +600,36 @@
   const leave=()=>{B.classList.remove('mlib');reflect('notas')};
   const note=e.target.closest('[data-lib-note]');
   if(note){leave();openId(note.dataset.libNote);return}
+  const fact=e.target.closest('[data-lib-fact]');
+  if(fact){folderSheet(fact.dataset.libFact);return}
   const folder=e.target.closest('[data-lib-folder]');
-  if(folder){leave();go({t:'f',f:folder.dataset.libFolder});return}
+  if(folder){if(folder.dataset.lp){delete folder.dataset.lp;return}
+   leave();go({t:'f',f:folder.dataset.libFolder});return}
+  const smart=e.target.closest('[data-lib-smart]');
+  if(smart){leave();go({t:'s',id:smart.dataset.libSmart});return}
+  const db=e.target.closest('[data-lib-db]');
+  if(db){leave();openId(db.dataset.libDb);return}
+  if(e.target.closest('[data-lib-newdb]')){
+   if(typeof dbTplPick==='function')dbTplPick();return}
+  if(e.target.closest('[data-lib-today]')){leave();
+   if(typeof quickNote==='function')quickNote();return}
+  if(e.target.closest('[data-lib-cap]')){
+   if(typeof capOpen==='function')capOpen();return}
+  if(e.target.closest('[data-lib-kanban]')){leave();
+   if(typeof kbNew==='function')kbNew();else newNote();return}
+  if(e.target.closest('[data-lib-canvas]')){leave();
+   if(typeof cnvNew==='function')cnvNew();else newNote();return}
+  if(e.target.closest('[data-lib-graph]')){leave();go({t:'g'});return}
+  if(e.target.closest('[data-lib-flash]')){
+   if(typeof fcStart==='function')fcStart('all');return}
+  const cm=e.target.closest('[data-lib-cm]');
+  if(cm){if(typeof CALM!=='undefined'){CALM.setMonth(CALM.getMonth()+ +cm.dataset.libCm);
+   try{renderCal()}catch(_){}}renderLibrary();return}
+  const day=e.target.closest('[data-lib-day]');
+  if(day){leave();go({t:'d',d:day.dataset.libDay});return}
+  if(e.target.closest('[data-lib-sync]')){
+   const wd=$q('#wdst');if(wd)wd.click();
+   setTimeout(renderLibrary,600);return}
   if(e.target.closest('[data-lib-all]')){leave();go({t:'all'});return}
   if(e.target.closest('[data-lib-fav]')){B.classList.remove('mlib');activate('buscar');mqFilter='fav';renderSearch();return}
   const tag=e.target.closest('[data-lib-tag]');
@@ -478,6 +644,17 @@
    save();try{renderSB()}catch(_){}renderLibrary();
    toast(T('Pasta criada','Folder created'))}
  });
+ if(libBody){let lpT=null;
+  libBody.addEventListener('pointerdown',e=>{
+   const r=e.target.closest('[data-lib-folder]');if(!r)return;
+   lpT=setTimeout(()=>{r.dataset.lp='1';
+    try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
+    folderSheet(r.dataset.libFolder)},550)});
+  ['pointerup','pointercancel','pointermove'].forEach(k=>
+   libBody.addEventListener(k,()=>clearTimeout(lpT),{passive:true}));
+  libBody.addEventListener('contextmenu',e=>{
+   if(e.target.closest('[data-lib-folder]'))e.preventDefault()});
+ }
  if(libBody)libBody.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='mlib-nf'){
    const b=libBody.querySelector('[data-lib-newfolder]');if(b)b.click()}});
