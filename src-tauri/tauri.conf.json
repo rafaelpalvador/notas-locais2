@@ -64,10 +64,6 @@
      "appLink": false
     }
    ]
-  },
-  "notification": {
-   "icon": "ic_stat_marginalia",
-   "iconColor": "#8b5cf6"
   }
  }
 }

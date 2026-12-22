@@ -46,23 +46,14 @@
   const base=new Date(t.date+'T'+(t.time?t.time.padStart(5,'0'):'09:00')+':00');
   return base.getTime()-(lead||0)*60000;
  };
- const CH='marginalia-tasks';
- let chReady=null;
- function ensureChannel(){
-  if(!ANDR)return Promise.resolve(false);
-  if(!chReady)chReady=AT.invoke('plugin:notification|create_channel',{
-   id:CH,name:T('Tarefas e lembretes','Tasks and reminders'),
-   description:T('Avisos de tarefas com data da Marginália','Dated task alerts from Marginália'),
-   importance:4,visibility:0,vibration:true,lights:true,lightColor:'#8b5cf6'})
-   .then(()=>true).catch(e=>{console.error('create_channel',e);chReady=null;return false});
-  return chReady;
- }
- window.taskBellChannel=ensureChannel;
+ /* NOTA 22/12: canal próprio + ícone customizado (v0.1.108/109) fizeram
+    o app não abrir no Honor, mesmo com os ícones presentes no APK.
+    Desarmado: volta o canal/ícone padrão do plugin, comportamento da
+    v0.1.107 que abria. Não reativar sem teste em aparelho real. */
  const cleanTxt=x=>String(x||'').replace(/#[\p{L}0-9_-]+/gu,'').replace(/\s+/g,' ').trim();
  async function notify(t,at,immediate){
   if(!ANDR)return false;
   try{
-   await ensureChannel();
    const body=[t.n.title,t.time].filter(Boolean).join(' · ');
    const opts={
     id:idOf(keyOf(t)),
@@ -70,10 +61,6 @@
     body:body||'Marginália Notes',
     largeBody:(cleanTxt(t.txt)||T('Tarefa','Task'))+(body?'\n'+body:''),
     summary:'Marginália Notes',
-    channelId:CH,
-    icon:'ic_stat_marginalia',
-    largeIcon:'ic_notification_large',
-    iconColor:'#8b5cf6',
     actionTypeId:'task-actions',
     extra:{taskKey:keyOf(t),noteId:t.n.id},
     autoCancel:true};
@@ -100,9 +87,11 @@
       por horário, em vez de a tarefa sumir em silêncio */
    else if(at<=now&&now-at<12*3600000&&p.firedFor!==at)overdue.push({t,at,p});
   });
-  for(const o of overdue){
-   if(await notify(o.t,o.at,true)){o.p.firedFor=o.at;prefSave()}
-  }
+  /* vencida com o app parado: NÃO avisar no arranque (derrubava o app
+     na v0.1.108/109); marca como tratada e segue. A tarefa continua
+     visível na Mesa como atrasada. */
+  for(const o of overdue){o.p.firedFor=o.at}
+  if(overdue.length)prefSave();
   const sig=[...want.entries()].map(([id,v])=>id+':'+v.at).sort().join(',');
   /* cancela ids que já não queremos (concluída, apagada, sino desligado) */
   let known=[];try{known=JSON.parse(localStorage.getItem('ln:taskbell-ids')||'[]')}catch(e){}
@@ -231,7 +220,6 @@
 
  async function registerActions(){
   if(!ANDR)return;
-  await ensureChannel();
   try{
    await AT.invoke('plugin:notification|register_action_types',{types:[{
     id:'task-actions',
@@ -262,6 +250,6 @@
  const _save=typeof save==='function'?save:null;
  if(_save)save=function(){const r=_save.apply(this,arguments);
   setTimeout(()=>{sync();paintBells()},400);return r};
- setTimeout(async()=>{await registerActions();await sync()},1800);
- setInterval(()=>{sync()},5*60000);
+ setTimeout(async()=>{try{await registerActions()}catch(e){console.error(e)}try{await sync()}catch(e){console.error(e)}},4000);
+ setInterval(()=>{sync().catch(e=>console.error(e))},5*60000);
 })();
