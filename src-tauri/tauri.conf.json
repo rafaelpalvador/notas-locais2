@@ -58,7 +58,9 @@
    },
    "mobile": [
     {
-     "scheme": "marginalia",
+     "scheme": [
+      "marginalia"
+     ],
      "appLink": false
     }
    ]
