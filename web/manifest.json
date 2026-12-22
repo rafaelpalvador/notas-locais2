@@ -6,7 +6,8 @@
     "web/styles/02-features.css",
     "web/styles/03-editor-and-components.css",
     "web/styles/04-table-grips.css",
-    "web/styles/05-themes-and-mobile.css"
+    "web/styles/05-themes-and-mobile.css",
+    "web/styles/06-mobile-redesign.css"
   ],
   "scripts": [
     "web/js/00-bus.js",
@@ -22,6 +23,7 @@
     "web/js/10-table-ux.js",
     "web/js/11-mobile-and-polish.js",
     "web/js/12-search-index-and-backlinks.js",
-    "web/js/13-voice-ai.js"
+    "web/js/13-voice-ai.js",
+    "web/js/14-mobile-redesign.js"
   ]
 }

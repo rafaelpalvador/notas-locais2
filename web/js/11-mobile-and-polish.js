@@ -297,16 +297,27 @@ if(!UI.st)UI.st='vidro';
  function grp(d){const t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),x=new Date(d.getFullYear(),d.getMonth(),d.getDate()),dd=(a-x)/864e5;
   if(dd<=0)return'Hoje';if(dd===1)return'Ontem';if(dd<7)return'Últimos 7 dias';if(dd<30)return'Últimos 30 dias';return MES[d.getMonth()]+(d.getFullYear()!==t.getFullYear()?' '+d.getFullYear():'')}
  const when=d=>{const t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','')};
+ let MF='all';
  function card(n){const d=dOf(n),f=n.folder||'',fc=(typeof FCLR!=='undefined'&&FCLR[f])||'';const fn=f?f.split('/').pop():'Sem pasta';let pv='';try{pv=snip(n)}catch(e){pv=(n.body||'').slice(0,160)}
   const sel=SEL&&SEL.has(n.id);
   if(LY==='simple')return'<button class="mc'+(sel?' sel':'')+'" data-mid="'+n.id+'"><b>'+esc(n.title||'Sem título')+'</b><small>'+esc(when(d))+'</small>'+(SEL?'<span class="ck"></span>':'')+'</button>';
-  return'<button class="mc'+(sel?' sel':'')+'" data-mid="'+n.id+'"><b>'+esc(n.title||'Sem título')+'</b>'+(pv?'<p>'+esc(pv)+'</p>':'')+'<span class="mf"><span><i'+(fc?' style="--fc:'+esc(fc)+'"':'')+'></i>'+esc(fn)+'</span><span>'+esc(when(d))+'</span></span>'+(SEL?'<span class="ck"></span>':'')+'</button>'}
+  const pin=typeof isPin==='function'&&isPin(n),fav=typeof isFav==='function'&&isFav(n);
+  const tags=(typeof tagsOf==='function'?tagsOf(n):[]).slice(0,2);
+  const tasks=(n.body||'').match(/^\s*[-*]\s\[[ xX]\]/gm)||[],done=(n.body||'').match(/^\s*[-*]\s\[[xX]\]/gm)||[];
+  const cov=n.props&&n.props.cover;
+  const thumb=cov&&cov.startsWith('u:')?'<span class="thumb"><img alt="" loading="lazy" src="'+esc(cov.slice(2))+'"></span>':'<span class="thumb" aria-hidden="true"></span>';
+  const flags=(pin?'<span class="mpin">Fixada</span>':'')+(fav?'<span class="mfav" title="Favorita">★</span>':'')+tags.map(t=>'<span class="mtag acc">#'+esc(t)+'</span>').join('')+(tasks.length?'<span class="mtag">'+done.length+' de '+tasks.length+' tarefas</span>':'');
+  return'<button class="mc'+(sel?' sel':'')+'" data-mid="'+n.id+'"><span class="mrow"><span class="mtx"><b>'+esc(n.title||'Sem título')+'</b>'+(pv?'<p>'+esc(pv)+'</p>':'')+'</span>'+thumb+'</span>'+(tasks.length?'<span class="mprog"><i style="width:'+Math.round(done.length/tasks.length*100)+'%"></i></span>':'')+(flags?'<span class="mflags">'+flags+'</span>':'')+'<span class="mf"><span><i'+(fc?' style="--fc:'+esc(fc)+'"':'')+'></i>'+esc(fn)+'</span><span>'+esc(when(d))+'</span></span>'+(SEL?'<span class="ck"></span>':'')+'</button>'}
  function render(){if(!on()){B.classList.remove('mlist','msel');return}B.classList.add('mlist');let t,ns;try{[t,ns]=listFor()}catch(e){return}
   ns=[...ns].filter(n=>!(typeof isPdfNote==='function'&&isPdfNote(n)&&false));
   if(SO==='tit')ns.sort((a,b)=>(a.title||'').localeCompare(b.title||'','pt'));else ns.sort((a,b)=>dOf(b)-dOf(a));
   if(view.t==='all')t='Todas as notas';else if(view.t==='f')t=String(t).split('/').pop();
-  let h='<div class="mlv '+LY+'"><h1>'+esc(t)+'</h1><div class="mlc">'+ns.length+(ns.length===1?' nota':' notas')+'</div>';
-  if(!ns.length)h+='<p class="mle">Nenhuma nota aqui. Toque em + para criar.</p>';
+  if(MF==='fav')ns=ns.filter(n=>typeof isFav==='function'&&isFav(n));
+  else if(MF==='today')ns=ns.filter(n=>dOf(n).toDateString()===new Date().toDateString());
+  else if(MF==='tasks')ns=ns.filter(n=>/^\s*[-*]\s\[ \]/m.test(n.body||''));
+  const chips=[['all','Todas'],['fav','Favoritas'],['today','Hoje'],['tasks','Com tarefas']].map(c=>'<button class="mchip'+(MF===c[0]?' on':'')+'" data-mf="'+c[0]+'">'+c[1]+'</button>').join('');
+  let h='<div class="mlv '+LY+'"><h1>'+esc(t)+'</h1><div class="mlc">'+ns.length+(ns.length===1?' nota':' notas')+' · guardadas neste aparelho</div><div class="mchips">'+chips+'</div>';
+  if(!ns.length)h+='<div class="mempty"><div class="par">§</div><b>Nenhuma nota aqui</b><p>Escreva a primeira na margem. Toque rápido no + cria a nota, segurar abre áudio, desenho e PDF.</p><button data-mnew>Nova nota</button></div>';
   else if(SO==='tit')h+='<div class="mlg">'+ns.map(card).join('')+'</div>';
   else{let g=null;ns.forEach(n=>{const x=grp(dOf(n));if(x!==g){if(g!==null)h+='</div>';h+='<h3>'+x+'</h3><div class="mlg">';g=x}h+=card(n)});h+='</div>'}
   h+='</div>';const lv=$('#lv');lv.querySelectorAll('.mlv').forEach(e=>e.remove());lv.insertAdjacentHTML('beforeend',h);
@@ -314,8 +325,26 @@ if(!UI.st)UI.st='vidro';
  window.mlRender=render;
  const _go=go;go=function(){const r=_go.apply(this,arguments);SEL=null;B.classList.remove('msel');$('#mlm').hidden=true;render();return r};
  const _rsb=renderSB;renderSB=function(){const r=_rsb.apply(this,arguments);if(on()&&!SEL)render();return r};
- $('#lv').addEventListener('click',e=>{const c=e.target.closest('.mlv [data-mid]');if(!c)return;e.preventDefault();e.stopPropagation();const id=c.dataset.mid;
+ let swiped=false;
+ $('#lv').addEventListener('click',e=>{
+  const chip=e.target.closest('[data-mf]');if(chip){MF=chip.dataset.mf;render();return}
+  if(e.target.closest('[data-mnew]')){newNote(view.t==='f'?view.f:'');return}
+  const c=e.target.closest('.mlv [data-mid]');if(!c)return;e.preventDefault();e.stopPropagation();if(swiped){swiped=false;return}const id=c.dataset.mid;
   if(SEL){SEL.has(id)?SEL.delete(id):SEL.add(id);render();return}openId(id)},true);
+ /* swipe: direita fixa/desafixa, esquerda exclui com desfazer */
+ (function(){let sx=0,sy=0,cardEl=null,dx=0;
+  $('#lv').addEventListener('touchstart',e=>{const c=e.target.closest('.mlv [data-mid]');if(!c||SEL)return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;cardEl=c},{passive:true});
+  $('#lv').addEventListener('touchmove',e=>{if(!cardEl)return;const t=e.touches[0];dx=t.clientX-sx;const dy=t.clientY-sy;
+   if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){cardEl.classList.add('swiping');cardEl.style.transform='translateX('+Math.max(-110,Math.min(110,dx))+'px)';cardEl.style.opacity=String(1-Math.min(.35,Math.abs(dx)/320))}},{passive:true});
+  const end=()=>{if(!cardEl)return;const el=cardEl,id=el.dataset.mid;cardEl=null;
+   el.classList.remove('swiping');el.style.transform='';el.style.opacity='';
+   if(Math.abs(dx)<72)return;swiped=true;setTimeout(()=>swiped=false,350);
+   const n=S.notes.find(x=>x.id===id);if(!n)return;
+   if(dx>0){if(typeof pinSet==='function')pinSet([n],!(typeof isPin==='function'&&isPin(n)));toast(typeof isPin==='function'&&isPin(n)?'Nota fixada':'Nota desafixada');render()}
+   else{try{trash(n)}catch(_){}try{if(FH)fsDel(id)}catch(_){}try{if(TA)inv('delete_note',{id})}catch(_){}
+    S.notes=S.notes.filter(x=>x.id!==id);save();renderSB();render();
+    toast('Nota na lixeira','Desfazer',()=>{restoreNote(id);save();renderSB();render()})}};
+  ['touchend','touchcancel'].forEach(k=>$('#lv').addEventListener(k,end,{passive:true}))})();
  /* toque longo = selecionar */
  let lp=null;$('#lv').addEventListener('touchstart',e=>{const c=e.target.closest('.mlv [data-mid]');if(!c)return;lp=setTimeout(()=>{SEL=new Set([c.dataset.mid]);B.classList.add('msel');render();try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},550)},{passive:true});
  ['touchend','touchmove','touchcancel'].forEach(k=>$('#lv').addEventListener(k,()=>clearTimeout(lp),{passive:true}));
@@ -338,6 +367,16 @@ if(!UI.st)UI.st='vidro';
  document.addEventListener('click',e=>{const m=$('#mlm');if(m&&!m.hidden&&!e.target.closest('#mlm,[data-ml=more]'))m.hidden=true},true);
  $('#mls').addEventListener('click',e=>{const b=e.target.closest('[data-mls]');if(!b)return;
   if(b.dataset.mls==='cancel'){SEL=null;B.classList.remove('msel');render();return}
+  if(b.dataset.mls==='fav'){if(!SEL||!SEL.size)return toast('Toque nas notas para selecionar');
+   const ns=S.notes.filter(n=>SEL.has(n.id)),allFav=ns.every(n=>typeof isFav==='function'&&isFav(n));
+   ns.forEach(n=>{n.props=n.props||{};if(allFav)delete n.props.favorite;else n.props.favorite='true';n.updated=now();try{persistNew(n)}catch(_){}});
+   save();renderSB();render();toast(allFav?'Removidas dos favoritos':ns.length+' nota(s) favoritada(s)');return}
+  if(b.dataset.mls==='move'){if(!SEL||!SEL.size)return toast('Toque nas notas para selecionar');
+   const ids=[...SEL];
+   if(typeof nmPick==='function')nmPick('Mover '+ids.length+' nota(s) para…',[['','Raiz (sem pasta)'],...S.folders.slice().sort((a,b)=>a.localeCompare(b,'pt')).map(f=>[f,f])],f=>{
+    S.notes.filter(n=>ids.includes(n.id)).forEach(n=>{n.folder=f;n.updated=now();try{persistNew(n)}catch(_){}});
+    SEL=null;B.classList.remove('msel');save();renderSB();render();toast('Notas movidas para '+(f||'a raiz'))});
+   return}
   if(!SEL||!SEL.size)return toast('Toque nas notas para selecionar');const ids=[...SEL],k=ids.length;
   ids.forEach(id=>{const n=S.notes.find(x=>x.id===id);if(!n)return;try{trash(n)}catch(_){}try{if(FH)fsDel(id)}catch(_){}try{if(TA)inv('delete_note',{id})}catch(_){}});
   S.notes=S.notes.filter(n=>!SEL.has(n.id));if(!cur())curId=S.notes[0]?S.notes[0].id:null;SEL=null;B.classList.remove('msel');save();renderSB();render();
