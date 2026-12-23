@@ -21,7 +21,7 @@
    const m=l.match(/^\s*[-*]\s\[ \]\s*(.+)$/);if(!m)return;
    const dm=m[1].match(/(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/);
    const txt=(typeof plain==='function'?plain(m[1]):m[1])
-     .replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'').replace(/\s+/g,' ').trim();
+     .replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'').replace(/🔔\s*$/,'').replace(/\s+/g,' ').trim();
    out.push({n,i,txt,date:dm?dm[1]:'',time:dm?(dm[2]||''):''})});return out};
  const validDate=iso=>{const d=new Date(iso+'T12:00:00');
    return !isNaN(d)&&d.toISOString().slice(0,10)===iso};
@@ -32,7 +32,7 @@
    S.notes.forEach(n=>String(n.body||'').split('\n').forEach((l,i)=>{
      const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
      if(m)out.push({n,i,date:m[1],time:m[2]||'',end:m[3]||'',
-       txt:(typeof plain==='function'?plain(m[4]):m[4]).trim()})}));
+       txt:(typeof plain==='function'?plain(m[4]):m[4]).replace(/🔔\s*$/,'').trim()})}));
    return out.sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1)};
  const fmtDateBR=iso=>{const d=new Date(iso+'T12:00:00');
    return isNaN(d)?iso:d.toLocaleDateString(loc(),{day:'numeric',month:'short'})};

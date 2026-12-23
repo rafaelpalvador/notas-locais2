@@ -118,7 +118,7 @@ function handleTaskEvent(route,q){
     if(route==='task'){
       const {n,created}=findOrCreateNote(en?'Tasks':'Tarefas',
         folder||'Caixa de entrada');
-      const line='- [ ] '+title+(date?' 📅 '+date+(time?' '+time:''):'')+tagStr;
+      const line='- [ ] '+title+(date?' 📅 '+date+(time?' '+time:''):'')+tagStr+(notify&&date?' 🔔':'');
       const before=appendLine(n,line,note);
       const bell=arm(n,title+tagStr);
       openResult(n);
@@ -127,7 +127,7 @@ function handleTaskEvent(route,q){
     }else{
       const {n,created}=findOrCreateNote(en?'Schedule':'Agenda',
         folder||'Caixa de entrada');
-      const line='- 📅 '+date+(time?' '+time+(end?'–'+end:''):'')+' '+title+tagStr;
+      const line='- 📅 '+date+(time?' '+time+(end?'–'+end:''):'')+' '+title+tagStr+(notify?' 🔔':'');
       const before=appendLine(n,line,note);
       const bell=arm(n,title+tagStr);
       openResult(n);

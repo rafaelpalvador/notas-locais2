@@ -4,6 +4,10 @@
    caixinha na nota de origem, Adiar 1h reagenda só o aviso. O toque na
    notificação abre a nota. Sem hora, avisa às 9h se o sino estiver ligado.
    Preferências por tarefa em ln:taskbell; ids determinísticos, sem duplicar.
+   Marcador 🔔 no fim da linha = sino ligado canónico: é o que o widget
+   grava ao criar (ele não alcança o localStorage) e o app adota ao reler,
+   criando a preferência e agendando. Desligar no app grava preferência
+   desligada e tira o marcador, por isso não volta a ligar sozinho.
    Android: o alarme é do sistema (AlarmManager via plugin), dispara com o
    app fechado normalmente; forçar paragem pelo App info cancela os alarmes
    (estado stopped) e nenhum app consegue avisar nesse estado. Canal
@@ -25,16 +29,16 @@
     const dm=m[1].match(/(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/);
     if(!dm||!validIso(dm[1]))return;
     const txt=m[1].replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'')
-     .replace(/\s+/g,' ').trim();
-    out.push({n,i,txt,date:dm[1],time:dm[2]||'',line:l});
+     .replace(/🔔\s*$/,'').replace(/\s+/g,' ').trim();
+    out.push({n,i,txt,date:dm[1],time:dm[2]||'',line:l,bell:/🔔\s*$/.test(l)});
    });
    /* agendamentos '- 📅 data hora título' também podem avisar
       (link marginalia://event?...&notify=1) */
    String(n.body||'').split('\n').forEach((l,i)=>{
     const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–\d{1,2}:\d{2})?)?\s+(.+)$/);
     if(!m||!validIso(m[1]))return;
-    out.push({n,i,txt:m[3].replace(/\s+/g,' ').trim(),date:m[1],
-     time:m[2]||'',line:l,event:true});
+    out.push({n,i,txt:m[3].replace(/🔔\s*$/,'').replace(/\s+/g,' ').trim(),date:m[1],
+     time:m[2]||'',line:l,event:true,bell:/🔔\s*$/.test(l)});
    })});
 
   return out;
@@ -79,6 +83,13 @@
  }
  let lastSig='';
  async function sync(){
+  /* adoção do marcador: tarefa criada fora do app (widget) nasce com 🔔
+     na linha e sem preferência; aqui vira sino ligado e agenda já */
+  let adopted=false;
+  tasks().forEach(t=>{const k=keyOf(t);
+   if(t.bell&&!PREF[k]){PREF[k]={on:true,lead:0};adopted=true}});
+  if(adopted){prefSave();
+   if(ANDR&&typeof lembPerm==='function')await lembPerm()}
   const now=Date.now(),want=new Map();
   const overdue=[];
   tasks().forEach(t=>{
@@ -111,7 +122,7 @@
   document.querySelectorAll('[data-tbell]').forEach(b=>{
    const [nid,line,date,time]=b.dataset.tbell.split('|');
    const t=tasks().find(x=>x.n.id===nid&&x.i===+line);
-   const on=t&&PREF[keyOf(t)]&&PREF[keyOf(t)].on;
+   const on=t&&(PREF[keyOf(t)]?PREF[keyOf(t)].on:t.bell);
    /* ligado óbvio: 🔔 cheio sobre fundo de destaque; desligado: 🔕 */
    b.classList.toggle('on',!!on);
    b.textContent=on?'🔔':'🔕';
@@ -143,8 +154,17 @@
    const [nid,line]=b.dataset.tbell.split('|');
    const t=tasks().find(x=>x.n.id===nid&&x.i===+line);
    if(!t)return;
-   const k=keyOf(t),p=PREF[k]||{on:false,lead:0};
+   const k=keyOf(t),p=PREF[k]||{on:!!t.bell,lead:0};
    p.on=!p.on;delete p.snooze;PREF[k]=p;prefSave();
+   /* marcador acompanha o sino, para o widget mostrar o estado certo */
+   const L=String(t.n.body||'').split('\n');
+   if(L[t.i]!=null){
+    L[t.i]=p.on?(t.bell?L[t.i]:L[t.i].replace(/\s+$/,'')+' 🔔')
+              :L[t.i].replace(/\s*🔔\s*$/,'');
+    t.n.body=L.join('\n');t.n.updated=now();
+    if(typeof persistNew==='function')persistNew(t.n);
+    save();
+   }
    if(p.on&&typeof lembPerm==='function')await lembPerm();
    await sync();
    if(typeof toast==='function')toast(p.on
@@ -188,7 +208,7 @@
   const lead=+document.querySelector('#tf-lead').value;
   const n=S.notes.find(x=>x.id===document.querySelector('#tf-note').value);
   if(!title||!validIso(date)||!n){toast(T('Dê um título e uma data válida','Add a title and a valid date'));return}
-  const line='- [ ] '+title+' 📅 '+date+(time?' '+time:'');
+  const line='- [ ] '+title+' 📅 '+date+(time?' '+time:'')+(lead>=0?' 🔔':'');
   n.body=(n.body?n.body.replace(/\s+$/,'')+'\n':'')+line+'\n';
   n.updated=now();
   if(typeof persistNew==='function')persistNew(n);
@@ -253,6 +273,19 @@
  const _save=typeof save==='function'?save:null;
  if(_save)save=function(){const r=_save.apply(this,arguments);
   setTimeout(()=>{sync();paintBells()},400);return r};
+ /* releitura do cofre (syncNow, ao voltar ao primeiro plano) tem de
+    agendar o sino das tarefas que o widget criou entretanto: sync()
+    depois da releitura, não só no intervalo de 5 minutos */
+ if(typeof syncNow==='function'){
+  const _syncNow=syncNow;
+  syncNow=async function(){const r=await _syncNow.apply(this,arguments);
+   try{await sync()}catch(e){console.error(e)}return r};
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')
+   setTimeout(()=>{sync().catch(e=>console.error(e))},1500)});
+ window.addEventListener('focus',()=>{
+  setTimeout(()=>{sync().catch(e=>console.error(e))},1500)});
  setTimeout(async()=>{try{await registerActions()}catch(e){console.error(e)}try{await sync()}catch(e){console.error(e)}},4000);
  setInterval(()=>{sync().catch(e=>console.error(e))},5*60000);
 })();

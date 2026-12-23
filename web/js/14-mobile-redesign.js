@@ -762,14 +762,14 @@
    const dm=m[1].match(/(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/);
    if(!dm||!validIso(dm[1]))return;
    const txt=(typeof plain==='function'?plain(m[1]):m[1])
-    .replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'')
+    .replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'').replace(/🔔\s*$/,'')
     .replace(/\s+/g,' ').trim();
    out.push({n,i,txt,date:dm[1],time:dm[2]||''})});return out};
  const eventsOf=()=>{const out=[];
   S.notes.forEach(n=>String(n.body||'').split('\n').forEach((l,i)=>{
    const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
    if(m&&validIso(m[1]))out.push({n,i,date:m[1],time:m[2]||'',end:m[3]||'',
-    txt:(typeof plain==='function'?plain(m[4]):m[4]).trim()})}));
+    txt:(typeof plain==='function'?plain(m[4]):m[4]).replace(/🔔\s*$/,'').trim()})}));
   return out};
  function mesaHTML(){
   const today=new Date().toISOString().slice(0,10);

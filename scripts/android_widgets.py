@@ -72,7 +72,11 @@ object WidgetVault {
                     target.writeText(WidgetTasks.frontMatter())
                 }
                 val cur = if (target.isFile) target.readText() else ""
-                val missing = lines.filter { !cur.lines().contains(it) }
+                // tarefas do widget nascem com sino: marcador 🔔 no fim
+                // da linha, que o app adota e agenda ao reler o cofre
+                val missing = lines.map {
+                    if (it.trimEnd().endsWith("🔔")) it else it.trimEnd() + " 🔔"
+                }.filter { !cur.lines().contains(it) }
                 if (missing.isNotEmpty()) {
                     val sep = if (cur.isEmpty() || cur.endsWith("\n")) "" else "\n"
                     target.writeText(cur + sep + missing.joinToString("\n") + "\n")
@@ -105,7 +109,8 @@ object WidgetVault {
 }
 
 data class WidgetTask(val file: File, val noteTitle: String, val line: String,
-                      val text: String, val date: String, val time: String)
+                      val text: String, val date: String, val time: String,
+                      val bell: Boolean)
 
 object WidgetTasks {
     private val rx = Regex("""^\s*- \[ \] (.+?)\s*📅\s*(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}))?.*$""")
@@ -117,22 +122,28 @@ object WidgetTasks {
             try {
                 for (line in f.readLines()) {
                     val m = rx.matchEntire(line) ?: continue
-                    val text = m.groupValues[1].replace(Regex("""\s+#\S+"""), "").trim()
-                    out.add(WidgetTask(f, title, line, text, m.groupValues[2], m.groupValues[3]))
+                    val text = m.groupValues[1].replace(Regex("""\s+#\S+"""), "")
+                        .replace(Regex("""🔔\s*$"""), "").trim()
+                    out.add(WidgetTask(f, title, line, text, m.groupValues[2],
+                        m.groupValues[3], line.trimEnd().endsWith("🔔")))
                 }
             } catch (e: Throwable) {}
         }
         return out.sortedWith(compareBy({ it.date }, { it.time.ifEmpty { "99:99" } }, { it.noteTitle }))
     }
-    fun toggle(file: File, exactLine: String) {
+    fun toggle(file: File, exactLine: String): Boolean {
         try {
             val lines = file.readLines().toMutableList()
-            val i = lines.indexOfFirst { it == exactLine }
-            if (i >= 0) {
-                lines[i] = lines[i].replaceFirst("- [ ]", "- [x]")
-                file.writeText(lines.joinToString("\n") + "\n")
-            }
-        } catch (e: Throwable) {}
+            // exata primeiro; se o app reescreveu a nota (espaços/marcador),
+            // casa pela linha aparada para não falhar em silêncio
+            var i = lines.indexOfFirst { it == exactLine }
+            if (i < 0) i = lines.indexOfFirst {
+                it.trim() == exactLine.trim() && it.contains("- [ ]") }
+            if (i < 0) return false
+            lines[i] = lines[i].replaceFirst("[ ]", "[x]")
+            file.writeText(lines.joinToString("\n") + "\n")
+            return true
+        } catch (e: Throwable) { return false }
     }
     fun frontMatter(): String {
         val ts = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date())
@@ -151,7 +162,11 @@ object WidgetTasks {
             // com frontmatter/id: sem id o sync do app ignora a nota nova
             target.writeText(frontMatter())
         }
-        val line = "- [ ] " + title + " 📅 " + date + if (time.isNotEmpty()) " " + time else ""
+        // 🔔 no fim: sino ligado. O estado do sino no app vive em
+        // localStorage, que o widget não alcança; o marcador na linha é
+        // o canal, e o app adota e agenda ao reler o cofre.
+        val line = "- [ ] " + title + " 📅 " + date +
+            (if (time.isNotEmpty()) " " + time else "") + " 🔔"
         val old = if (target.isFile) target.readText() else ""
         val sep = if (old.isEmpty() || old.endsWith("\n")) "" else "\n"
         target.writeText(old + sep + line + "\n")
@@ -170,13 +185,17 @@ fun widgetOpenApp(ctx: Context): PendingIntent {
 }
 
 fun refreshWidgets(ctx: Context) {
+    // redesenho direto e síncrono, sem volta por broadcast: o broadcast
+    // ACTION_APPWIDGET_UPDATE enviado pelo próprio processo podia não
+    // chegar antes de o Android matar o processo do receiver, e o
+    // widget ficava com a tarefa concluída na lista (v0.1.115)
     val mgr = AppWidgetManager.getInstance(ctx)
-    for (cls in listOf(TasksWidgetProvider::class.java, NotesWidgetProvider::class.java)) {
-        val ids = mgr.getAppWidgetIds(ComponentName(ctx, cls))
-        val i = Intent(ctx, cls).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-        i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-        ctx.sendBroadcast(i)
-    }
+    val tasks = TasksWidgetProvider()
+    for (id in mgr.getAppWidgetIds(ComponentName(ctx, TasksWidgetProvider::class.java)))
+        tasks.update(ctx, mgr, id)
+    val notes = NotesWidgetProvider()
+    for (id in mgr.getAppWidgetIds(ComponentName(ctx, NotesWidgetProvider::class.java)))
+        notes.update(ctx, mgr, id)
 }
 
 class TasksWidgetProvider : AppWidgetProvider() {
@@ -192,7 +211,7 @@ class TasksWidgetProvider : AppWidgetProvider() {
             refreshWidgets(ctx)
         }
     }
-    private fun update(ctx: Context, mgr: AppWidgetManager, id: Int) {
+    fun update(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val rv = RemoteViews(ctx.packageName, R.layout.widget_tasks)
         val create = Intent(ctx, CreateTaskActivity::class.java)
         rv.setOnClickPendingIntent(R.id.widget_add, PendingIntent.getActivity(
@@ -220,12 +239,17 @@ class TasksWidgetProvider : AppWidgetProvider() {
             row.setTextViewText(R.id.task_date,
                 (if (parsed != null) fmt.format(parsed) else t.date) +
                 if (t.time.isNotEmpty()) " " + t.time else "")
+            // data única por tarefa: extras não contam para a identidade
+            // do PendingIntent, sem isto linhas podiam partilhar o clique
             val toggle = Intent(ctx, TasksWidgetProvider::class.java)
                 .setAction("app.notaslocais.WIDGET_TOGGLE")
+                .setData(Uri.parse("marginalia://toggle/" +
+                    (t.file.absolutePath + t.line).hashCode()))
                 .putExtra("path", t.file.absolutePath)
                 .putExtra("line", t.line)
             row.setOnClickPendingIntent(R.id.task_check,
                 widgetPending(ctx, toggle, (t.file.absolutePath + t.line).hashCode()))
+            row.setTextViewText(R.id.task_bell, if (t.bell) "🔔" else "🔕")
             row.setOnClickPendingIntent(R.id.task_bell, widgetOpenApp(ctx))
             row.setOnClickPendingIntent(R.id.task_text, widgetOpenApp(ctx))
             rv.addView(R.id.widget_rows, row)
@@ -238,7 +262,7 @@ class NotesWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         for (id in ids) update(ctx, mgr, id)
     }
-    private fun update(ctx: Context, mgr: AppWidgetManager, id: Int) {
+    fun update(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val rv = RemoteViews(ctx.packageName, R.layout.widget_notes)
         val newNote = Intent(Intent.ACTION_VIEW, Uri.parse("marginalia://new?title=Nova%20nota"))
             .setPackage(ctx.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
