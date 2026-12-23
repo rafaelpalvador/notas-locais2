@@ -388,7 +388,16 @@ def widget_info(layout, desc):
     android:previewLayout="@layout/{layout}"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:description="{desc}"/>
+    android:description="@string/{desc}"/>
+'''
+
+# android:description no appwidget-provider exige referência @string,
+# texto literal faz o aapt2 falhar o link (run 111). As strings vivem aqui.
+WIDGET_STRINGS = '''<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_tasks_desc">Tarefas com data da Marginália</string>
+    <string name="widget_notes_desc">Notas e captura rápida da Marginália</string>
+</resources>
 '''
 
 def write(path, content):
@@ -402,8 +411,9 @@ def inject():
         write(f'{RES}/layout/{name}', content)
     for name, content in DRAWABLES.items():
         write(f'{RES}/drawable/{name}', content)
-    write(f'{RES}/xml/widget_tasks_info.xml', widget_info('widget_tasks', 'Tarefas com data da Marginália'))
-    write(f'{RES}/xml/widget_notes_info.xml', widget_info('widget_notes', 'Notas e captura rápida da Marginália'))
+    write(f'{RES}/values/widget_strings.xml', WIDGET_STRINGS)
+    write(f'{RES}/xml/widget_tasks_info.xml', widget_info('widget_tasks', 'widget_tasks_desc'))
+    write(f'{RES}/xml/widget_notes_info.xml', widget_info('widget_notes', 'widget_notes_desc'))
     manifest = f'{GEN}/AndroidManifest.xml'
     s = open(manifest, encoding='utf-8').read()
     additions = ''
