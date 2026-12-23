@@ -395,3 +395,26 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
 .mhome-empty{padding:18px 16px;color:var(--mu)}
 .mbell{flex:none;border:0;background:var(--chip);border-radius:999px;width:38px;height:38px;opacity:.8;cursor:pointer;font-size:16px}
 .mbell.on{background:var(--ac);opacity:1}
+
+
+/* ===== toast em pílula + título subido (protótipo aprovado 23/12) ===== */
+#ts{bottom:calc(24px + env(safe-area-inset-bottom,0px))!important;left:16px!important;right:16px!important;width:fit-content!important;max-width:calc(100vw - 32px)!important;margin-inline:auto;transform:none!important;
+ display:flex;align-items:center;gap:14px;padding:11px 12px 11px 20px!important;border-radius:999px!important;
+ background:color-mix(in srgb,var(--sf) 82%,transparent)!important;color:var(--ink)!important;
+ border:1px solid color-mix(in srgb,var(--ink) 10%,transparent)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+ box-shadow:0 12px 30px rgba(0,0,0,.35)!important;font-size:15.5px;line-height:1.35;
+ animation:tsin .3s cubic-bezier(.32,.72,0,1)}
+#ts[hidden]{display:none!important}
+#ts>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ts button{flex:none;background:var(--acs)!important;color:var(--ac)!important;border:0;border-radius:999px;
+ padding:8px 16px!important;font-weight:700;font-size:14px;cursor:pointer}
+@keyframes tsin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ #ts{bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
+ /* título logo abaixo da barra superior, respiro apertado */
+ body.mlay #bar{padding-top:calc(46px + env(safe-area-inset-top,0px))!important;padding-bottom:6px!important}
+ body.mlay #cv:not([hidden])~#bar{padding-top:8px!important}
+ body.mlay #bar .sub{margin-top:2px!important}
+ body.mlay #pv{padding-top:6px!important}
+}

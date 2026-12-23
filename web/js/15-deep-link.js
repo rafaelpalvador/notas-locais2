@@ -114,7 +114,7 @@ function handleTaskEvent(route,q){
       return ()=>{if(t&&typeof window.taskBellDisable==='function')
         window.taskBellDisable(t);undo()};
     };
-    const bellMsg=notify&&date?(en?' with notification on':' com aviso ligado'):'';
+    const bellMsg=notify&&date?(en?', notification on':', aviso ligado'):'';
     if(route==='task'){
       const {n,created}=findOrCreateNote(en?'Tasks':'Tarefas',
         folder||'Caixa de entrada');
@@ -122,7 +122,7 @@ function handleTaskEvent(route,q){
       const before=appendLine(n,line,note);
       const bell=arm(n,title+tagStr);
       openResult(n);
-      toast((en?'Task created from link':'Tarefa criada a partir do link')+bellMsg,
+      toast((en?'Task created':'Tarefa criada')+bellMsg,
         en?'Undo':'Desfazer',undoWithBell(n,before,created,bell));
     }else{
       const {n,created}=findOrCreateNote(en?'Schedule':'Agenda',
@@ -131,7 +131,7 @@ function handleTaskEvent(route,q){
       const before=appendLine(n,line,note);
       const bell=arm(n,title+tagStr);
       openResult(n);
-      toast((en?'Event created from link':'Agendamento criado a partir do link')+bellMsg,
+      toast((en?'Event created':'Agendamento criado')+bellMsg,
         en?'Undo':'Desfazer',undoWithBell(n,before,created,bell));
     }
   };
@@ -176,7 +176,7 @@ function handle(rawUrl){
       save();openId(n.id);
       const msg=truncated
         ?(UI.lang==='en'?'Note created (text truncated: link limit)':'Nota criada (texto cortado: limite do link)')
-        :(UI.lang==='en'?'Note created from link':'Nota criada a partir do link');
+        :(UI.lang==='en'?'Note created':'Nota criada');
       toast(msg,UI.lang==='en'?'Undo':'Desfazer',()=>{
         try{trash(n)}catch(e){}
         S.notes=S.notes.filter(x=>x.id!==n.id);

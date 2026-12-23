@@ -1676,6 +1676,29 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
 .mbell{flex:none;border:0;background:var(--chip);border-radius:999px;width:38px;height:38px;opacity:.8;cursor:pointer;font-size:16px}
 .mbell.on{background:var(--ac);opacity:1}
 
+
+/* ===== toast em pílula + título subido (protótipo aprovado 23/12) ===== */
+#ts{bottom:calc(24px + env(safe-area-inset-bottom,0px))!important;left:16px!important;right:16px!important;width:fit-content!important;max-width:calc(100vw - 32px)!important;margin-inline:auto;transform:none!important;
+ display:flex;align-items:center;gap:14px;padding:11px 12px 11px 20px!important;border-radius:999px!important;
+ background:color-mix(in srgb,var(--sf) 82%,transparent)!important;color:var(--ink)!important;
+ border:1px solid color-mix(in srgb,var(--ink) 10%,transparent)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+ box-shadow:0 12px 30px rgba(0,0,0,.35)!important;font-size:15.5px;line-height:1.35;
+ animation:tsin .3s cubic-bezier(.32,.72,0,1)}
+#ts[hidden]{display:none!important}
+#ts>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ts button{flex:none;background:var(--acs)!important;color:var(--ac)!important;border:0;border-radius:999px;
+ padding:8px 16px!important;font-weight:700;font-size:14px;cursor:pointer}
+@keyframes tsin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ #ts{bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
+ /* título logo abaixo da barra superior, respiro apertado */
+ body.mlay #bar{padding-top:calc(46px + env(safe-area-inset-top,0px))!important;padding-bottom:6px!important}
+ body.mlay #cv:not([hidden])~#bar{padding-top:8px!important}
+ body.mlay #bar .sub{margin-top:2px!important}
+ body.mlay #pv{padding-top:6px!important}
+}
+
 /* >>> web/styles/07-desktop-redesign.css */
 /* ===== Redesign desktop/Windows aprovado (22/12/2026) =====
    Mesa (inicial) + Folha (nota) + índice flutuante + modo foco.
@@ -8632,7 +8655,7 @@ function handleTaskEvent(route,q){
       return ()=>{if(t&&typeof window.taskBellDisable==='function')
         window.taskBellDisable(t);undo()};
     };
-    const bellMsg=notify&&date?(en?' with notification on':' com aviso ligado'):'';
+    const bellMsg=notify&&date?(en?', notification on':', aviso ligado'):'';
     if(route==='task'){
       const {n,created}=findOrCreateNote(en?'Tasks':'Tarefas',
         folder||'Caixa de entrada');
@@ -8640,7 +8663,7 @@ function handleTaskEvent(route,q){
       const before=appendLine(n,line,note);
       const bell=arm(n,title+tagStr);
       openResult(n);
-      toast((en?'Task created from link':'Tarefa criada a partir do link')+bellMsg,
+      toast((en?'Task created':'Tarefa criada')+bellMsg,
         en?'Undo':'Desfazer',undoWithBell(n,before,created,bell));
     }else{
       const {n,created}=findOrCreateNote(en?'Schedule':'Agenda',
@@ -8649,7 +8672,7 @@ function handleTaskEvent(route,q){
       const before=appendLine(n,line,note);
       const bell=arm(n,title+tagStr);
       openResult(n);
-      toast((en?'Event created from link':'Agendamento criado a partir do link')+bellMsg,
+      toast((en?'Event created':'Agendamento criado')+bellMsg,
         en?'Undo':'Desfazer',undoWithBell(n,before,created,bell));
     }
   };
@@ -8694,7 +8717,7 @@ function handle(rawUrl){
       save();openId(n.id);
       const msg=truncated
         ?(UI.lang==='en'?'Note created (text truncated: link limit)':'Nota criada (texto cortado: limite do link)')
-        :(UI.lang==='en'?'Note created from link':'Nota criada a partir do link');
+        :(UI.lang==='en'?'Note created':'Nota criada');
       toast(msg,UI.lang==='en'?'Undo':'Desfazer',()=>{
         try{trash(n)}catch(e){}
         S.notes=S.notes.filter(x=>x.id!==n.id);
