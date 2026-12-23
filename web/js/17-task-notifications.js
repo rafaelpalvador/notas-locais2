@@ -46,10 +46,12 @@
   const base=new Date(t.date+'T'+(t.time?t.time.padStart(5,'0'):'09:00')+':00');
   return base.getTime()-(lead||0)*60000;
  };
- /* NOTA 22/12: canal próprio + ícone customizado (v0.1.108/109) fizeram
-    o app não abrir no Honor, mesmo com os ícones presentes no APK.
-    Desarmado: volta o canal/ícone padrão do plugin, comportamento da
-    v0.1.107 que abria. Não reativar sem teste em aparelho real. */
+ /* NOTA 22/12: canal próprio + largeIcon + aviso de vencida ao abrir
+    (v0.1.108/109) fizeram o app não abrir no Honor. Desarmado na
+    v0.1.110. 23/12: volta UMA coisa só, o ícone pequeno § no payload
+    (icon), que o plugin resolve com fallback para o padrão se o
+    drawable não existir. Sem canal customizado, sem largeIcon, sem
+    aviso no arranque. */
  const cleanTxt=x=>String(x||'').replace(/#[\p{L}0-9_-]+/gu,'').replace(/\s+/g,' ').trim();
  async function notify(t,at,immediate){
   if(!ANDR)return false;
@@ -61,6 +63,7 @@
     body:body||'Marginália Notes',
     largeBody:(cleanTxt(t.txt)||T('Tarefa','Task'))+(body?'\n'+body:''),
     summary:'Marginália Notes',
+    icon:'ic_stat_marginalia',iconColor:'#8a6a4a',
     actionTypeId:'task-actions',
     extra:{taskKey:keyOf(t),noteId:t.n.id},
     autoCancel:true};
