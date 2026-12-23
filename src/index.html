@@ -3571,11 +3571,12 @@ function remInsert(k){const d=new Date();d.setDate(d.getDate()+k);const s=' @'+i
  if(!/^\s*[-*]\s\[( |x|X)\]\s/.test(line)){ed.setRangeText('- [ ] ',ls,ls,'end');}const e2=ed.value.indexOf('\n',ed.selectionStart);ed.setSelectionRange(e2<0?ed.value.length:e2,e2<0?ed.value.length:e2);ed.setRangeText(s,ed.selectionStart,ed.selectionStart,'end');ed.dispatchEvent(new Event('input'));ed.focus()}}
 let REMS={};try{REMS=JSON.parse(localStorage.getItem('ln:rem')||'{}')}catch(e){}
 async function remAsk(){if(!('Notification'in window)){toast('Avisos do sistema não estão disponíveis aqui; os lembretes aparecem dentro do app.');return}try{const p=await Notification.requestPermission();toast(p==='granted'?'Avisos ativados':'Os avisos foram bloqueados; os lembretes aparecem dentro do app.')}catch(e){toast('Avisos do sistema não estão disponíveis aqui; os lembretes aparecem dentro do app.')}}
+/* Android/Tauri: quem avisa é o plugin (tarefa com sino); o Notification web aqui duplicava (ícone i, '• tarefa') */
 function remCheck(){const nw=new Date(),td=iso(nw),hm=String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0'),due=[];
  S.notes.forEach(n=>tasksDue(n).forEach(x=>{if(x.done)return;const hh=x.h?x.h.padStart(5,'0'):'09:00',k=n.id+'|'+x.txt+'|'+x.d+'|'+hh;if(REMS[k])return;if(x.d<td||(x.d===td&&hh<=hm)){REMS[k]=1;due.push(x)}}));
  if(!due.length)return;try{localStorage.setItem('ln:rem',JSON.stringify(REMS))}catch(e){}
  const x=due[0],msg=(due.length>1?due.length+' lembretes: ':'Lembrete: ')+x.txt;
- try{if(window.Notification&&Notification.permission==='granted'){const nt=new Notification('Marginália Notes',{body:due.map(y=>'• '+y.txt+(y.d<td?' (atrasado)':'')).join('\n')});nt.onclick=()=>{window.focus();openId(x.n.id)}}}catch(e){}
+ try{if(!(/Android/i.test(navigator.userAgent)&&window.__TAURI__)&&window.Notification&&Notification.permission==='granted'){const nt=new Notification('Marginália Notes',{body:due.map(y=>'• '+y.txt+(y.d<td?' (atrasado)':'')).join('\n')});nt.onclick=()=>{window.focus();openId(x.n.id)}}}catch(e){}
  toast(msg,'Abrir',()=>openId(x.n.id))}
 setTimeout(remCheck,2500);setInterval(remCheck,30e3);
 
@@ -3654,6 +3655,7 @@ async function syncNow(manual){if(SYB)return;if(!TA&&!FH){if(manual)toast('A sin
  catch(e){if(manual)toast('Não foi possível ler a pasta agora')}finally{SYB=false}}
 function syncSched(){clearInterval(SYT);if(SYNC.on)SYT=setInterval(()=>{if(document.visibilityState==='visible')syncNow()},Math.max(5,SYNC.iv)*1000)}
 window.addEventListener('focus',()=>{if(SYNC.on&&Date.now()-SYLAST>3000)syncNow()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SYNC.on&&Date.now()-SYLAST>1000)syncNow()});
 setTimeout(()=>{syncBase();syncSched()},1500);
 const _fpRender=fpRender;fpRender=function(){_fpRender();const el=$('#fpb');if(!el)return;el.insertAdjacentHTML('beforeend','<hr><div class="row"><b>Sincronização</b><small class="mu">Para usar em vários aparelhos, coloque esta pasta dentro do iCloud Drive, Google Drive, OneDrive, Dropbox ou Syncthing. O app confere as mudanças feitas fora dele e, se a mesma nota mudar nos dois lugares, guarda a outra versão como cópia “(conflito)”.</small></div>'+
  ((TA||FH)?'<div class="row"><label class="syl"><input type="checkbox" id="syon"'+(SYNC.on?' checked':'')+'> Verificar mudanças feitas fora do app</label><label class="syl">A cada <input id="syiv" type="number" min="5" max="600" value="'+SYNC.iv+'"> segundos</label><button id="sygo">Verificar agora</button><small class="mu" id="syst"></small></div>':'<div class="row"><small class="mu">Escolha uma pasta acima para ativar.</small></div>'))};
@@ -4673,7 +4675,7 @@ const _show14=show;show=function(){const r=_show14.apply(this,arguments);try{tod
 SM.push(['td','Tarefas (notas)',n=>isTodo(n)&&!todoDone(n)]);
 setInterval(()=>{const d=new Date(),p=x=>String(x).padStart(2,'0'),nowS=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
  for(const n of S.notes){const a=isTodo(n)&&!todoDone(n)&&(n.props||{}).alarme;if(!a||a>nowS)continue;const k='na|'+n.id+'|'+a;if(typeof REMS!=='undefined'&&REMS[k])continue;if(typeof REMS!=='undefined'){REMS[k]=1;try{localStorage.setItem('ln:rem',JSON.stringify(REMS))}catch(e){}}
-  toast('⏰ '+n.title,'Abrir',()=>openId(n.id));try{if(window.Notification&&Notification.permission==='granted')new Notification('Marginália Notes',{body:n.title})}catch(e){}}},30000);
+  toast('⏰ '+n.title,'Abrir',()=>openId(n.id));try{if(!(/Android/i.test(navigator.userAgent)&&window.__TAURI__)&&window.Notification&&Notification.permission==='granted')new Notification('Marginália Notes',{body:n.title})}catch(e){}}},30000);
 /* ---------- 8) Ordenação e notas fixadas ---------- */
 let SORT={k:'title',d:1};try{SORT=Object.assign(SORT,JSON.parse(localStorage.getItem('ln:sort')||'{}'))}catch(e){}
 const isPin=n=>!!(n.props||{}).fixada;

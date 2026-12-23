@@ -35,20 +35,53 @@ import java.util.Date
 import java.util.Locale
 
 object WidgetVault {
+    // Tauri Android: app_data_dir/app_config_dir = activity.dataDir
+    // (/data/user/0/<pkg>), NAO filesDir (.../files). O cofre do app é
+    // dataDir/NotasLocais e o vault.txt vive em dataDir/vault.txt.
     fun root(ctx: Context): File {
-        val cfgCandidates = listOf(
-            File(ctx.filesDir, "vault.txt"),
-            File(ctx.filesDir.parentFile, "files/vault.txt")
-        )
-        for (c in cfgCandidates) {
-            try {
-                if (c.isFile) {
-                    val p = c.readText().trim()
-                    if (p.isNotEmpty() && File(p).isDirectory) return File(p)
+        try {
+            val c = File(ctx.dataDir, "vault.txt")
+            if (c.isFile) {
+                val p = c.readText().trim()
+                if (p.isNotEmpty() && File(p).isDirectory) return File(p)
+            }
+        } catch (e: Throwable) {}
+        return File(ctx.dataDir, "NotasLocais")
+    }
+    // v0.1.114 gravava em filesDir/NotasLocais (pasta errada, o app nunca
+    // via). Recupera as tarefas datadas de lá para a nota Tasks certa,
+    // sem duplicar linhas, e aposenta a pasta antiga.
+    fun migrateOld(ctx: Context) {
+        try {
+            val old = File(ctx.filesDir, "NotasLocais")
+            val root = root(ctx)
+            if (!old.isDirectory || old.canonicalPath == root.canonicalPath) return
+            val rx = Regex("""^\s*- \[ \] .+📅\s*\d{4}-\d{2}-\d{2}.*$""")
+            val lines = old.walkTopDown()
+                .filter { it.isFile && it.extension.equals("md", true) }
+                .flatMap { f -> try { f.readLines() } catch (e: Throwable) { emptyList() } }
+                .filter { rx.matches(it) }.distinct().toList()
+            if (lines.isNotEmpty()) {
+                var target = notes(ctx).firstOrNull {
+                    it.nameWithoutExtension.equals("Tasks", true) ||
+                    it.nameWithoutExtension.equals("Tarefas", true)
                 }
-            } catch (e: Throwable) {}
-        }
-        return File(ctx.filesDir, "NotasLocais")
+                if (target == null) {
+                    val dir = File(root, "Caixa de entrada"); dir.mkdirs()
+                    target = File(dir, "Tasks.md")
+                    target.writeText(WidgetTasks.frontMatter())
+                }
+                val cur = if (target.isFile) target.readText() else ""
+                val missing = lines.filter { !cur.lines().contains(it) }
+                if (missing.isNotEmpty()) {
+                    val sep = if (cur.isEmpty() || cur.endsWith("\n")) "" else "\n"
+                    target.writeText(cur + sep + missing.joinToString("\n") + "\n")
+                }
+            }
+            val retired = File(ctx.filesDir, "NotasLocais.widget-migrado")
+            if (retired.exists()) retired.deleteRecursively()
+            old.renameTo(retired)
+        } catch (e: Throwable) {}
     }
     fun notes(ctx: Context): List<File> {
         val r = root(ctx)
@@ -77,6 +110,7 @@ data class WidgetTask(val file: File, val noteTitle: String, val line: String,
 object WidgetTasks {
     private val rx = Regex("""^\s*- \[ \] (.+?)\s*📅\s*(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}))?.*$""")
     fun all(ctx: Context): List<WidgetTask> {
+        WidgetVault.migrateOld(ctx)
         val out = mutableListOf<WidgetTask>()
         for (f in WidgetVault.notes(ctx)) {
             val title = WidgetVault.titleOf(f)
@@ -100,7 +134,13 @@ object WidgetTasks {
             }
         } catch (e: Throwable) {}
     }
+    fun frontMatter(): String {
+        val ts = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date())
+        return "---\nid: \"" + java.util.UUID.randomUUID() + "\"\ntitle: \"Tasks\"\n" +
+            "created: " + ts + "\nupdated: " + ts + "\ntags: []\n---\n\n"
+    }
     fun create(ctx: Context, title: String, date: String, time: String) {
+        WidgetVault.migrateOld(ctx)
         val root = WidgetVault.root(ctx)
         var target = WidgetVault.notes(ctx).firstOrNull {
             it.nameWithoutExtension.equals("Tasks", true) || it.nameWithoutExtension.equals("Tarefas", true)
@@ -108,6 +148,8 @@ object WidgetTasks {
         if (target == null) {
             val dir = File(root, "Caixa de entrada"); dir.mkdirs()
             target = File(dir, "Tasks.md")
+            // com frontmatter/id: sem id o sync do app ignora a nota nova
+            target.writeText(frontMatter())
         }
         val line = "- [ ] " + title + " 📅 " + date + if (time.isNotEmpty()) " " + time else ""
         val old = if (target.isFile) target.readText() else ""
@@ -205,6 +247,7 @@ class NotesWidgetProvider : AppWidgetProvider() {
         rv.setOnClickPendingIntent(R.id.cap_audio, widgetOpenApp(ctx))
         rv.setOnClickPendingIntent(R.id.cap_draw, widgetOpenApp(ctx))
         rv.setOnClickPendingIntent(R.id.cap_search, widgetOpenApp(ctx))
+        WidgetVault.migrateOld(ctx)
         rv.removeAllViews(R.id.notes_rows)
         val recent = WidgetVault.notes(ctx).sortedByDescending { it.lastModified() }.take(4)
         if (recent.isEmpty()) {

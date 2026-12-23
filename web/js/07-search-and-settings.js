@@ -110,7 +110,7 @@ const _show14=show;show=function(){const r=_show14.apply(this,arguments);try{tod
 SM.push(['td','Tarefas (notas)',n=>isTodo(n)&&!todoDone(n)]);
 setInterval(()=>{const d=new Date(),p=x=>String(x).padStart(2,'0'),nowS=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
  for(const n of S.notes){const a=isTodo(n)&&!todoDone(n)&&(n.props||{}).alarme;if(!a||a>nowS)continue;const k='na|'+n.id+'|'+a;if(typeof REMS!=='undefined'&&REMS[k])continue;if(typeof REMS!=='undefined'){REMS[k]=1;try{localStorage.setItem('ln:rem',JSON.stringify(REMS))}catch(e){}}
-  toast('⏰ '+n.title,'Abrir',()=>openId(n.id));try{if(window.Notification&&Notification.permission==='granted')new Notification('Marginália Notes',{body:n.title})}catch(e){}}},30000);
+  toast('⏰ '+n.title,'Abrir',()=>openId(n.id));try{if(!(/Android/i.test(navigator.userAgent)&&window.__TAURI__)&&window.Notification&&Notification.permission==='granted')new Notification('Marginália Notes',{body:n.title})}catch(e){}}},30000);
 /* ---------- 8) Ordenação e notas fixadas ---------- */
 let SORT={k:'title',d:1};try{SORT=Object.assign(SORT,JSON.parse(localStorage.getItem('ln:sort')||'{}'))}catch(e){}
 const isPin=n=>!!(n.props||{}).fixada;
