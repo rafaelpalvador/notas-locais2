@@ -202,7 +202,7 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
  body.mlay.mlist.msel #mls{bottom:calc(94px + env(safe-area-inset-bottom,0px));z-index:95}
  /* Ajustes sem tapar a navegação: criar some (mset), barra continua */
  body.mlay .stmod{z-index:80}
- body.mlay .stbox section{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+ body.mlay .stbox>section{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
  body.mlay .stbox nav button{min-height:44px}
  body.mlay .stx{width:44px;height:44px}
  body.mlay #stm select,body.mlay #stm input{font-size:16px}

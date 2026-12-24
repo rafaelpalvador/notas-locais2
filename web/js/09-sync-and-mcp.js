@@ -201,13 +201,13 @@ window.syncWithTarget=(id,T,cfg,persist)=>{const run=async()=>{for(let i=0;i<240
 (function(){
  const mob=()=>innerWidth<=760;
  const _stOpen28=stOpen;stOpen=function(p){_stOpen28.apply(this,arguments);const m=$('#stm');if(!m)return;
-  const sec=m.querySelector('.stbox section'),nav=m.querySelector('.stbox nav');
+  const sec=m.querySelector('.stbox>section'),nav=m.querySelector('.stbox nav');
   if(sec&&!sec.querySelector('.stback'))sec.insertAdjacentHTML('afterbegin','<button class="stback" data-stback>‹ Configurações</button>');
   if(nav&&!nav.querySelector('.stnx'))nav.querySelector('.stcap').insertAdjacentHTML('beforeend','<button class="stnx" data-stx aria-label="Fechar">✕</button>');
   m.classList.toggle('stl',mob()&&!p);m.classList.remove('stsq')};
  document.addEventListener('click',e=>{const m=$('#stm');if(!m||m.hidden||!e.target.closest)return;
   if(e.target.closest('[data-stback]')){m.classList.add('stl');const q=$('#stq');if(q&&q.value){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}))}m.classList.remove('stsq');return}
-  const b=e.target.closest('#stm nav [data-stp]');if(b&&mob()){m.classList.remove('stl','stsq');const sc=m.querySelector('.stbox section');if(sc)sc.scrollTop=0}},false);
+  const b=e.target.closest('#stm nav [data-stp]');if(b&&mob()){m.classList.remove('stl','stsq');const sc=m.querySelector('.stbox>section');if(sc)sc.scrollTop=0}},false);
  document.addEventListener('input',e=>{if(e.target.id!=='stq')return;const m=$('#stm');if(!m)return;if(mob())m.classList.toggle('stsq',!!e.target.value.trim());
   const pg=m.querySelector('.stpg');if(!pg||!e.target.value.trim())return;
   /* esconde também os blocos especiais (Sobre, Wi-Fi, Google…) que não têm o termo buscado */
