@@ -70,8 +70,11 @@
  (function(){let sx=null,sy=0;document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=(innerWidth<=760&&t.clientX<=36&&!sb.classList.contains('open'))?t.clientX:null;sy=t.clientY},{passive:true});
   document.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0];if(t.clientX-sx>60&&Math.abs(t.clientY-sy)<80)sb.classList.add('open');sx=null},{passive:true})})();
  const tbc=()=>{const c=getComputedStyle(sb),t=document.getElementById('tbr');['--sf','--ink','--ac','--acs','--glb'].forEach(k=>t.style.setProperty(k,c.getPropertyValue(k)))};
- const fc=()=>{const t=document.createElement('i');t.style.cssText='position:fixed;opacity:0;background:var(--ac)';document.body.appendChild(t);const c=getComputedStyle(t).backgroundColor.match(/\d+/g)||[0,0,0];t.remove();const k=(.299*c[0]+.587*c[1]+.114*c[2])>150?'#1a1a1a':'#fff';document.documentElement.style.setProperty('--on-ac',k);document.getElementById('fab').style.color=k};
- const _b=applyUI;applyUI=function(){_b();fc();tbc()};applyUI()})();
+ /* Contraste do botão selecionado vem do tema (--on-ac desenhado por
+    família/modo). O cálculo legado fc() gravava --on-ac inline antes
+    da troca de tema e deixava texto branco sobre branco no Ink e
+    preto sobre marrom no Papel: removido (24/12/2026). */
+ const _b=applyUI;applyUI=function(){_b();tbc()};applyUI()})();
 
 /* estado ativo da barra de formatação */
 (function(){const ft=$('#ft');if(!ft)return;let tb0=null;

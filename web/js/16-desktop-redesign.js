@@ -84,7 +84,7 @@
     +(hasKids?'<button class="dchev" data-dchev="'+esc(f)+'" aria-label="'+T('Expandir ou recolher','Expand or collapse')+'">'+(col?'▸':'▾')+'</button>':'<span class="dchev"></span>')
     +'<span class="ddot" style="background:'+folderColor(f)+'"></span>'
     +'<span>'+esc(f.split('/').pop())+'</span><span class="n">'+cnt+'</span>'
-    +'<button class="dfx" data-fx="'+esc(f)+'" aria-label="'+T('Opções da pasta','Folder options')+'">⋯</button></div>'
+    +'<button class="dfx fx" data-fx="'+esc(f)+'" aria-label="'+T('Opções da pasta','Folder options')+'">⋯</button></div>'
     +(hasKids&&!col?'<div class="dkids">'+treeHTML(f)+'</div>':'')+'</div>'}).join('');
  }
  function calHTML(){
@@ -303,7 +303,7 @@
   const r=_go.apply(this,arguments);
   if(desk()){
    if(v&&v.t==='n')setView(dview==='foco'?'foco':'folha');
-   else if(dview!=='mesa')setView('lista');
+   else setView('lista');
    renderSidebar();
   }
   return r;
@@ -311,11 +311,16 @@
  const _openId=openId;
  openId=function(id){const r=_openId.apply(this,arguments);
   if(desk())setView(dview==='foco'?'foco':'folha');return r};
- if(typeof renderSB==='function'){const _rsb=renderSB;
-  renderSB=function(){const r=_rsb.apply(this,arguments);
+ /* Sidebar legada (#sb>*:not(#dsb)) está escondida no desktop:
+    não renderizar a árvore/calendário antigos a cada renderSB.
+    Ao voltar para largura mobile, syncLayout chama o legado. */
+ let legacySB=null;
+ if(typeof renderSB==='function'){const _rsb=renderSB;legacySB=_rsb;
+  renderSB=function(){
    if(desk()){renderSidebar();if(dview==='mesa')renderMesa();
-    if(dview==='folha'||dview==='foco'){renderBar();renderProps();renderIndex()}}
-   return r}}
+    if(dview==='folha'||dview==='foco'){renderBar();renderProps();renderIndex()}
+    return}
+   return _rsb.apply(this,arguments)}}
  if(typeof show==='function'){const _show=show;
   show=function(){const r=_show.apply(this,arguments);
    if(desk()&&(dview==='folha'||dview==='foco')){renderBar();renderProps();renderIndex()}
@@ -384,7 +389,7 @@
   if(a=t.closest('[data-dchev]')){e.stopPropagation();
    const f=a.dataset.dchev;collapsed.has(f)?collapsed.delete(f):collapsed.add(f);
    saveCollapsed();renderSidebar();return}
-  if(a=t.closest('[data-dfolder]')&&!t.closest('[data-fx]')){
+  if((a=t.closest('[data-dfolder]'))&&!t.closest('[data-fx]')){
    setView('lista');go({t:'f',f:a.dataset.dfolder});renderSidebar();return}
   if(a=t.closest('[data-dcal]')){calOff+=+a.dataset.dcal;renderSidebar();return}
   if(t.closest('[data-dcalprev]')){calOff-=1;renderSidebar();return}
@@ -451,7 +456,8 @@
   if(on){B.dataset.dview=dview;renderSidebar();
    if(dview==='mesa')renderMesa();
    if(dview==='folha'||dview==='foco'){renderBar();renderProps();renderIndex()}}
-  else{B.removeAttribute('data-dview');mn.classList.remove('dfolha')}
+  else{B.removeAttribute('data-dview');mn.classList.remove('dfolha');
+   if(legacySB)legacySB()}
  }
  let rsz=null;
  addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(syncLayout,120)});

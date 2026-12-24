@@ -1,10 +1,6 @@
-/* NEW30: só Texto rico + Leitura (sem editor Markdown) */
-(function(){const B=document.body;
- /* modo Markdown/dividido some: vira Texto rico */
- const fix=()=>{if(B.dataset.m==='split'||B.dataset.m==='edit'){B.dataset.m='view';try{localStorage.setItem('ln:mode','view');localStorage.setItem('ln:jlast','view')}catch(e){}}
-  try{if(localStorage.getItem('ln:jlv')==='1')localStorage.setItem('ln:jlv','0')}catch(e){}};
- fix();const mc=modeChanged;modeChanged=function(){fix();return mc.apply(this,arguments)};setTimeout(()=>{fix();try{modeChanged()}catch(e){}},50);
-})();
+/* Modo Markdown/dividido restaurado: o bloqueio NEW30 que forçava
+   Texto rico foi removido (24/12/2026). O botão Markdown do topo do
+   editor volta a funcionar no desktop e no mobile. */
 
 /* NEW31: tocar/afastar fora da célula salva e fecha a edição */
 (function(){

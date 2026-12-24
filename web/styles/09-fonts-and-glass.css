@@ -51,3 +51,17 @@ html[data-mglassfb="1"][data-mmode=light][data-mglass=liquid]{--glass-bg:rgba(25
  html[data-mmode=dark][data-mglass=frost],html[data-mmode=dark][data-mglass=liquid]{--glass-bg:#161616}
  html[data-mmode=light][data-mglass=frost],html[data-mmode=light][data-mglass=liquid]{--glass-bg:#fff}
 }
+
+/* ---------- Contraste do selecionado, correção de bug (24/12/2026) ----------
+   Todo botão/balão selecionado usa o par desenhado do tema:
+   fundo --ac, texto --on-ac (razão >= 4.5 nos 5 temas, claro e escuro).
+   Antes, regras legadas usavam --gold/--on ou herdavam --ink e o texto
+   ficava ilegível dentro do balão de cor. Cores dos temas mantidas. */
+.seg button.on,.dt button.on,.ctl button.on{background:var(--ac);color:var(--on-ac)}
+.seg.themes button.on{background:var(--sf);color:var(--ink)}
+.jsw button.on,.jbtn.on,#ft button.fon,.mseg button.on,.mchip.on,
+.dtbtn.on,.dbell.on,.mbell.on,.dquick button:first-child,
+.dcal .days .today,.mlib-cd.today,.mmesa-due.today{background:var(--ac);color:var(--on-ac)}
+.jsw button.on svg,.jbtn.on svg,#ft button.fon svg{stroke:currentColor}
+.dnav.on{background:var(--acs);color:var(--ac)}
+html[data-mtheme=ink] .dnav.on{background:var(--ink);color:var(--bg)}

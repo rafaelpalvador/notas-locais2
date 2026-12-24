@@ -7,7 +7,7 @@
 
 html[data-mtheme=ink][data-mmode=dark]{--bg:#000;--sf:#0a0a0a;--ink:#f2f0ea;--mu:#a8a49b;--ln:#1c1c1c;--ac:#f2f0ea;--acs:#1a1a1a;--hl:#33302a;--cd:#101010;--gold:#f2f0ea;--bd:transparent;--chip:#141414;--on-ac:#000;--faint:#8f8b82;--disp:'DotGothic16',monospace;--mrad:14px;color-scheme:dark}
 html[data-mtheme=ink][data-mmode=light]{--bg:#f7f4ec;--sf:#fffdf7;--ink:#171512;--mu:#6d675c;--ln:#e6e0d2;--ac:#171512;--acs:#ece6d8;--hl:#f0e3ba;--cd:#f1ecdf;--gold:#171512;--bd:transparent;--chip:#eee8da;--on-ac:#f7f4ec;--faint:#8a8378;--disp:'DotGothic16',monospace;--mrad:14px;color-scheme:light}
-html[data-mtheme=ink][data-inkred="1"]{--ac:#e5484d;--gold:#e5484d;--on-ac:#fff}
+html[data-mtheme=ink][data-inkred="1"]{--ac:#e5484d;--gold:#e5484d;--on-ac:#1a0505}
 html[data-mtheme=ink][data-mmode=dark][data-inkred="1"]{--acs:#2a1214}
 
 /* grão de papel discreto sobre o OLED */

@@ -58,6 +58,7 @@
   B.classList.toggle('stedf',UI.mfontAll==='1');
   /* Liquid sem refração suportada cai para Frost, nunca barra quebrada */
   try{R.dataset.mglassfb=CSS.supports('backdrop-filter','url(#mglass-lens)')?'0':'1'}catch(e){R.dataset.mglassfb='1'}
+  R.style.removeProperty('--on-ac'); /* limpa inline legado do fc() */
   const tb=$q('#tbr');
   if(tb)['--sf','--ink','--ac','--acs','--glb'].forEach(k=>tb.style.removeProperty(k));
   localizeChrome();
