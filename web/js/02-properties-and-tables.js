@@ -592,7 +592,7 @@ uiFlags();roApply();
 
 /*NEW4-START*/
 const pdfDims=n=>{const p=n.props||{},b=({letter:[612,792],a4:[595,842],notebook:[420,595]})[p.page]||[595,842];return p.orient==='l'?[b[1],b[0]]:b};
-const RES=['favorite','page','orient','pagebg','margin','font','fullw','cover','coverpos','coverh','coverby','coverlink'];
+const RES=['favorite','page','orient','pagebg','margin','font','fullw','cover','sectcover','coverpos','coverh','coverby','coverlink'];
 const PGS={letter:[816,1056],a4:[794,1123],notebook:[559,794]},PGK={fmt:'page',ori:'orient',bg:'pagebg',mar:'margin',font:'font'},PGD={fmt:'free',ori:'p',mar:'m',font:'sans'};
 function pgGet(n,k){const p=(n&&n.props)||{};if(k==='bg')return p.pagebg||(p.page==='notebook'?'ruled':'plain');return p[PGK[k]]||PGD[k]}
 function pgApply(){const n=cur(),b=document.body,f=pgGet(n,'fmt'),o=pgGet(n,'ori')==='l',sz=PGS[f],pv=$('#pv');

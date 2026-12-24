@@ -85,11 +85,22 @@
  function renderBar(){
   const n=typeof cur==='function'?cur():null;
   if(!n||(dview!=='folha'&&dview!=='foco')){dbar.innerHTML='';return}
-  dbar.innerHTML='<span class="dcrumb">'+esc(n.folder?n.folder.replace(/\//g,' / ')+' / ':'')
-   +'<b>'+esc(n.title||T('Sem título','Untitled'))+'</b></span><span style="flex:1"></span>'
+  /* linha fina fixa: voltar, título, Reading/Edit, esconder/mostrar
+     cabeçalho e menu; índice e foco são o extra da largura desktop */
+  dbar.innerHTML='<button type="button" class="ehdr-back" data-ehdr-back="1" title="'
+   +T('Voltar para a lista','Back to the list')+'" aria-label="'
+   +T('Voltar para a lista','Back to the list')+'">‹</button>'
+   +'<span class="dcrumb ehdr-title" title="'+esc(n.title||T('Sem título','Untitled'))+'">'
+   +esc(n.title||T('Sem título','Untitled'))+'</span>'
    +(window.__edSwitchHTML?window.__edSwitchHTML():'')
+   +'<button type="button" class="ehdr-toggle" data-ehdr-toggle="1" aria-expanded="true">⌃</button>'
+   +'<button type="button" class="ehdr-menu" data-ehdr-menu="1" title="'
+   +T('Menu da nota','Note menu')+'" aria-label="'+T('Menu da nota','Note menu')+'">•••</button>'
    +(dview==='folha'?'<button class="dtbtn'+(idxOpen?' on':'')+'" data-didxbtn="1">☰ '+T('Índice','Outline')+'</button>'
      +'<button class="dtbtn" data-dfocus="1">◎ '+T('Modo foco','Focus mode')+'</button>':'');
+  if(window.__ehdrCollapsed&&window.__ehdrCollapsed()){
+   const tg=dbar.querySelector('[data-ehdr-toggle]');
+   if(tg){tg.textContent='⌄';tg.setAttribute('aria-expanded','false')}}
   if(window.__paintEdSwitch)window.__paintEdSwitch();
  }
  function renderProps(){
@@ -109,7 +120,8 @@
     if(sum)sum.style.display=dup?'none':'';
     else h1.classList.toggle('duph1',dup)}}};dedupePv();setTimeout(dedupePv,120);setTimeout(dedupePv,500);
   const hasCover=!!(n.props&&n.props.cover);
-  dcover.style.display=hasCover?'none':'';
+  const sectOff=!!(n.props&&n.props.sectcover==='0');
+  dcover.style.display=(hasCover||sectOff)?'none':'';
  }
 
  /* ---------- navegação: nota abre na Folha, resto é partilhado ---------- */

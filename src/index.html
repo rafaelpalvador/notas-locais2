@@ -2292,6 +2292,164 @@ html[data-mtheme=ink] .mpin-card{border-color:color-mix(in srgb,var(--ink) 14%,t
  body.dlay .mpin-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
  body.dlay .mpin-card{min-height:72px}
 }
+
+/* >>> web/styles/12-editor-header.css */
+/* Cabeçalho do editor recolhível (protótipo aprovado 24/12/2026).
+   Linha fina fixa, título grande uma vez, metadados numa linha,
+   Detalhes recolhido e estilos ancorados sem sobreposição.
+   Vale igual no mobile e no desktop, em todos os temas. */
+
+/* ---------- metadados compactos + Detalhes ---------- */
+#emeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+ color:var(--mu);font-size:13px;line-height:1.45}
+#emeta-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#edetails-btn{border:0;background:none;color:var(--ink);opacity:.82;cursor:pointer;
+ font:600 13px var(--ui);padding:6px 2px;text-decoration:underline;
+ text-underline-offset:3px;min-height:36px}
+#edetails-btn:hover{opacity:1}
+#edetails{background:color-mix(in srgb,var(--ink) 6%,transparent);
+ border:1px solid var(--bd);border-radius:18px;padding:16px;
+ position:relative;z-index:20}
+#edetails[hidden]{display:none!important}
+.edetails-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:18px 24px;align-items:start}
+.edetail-block{min-width:0}
+.edetail-block h3{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+ color:var(--faint,var(--mu));margin:0 0 10px}
+.edetail-row{display:flex;gap:10px;align-items:baseline;padding:3px 0;
+ font-size:13.5px;line-height:1.5}
+.edetail-row b{flex:none;min-width:86px;color:var(--mu);font-weight:600}
+.edetail-row span{min-width:0;overflow-wrap:anywhere}
+#edetail-sub{margin-top:10px}
+#edetail-sub .sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#edetail-props{margin-top:10px}
+#edetail-props:empty{display:none}
+#edetail-actions .grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#edetail-actions .grp .ib{display:inline-flex;align-items:center;justify-content:center;
+ gap:6px;width:auto;min-width:42px;height:42px;padding:0 14px;border-radius:999px;
+ background:var(--chip);color:var(--ink);font-weight:650;font-size:13.5px;
+ white-space:nowrap;cursor:pointer}
+#edetail-actions [data-pop="im"]::after{content:attr(title)}
+#edetail-actions [data-pop="mm"]::after{content:"Página e mais"}
+html[lang="en"] #edetail-actions [data-pop="mm"]::after{content:"Page and more"}
+.edetail-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.edetail-extra button{border:0;border-radius:999px;padding:10px 14px;min-height:42px;
+ background:var(--chip);color:var(--ink);font:650 13.5px var(--ui);cursor:pointer}
+#edetail-pr #pr{margin:0!important;padding:0!important;width:auto!important}
+#edetail-pr .prd summary{cursor:pointer;font-weight:650;padding:6px 0}
+.edetail-cover{display:flex;align-items:center;gap:10px;min-height:44px;
+ font-size:14px;cursor:pointer}
+.edetail-cover input{width:20px;height:20px;accent-color:var(--ac)}
+.edetail-hint{color:var(--mu);font-size:12.5px;line-height:1.55;margin:6px 0 0}
+/* popovers dentro de Detalhes ancoram no próprio botão, por cima do
+   painel e sem empurrar nem cobrir a barra de formatação fechada */
+#edetails .mw{position:relative}
+#edetails .pop{top:calc(100% + 8px);left:0;right:auto;z-index:80;
+ max-height:min(62vh,560px);overflow:auto}
+body[data-m=read] #edetail-actions .grp,
+body[data-m=read] .edetail-extra{display:none!important}
+
+/* ---------- estado recolhido: só a linha fina e o texto ---------- */
+body.ehdr-collapsed :is(#cv,#dcover,#bar,#emeta,#edetails){display:none!important}
+body.ehdr-collapsed #ft{display:none!important}
+/* no mobile a folha Aa continua acessível mesmo recolhido */
+@media(max-width:760px){
+ body.mlay.ehdr-collapsed.mfmt:not([data-m=read]):not([data-v=l]) #ft{display:flex!important}
+}
+
+/* ---------- estilos ancorados: popover desktop, folha mobile ---------- */
+.tm.ehdr-pop{position:fixed!important;z-index:130!important;
+ min-width:230px;max-width:min(340px,calc(100vw - 24px));overflow:auto;
+ padding:8px;border-radius:18px;background:var(--sf);color:var(--ink);
+ border:1px solid var(--bd);box-shadow:0 22px 60px rgba(0,0,0,.42)}
+.tm.ehdr-pop button{display:flex;width:100%;align-items:center;gap:8px;
+ text-align:left;min-height:44px;padding:9px 11px;border-radius:12px;
+ color:var(--ink)!important}
+.tm.ehdr-pop button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+@media(max-width:760px){
+ .tm.ehdr-pop{border-radius:24px;padding:10px;left:12px!important;right:12px!important;
+  width:auto!important;max-width:none;box-shadow:0 22px 60px rgba(0,0,0,.42)}
+}
+
+/* ---------- desktop: linha fina fixa no topo da Folha ---------- */
+@media(min-width:761px){
+ body.dlay[data-dview=folha] #dbar,body.dlay[data-dview=foco] #dbar{
+  min-height:52px;padding:6px 18px;flex-wrap:nowrap;
+  border-bottom:1px solid var(--bd);
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  backdrop-filter:blur(14px) saturate(140%);z-index:35}
+ body.dlay .ehdr-back,body.dlay .ehdr-toggle,body.dlay .ehdr-menu{
+  flex:none;width:38px;height:38px;border:0;border-radius:50%;
+  background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);
+  font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center}
+ body.dlay .ehdr-back{font-size:24px}
+ body.dlay .ehdr-menu{letter-spacing:1px;font-size:14px;font-weight:800}
+ body.dlay .dcrumb{max-width:none;flex:1;min-width:0;font-size:14px}
+ body.dlay #emeta{width:min(860px,calc(100% - 56px));margin:4px auto 0;
+  position:relative;z-index:1}
+ body.dlay #edetails{width:min(860px,calc(100% - 56px));margin:12px auto 4px}
+ body.dlay[data-dview=foco] #emeta,body.dlay[data-dview=foco] #edetails{
+  width:min(720px,calc(100% - 56px))}
+ body.dlay #dprops{display:flex;gap:8px;flex-wrap:wrap;width:auto;margin:0}
+ body.dlay #bar{padding-top:8px}
+ /* menu da nota no desktop: mesmo cartão do mobile, ancorado no topo */
+ body.dlay #hmm:not([hidden]){display:block;position:fixed;right:22px;top:60px;
+  z-index:120;width:min(330px,calc(100vw - 44px));
+  background:color-mix(in srgb,var(--sf) 97%,var(--ink));
+  border:1px solid var(--bd);border-radius:26px;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);padding:12px 10px 8px}
+ body.dlay #hmm[hidden]{display:none!important}
+ body.dlay #hmm .hr3{display:grid;grid-template-columns:repeat(3,1fr);
+  padding:0 0 10px;border-bottom:1px solid var(--bd);margin-bottom:6px}
+ body.dlay #hmm .hr3 button{display:flex;flex-direction:column;align-items:center;
+  gap:6px;border:0;background:none;color:var(--ink);font-size:12.5px;
+  padding:8px 0;border-radius:14px;cursor:pointer;min-height:56px}
+ body.dlay #hmm .hr3 button.on svg{fill:var(--ac);stroke:var(--ac)}
+ body.dlay #hmm .hl button{display:flex;align-items:center;gap:14px;width:100%;
+  border:0;background:none;color:var(--ink);font-size:15.5px;padding:12px 14px;
+  border-radius:14px;text-align:left;cursor:pointer;min-height:48px}
+ body.dlay #hmm button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+ body.dlay #hmm svg{width:22px;height:22px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ body.dlay #hmm .dng{color:#e5484d}
+}
+@media(min-width:761px) and (max-width:1100px){
+ body.dlay .dtbtn{padding:9px 13px}
+ body.dlay #dbar .edswitch button{padding:6px 10px}
+}
+
+/* ---------- mobile: mesma linha fina ---------- */
+@media(max-width:760px){
+ body.mlay #mtb{min-height:calc(52px + env(safe-area-inset-top,0px));
+  padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px;
+  gap:7px;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--bd)}
+ body.mlay .ehdr-title{flex:1;min-width:0;font-weight:650;font-size:15px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+ /* desfazer/refazer/buscar/concluir vivem em Detalhes e no menu:
+    a linha fina fica só voltar, título, Reading/Edit, esconder, menu */
+ body.mlay #mtb .mpill,body.mlay #mtb [data-mt="find"],
+ body.mlay #mtb .mok{display:none!important}
+ body.mlay #mtb .mr{min-width:40px;min-height:40px;width:40px;height:40px;flex:none}
+ body.mlay #mtb .ehdr-toggle{font-size:17px}
+ body.mlay #mtb .edswitch{margin:0;flex:none}
+ body.mlay #mtb .edswitch button{padding:6px 9px;min-height:36px;font-size:12.5px}
+ body.mlay #bar{padding-top:calc(62px + env(safe-area-inset-top,0px))!important}
+ body.mlay #cv:not([hidden])~#bar{padding-top:10px!important}
+ body.mlay #emeta{padding:2px 16px 4px}
+ body.mlay #edetails{margin:10px 14px 6px;padding:14px}
+ body.mlay #edetail-actions .grp{display:flex!important}
+ body.mlay #edetails .pop{left:0;right:auto;width:min(330px,calc(100vw - 56px))}
+ body.mlay.ehdr-collapsed #ew{padding-top:calc(52px + env(safe-area-inset-top,0px))}
+}
+
+/* Detalhes abertos não ficam por baixo do índice flutuante */
+@media(min-width:761px){
+ body.dlay:has(#edetails:not([hidden])) #didx{display:none!important}
+}
 </style>
 </head>
 <body data-m="view" data-v="n">
@@ -3516,7 +3674,7 @@ uiFlags();roApply();
 
 /*NEW4-START*/
 const pdfDims=n=>{const p=n.props||{},b=({letter:[612,792],a4:[595,842],notebook:[420,595]})[p.page]||[595,842];return p.orient==='l'?[b[1],b[0]]:b};
-const RES=['favorite','page','orient','pagebg','margin','font','fullw','cover','coverpos','coverh','coverby','coverlink'];
+const RES=['favorite','page','orient','pagebg','margin','font','fullw','cover','sectcover','coverpos','coverh','coverby','coverlink'];
 const PGS={letter:[816,1056],a4:[794,1123],notebook:[559,794]},PGK={fmt:'page',ori:'orient',bg:'pagebg',mar:'margin',font:'font'},PGD={fmt:'free',ori:'p',mar:'m',font:'sans'};
 function pgGet(n,k){const p=(n&&n.props)||{};if(k==='bg')return p.pagebg||(p.page==='notebook'?'ruled':'plain');return p[PGK[k]]||PGD[k]}
 function pgApply(){const n=cur(),b=document.body,f=pgGet(n,'fmt'),o=pgGet(n,'ori')==='l',sz=PGS[f],pv=$('#pv');
@@ -9534,11 +9692,22 @@ try{
  function renderBar(){
   const n=typeof cur==='function'?cur():null;
   if(!n||(dview!=='folha'&&dview!=='foco')){dbar.innerHTML='';return}
-  dbar.innerHTML='<span class="dcrumb">'+esc(n.folder?n.folder.replace(/\//g,' / ')+' / ':'')
-   +'<b>'+esc(n.title||T('Sem título','Untitled'))+'</b></span><span style="flex:1"></span>'
+  /* linha fina fixa: voltar, título, Reading/Edit, esconder/mostrar
+     cabeçalho e menu; índice e foco são o extra da largura desktop */
+  dbar.innerHTML='<button type="button" class="ehdr-back" data-ehdr-back="1" title="'
+   +T('Voltar para a lista','Back to the list')+'" aria-label="'
+   +T('Voltar para a lista','Back to the list')+'">‹</button>'
+   +'<span class="dcrumb ehdr-title" title="'+esc(n.title||T('Sem título','Untitled'))+'">'
+   +esc(n.title||T('Sem título','Untitled'))+'</span>'
    +(window.__edSwitchHTML?window.__edSwitchHTML():'')
+   +'<button type="button" class="ehdr-toggle" data-ehdr-toggle="1" aria-expanded="true">⌃</button>'
+   +'<button type="button" class="ehdr-menu" data-ehdr-menu="1" title="'
+   +T('Menu da nota','Note menu')+'" aria-label="'+T('Menu da nota','Note menu')+'">•••</button>'
    +(dview==='folha'?'<button class="dtbtn'+(idxOpen?' on':'')+'" data-didxbtn="1">☰ '+T('Índice','Outline')+'</button>'
      +'<button class="dtbtn" data-dfocus="1">◎ '+T('Modo foco','Focus mode')+'</button>':'');
+  if(window.__ehdrCollapsed&&window.__ehdrCollapsed()){
+   const tg=dbar.querySelector('[data-ehdr-toggle]');
+   if(tg){tg.textContent='⌄';tg.setAttribute('aria-expanded','false')}}
   if(window.__paintEdSwitch)window.__paintEdSwitch();
  }
  function renderProps(){
@@ -9558,7 +9727,8 @@ try{
     if(sum)sum.style.display=dup?'none':'';
     else h1.classList.toggle('duph1',dup)}}};dedupePv();setTimeout(dedupePv,120);setTimeout(dedupePv,500);
   const hasCover=!!(n.props&&n.props.cover);
-  dcover.style.display=hasCover?'none':'';
+  const sectOff=!!(n.props&&n.props.sectcover==='0');
+  dcover.style.display=(hasCover||sectOff)?'none':'';
  }
 
  /* ---------- navegação: nota abre na Folha, resto é partilhado ---------- */
@@ -9950,6 +10120,345 @@ try{
   setTimeout(()=>{sync().catch(e=>console.error(e))},1500)});
  setTimeout(async()=>{try{await registerActions()}catch(e){console.error(e)}try{await sync()}catch(e){console.error(e)}},4000);
  setInterval(()=>{sync().catch(e=>console.error(e))},5*60000);
+})();
+
+/* >>> web/js/18-editor-header.js */
+/* Cabeçalho do editor recolhível (protótipo aprovado 24/12/2026).
+   Linha fina fixa com voltar, título, Reading/Edit, esconder/mostrar e
+   menu. Título grande uma vez, metadados numa linha e Detalhes recolhido
+   com pasta, salvo, palavras, tarefas, atualizada, página, orientação,
+   capa, propriedades e ações (Inserir/Gravar). Recolhe ao rolar e pelo
+   botão; preferência manual guardada por aparelho (localStorage).
+   Detalhes e estilos nunca ficam abertos juntos. */
+(function(){
+ const B=document.body,$q=s=>document.querySelector(s);
+ const mn=$q('#mn'),bar=$q('#bar'),ft=$q('#ft');
+ if(!mn||!bar)return;
+ const en=()=>typeof UI!=='undefined'&&UI.lang==='en';
+ const T=(pt,enTxt)=>en()?enTxt:pt;
+ const escH=s=>typeof esc==='function'?esc(String(s??'')):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const note=()=>typeof cur==='function'?cur():null;
+ const mobile=()=>innerWidth<=760;
+
+ /* ---------- estado: manual (persistido) + automático (rolagem) ---------- */
+ let manualHidden=false,autoCollapsed=false,suppressUntilY=-1,lastY=new WeakMap();
+ try{manualHidden=localStorage.getItem('ln:ehdrHidden')==='1'}catch(e){}
+ const collapsed=()=>manualHidden||autoCollapsed;
+ function paintState(){
+  B.classList.toggle('ehdr-collapsed',collapsed());
+  document.querySelectorAll('[data-ehdr-toggle]').forEach(b=>{
+   b.textContent=collapsed()?'⌄':'⌃';
+   const lab=collapsed()?T('Mostrar cabeçalho','Show header'):T('Esconder cabeçalho','Hide header');
+   b.title=lab;b.setAttribute('aria-label',lab);
+   b.setAttribute('aria-expanded',String(!collapsed()))});
+  if(collapsed())closeDetails();
+ }
+ function setManual(h){
+  manualHidden=h;autoCollapsed=false;
+  try{localStorage.setItem('ln:ehdrHidden',h?'1':'0')}catch(e){}
+  if(!h){const s=mainScroller();suppressUntilY=(s?s.scrollTop:0)+140}
+  paintState();
+ }
+ window.__ehdrSetHidden=setManual;
+ window.__ehdrCollapsed=collapsed;
+
+ /* ---------- metadados compactos + Detalhes ---------- */
+ const emeta=document.createElement('div');emeta.id='emeta';
+ emeta.innerHTML='<span id="emeta-tx"></span>'
+  +'<button type="button" id="edetails-btn" aria-expanded="false" aria-controls="edetails">'
+  +T('Detalhes','Details')+'</button>';
+ bar.after(emeta);
+
+ const details=document.createElement('section');
+ details.id='edetails';details.hidden=true;
+ details.setAttribute('aria-label',T('Detalhes da nota','Note details'));
+ details.innerHTML=
+  '<div class="edetails-grid">'
+  +'<div class="edetail-block"><h3>'+T('Nota','Note')+'</h3>'
+  +'<div id="edetail-meta"></div><div id="edetail-sub"></div><div id="edetail-props"></div></div>'
+  +'<div class="edetail-block"><h3>'+T('Ações','Actions')+'</h3>'
+  +'<div id="edetail-actions"></div>'
+  +'<div class="edetail-extra">'
+  +'<button type="button" data-ehdr-act="undo">'+T('Desfazer','Undo')+'</button>'
+  +'<button type="button" data-ehdr-act="redo">'+T('Refazer','Redo')+'</button>'
+  +'<button type="button" data-ehdr-act="find">'+T('Buscar na nota','Find in note')+'</button>'
+  +'</div></div>'
+  +'<div class="edetail-block"><h3>'+T('Propriedades','Properties')+'</h3>'
+  +'<div id="edetail-pr"></div></div>'
+  +'<div class="edetail-block"><h3>'+T('Capa','Cover')+'</h3>'
+  +'<label class="edetail-cover"><input type="checkbox" id="ehdr-cover"> '
+  +T('Mostrar capa § fina','Show thin § cover')+'</label>'
+  +'<p class="edetail-hint">'+T('A capa § é opcional e some com o cabeçalho recolhido. Capa com imagem continua em Ações, no menu da página.',
+    'The § cover is optional and hides with the collapsed header. Image covers stay under Actions, in the page menu.')+'</p>'
+  +'</div></div>';
+ emeta.after(details);
+
+ /* mover os campos existentes para dentro de Detalhes, sem perder
+    handlers nem ids: pasta/favorito/capa/status, Inserir/Gravar/menu
+    de página, etiquetas de tarefas e propriedades editáveis */
+ const sub=bar.querySelector('.sub'),grp=bar.querySelector('.grp');
+ if(sub)details.querySelector('#edetail-sub').appendChild(sub);
+ if(grp)details.querySelector('#edetail-actions').appendChild(grp);
+ const dprops=$q('#dprops');
+ if(dprops)details.querySelector('#edetail-props').appendChild(dprops);
+ const pr=$q('#pr');
+ if(pr)details.querySelector('#edetail-pr').appendChild(pr);
+
+ function closeStyleMenus(){
+  document.querySelectorAll('.tm.ehdr-pop,#ft .tm').forEach(x=>{x.hidden=true;x.classList.remove('ehdr-pop')});
+ }
+ function closePops(){
+  document.querySelectorAll('.pop').forEach(p=>{if(p.id!=='ex')p.hidden=true});
+  const h=$q('#hmm');if(h)h.hidden=true;
+ }
+ function closeDetails(){
+  if(details.hidden)return;
+  details.hidden=true;
+  const b=$q('#edetails-btn');if(b)b.setAttribute('aria-expanded','false');
+ }
+ function openDetails(){
+  closeStyleMenus();closePops();
+  details.hidden=false;
+  const b=$q('#edetails-btn');if(b)b.setAttribute('aria-expanded','true');
+  paintMeta();
+ }
+ window.__ehdrCloseDetails=closeDetails;
+
+ /* ---------- metadados: pasta, salvo, palavras, tarefas, página ---------- */
+ const words=n=>{const t=String(n.body||'').replace(/```[\s\S]*?```/g,' ')
+   .replace(/[#>*_`~\[\]()!|-]/g,' ');const m=t.match(/\S+/g);return m?m.length:0};
+ const taskCounts=n=>{const L=String(n.body||'').split('\n');
+  return{done:L.filter(l=>/^\s*[-*]\s\[[xX]\]/.test(l)).length,
+         open:L.filter(l=>/^\s*[-*]\s\[ \]/.test(l)).length}};
+ const fmtDate=v=>{const d=new Date(v);if(isNaN(d))return'';
+  return d.toLocaleDateString(en()?'en-US':'pt-BR',{day:'numeric',month:'short'})};
+ const pageLabel=n=>{const p=(n.props||{}).page||'free';
+  return{free:T('Livre','Free'),letter:T('Carta','Letter'),a4:'A4',
+   notebook:T('Caderno','Notebook')}[p]||p};
+ const oriLabel=n=>(n.props||{}).orient==='l'?T('Paisagem','Landscape'):T('Retrato','Portrait');
+ function paintMeta(){
+  const n=note();const tx=$q('#emeta-tx'),meta=$q('#edetail-meta');
+  const btn=$q('#edetails-btn');
+  if(btn)btn.textContent=T('Detalhes','Details');
+  if(!n){if(tx)tx.textContent='';if(meta)meta.innerHTML='';return}
+  const st=$q('#st');
+  let saved=st&&st.textContent.trim()?st.textContent.trim():'';
+  if(!saved&&n.updated){const d=new Date(n.updated);
+   if(!isNaN(d))saved=T('Salvo ','Saved ')+d.toLocaleTimeString(en()?'en-US':'pt-BR',{hour:'2-digit',minute:'2-digit'})}
+  const wcs=$q('#wcs'),wm=wcs&&wcs.textContent.match(/\d+/);
+  const w=wm?+wm[0]:words(n),tc=taskCounts(n);
+  const parts=[n.folder||T('Sem pasta','No folder')];
+  if(saved)parts.push(saved);
+  parts.push(w+' '+T(w===1?'palavra':'palavras',w===1?'word':'words'));
+  if(tx)tx.textContent=parts.join(' · ');
+  if(meta){
+   const fav=typeof isFav==='function'&&isFav(n);
+   const rows=[
+    [T('Pasta','Folder'),n.folder||T('Sem pasta','No folder')],
+    [T('Favorita','Favorite'),fav?T('Sim','Yes'):T('Não','No')],
+    [T('Salvo','Saved'),saved||'—'],
+    [T('Palavras','Words'),String(w)],
+    [T('Tarefas','Tasks'),tc.done+tc.open?(tc.done+' '+T('de','of')+' '+(tc.done+tc.open)):'—'],
+    [T('Atualizada','Updated'),fmtDate(n.updated||n.created)||'—'],
+    [T('Página','Page'),pageLabel(n)],
+    [T('Orientação','Orientation'),oriLabel(n)]];
+   meta.innerHTML=rows.map(r=>'<div class="edetail-row"><b>'+escH(r[0])+'</b><span>'+escH(r[1])+'</span></div>').join('');
+  }
+  const coverBox=$q('#ehdr-cover');
+  if(coverBox)coverBox.checked=!((n.props||{}).sectcover==='0');
+  paintCover();paintTitles();
+ }
+ function paintCover(){
+  const n=note(),dc=$q('#dcover');if(!dc)return;
+  const hasImg=!!(n&&n.props&&n.props.cover);
+  const hidden=!!(n&&n.props&&n.props.sectcover==='0');
+  dc.style.display=(hasImg||hidden)?'none':'';
+  dc.classList.toggle('ehdr-cover-off',hasImg||hidden);
+ }
+ window.__ehdrPaintMeta=paintMeta;
+
+ /* ---------- linha fina: título mobile + botões partilhados ---------- */
+ const mtb=$q('#mtb');
+ if(mtb&&!mtb.querySelector('.ehdr-title')){
+  const sp=mtb.querySelector('.msp');
+  const title=document.createElement('span');title.className='ehdr-title';
+  if(sp)sp.replaceWith(title);else mtb.insertBefore(title,mtb.children[1]||null);
+  const more=mtb.querySelector('[data-mt="more"]');
+  const hide=document.createElement('button');
+  hide.type='button';hide.className='mr ehdr-toggle';
+  hide.dataset.ehdrToggle='1';hide.textContent='⌃';
+  if(more)more.before(hide);else mtb.appendChild(hide);
+ }
+ function paintTitles(){
+  const n=note(),t=n?(n.title||T('Sem título','Untitled')):'';
+  document.querySelectorAll('.ehdr-title').forEach(el=>{el.textContent=t;el.title=t});
+ }
+ /* título grande uma vez: o #ti continua a ser o título editável;
+    a linha fina só repete em tamanho pequeno para orientação */
+ const ti=$q('#ti');
+ if(ti)ti.addEventListener('input',()=>{paintTitles();paintMeta()});
+
+ /* ---------- ações ---------- */
+ document.addEventListener('click',e=>{
+  const t=e.target;if(!t.closest)return;
+  if(t.closest('[data-ehdr-toggle]')){
+   e.preventDefault();e.stopPropagation();
+   setManual(!collapsed());return}
+  if(t.closest('#edetails-btn')){
+   e.preventDefault();e.stopPropagation();
+   details.hidden?openDetails():closeDetails();return}
+  if(t.closest('[data-ehdr-back]')){
+   e.preventDefault();e.stopPropagation();
+   closeDetails();closeStyleMenus();
+   if(window.__activateNav)window.__activateNav('notas');
+   else if(typeof go==='function')go({t:'all'});
+   return}
+  if(t.closest('[data-ehdr-menu]')){
+   e.preventDefault();e.stopPropagation();
+   closeDetails();closeStyleMenus();
+   const h=$q('#hmm');if(!h)return;
+   const willOpen=h.hidden;
+   document.querySelectorAll('.pop').forEach(p=>{if(p.id!=='ex')p.hidden=true});
+   h.hidden=!willOpen;
+   if(willOpen){const n=note(),fav=h.querySelector('[data-hm=fav]');
+    if(fav)fav.classList.toggle('on',!!(n&&typeof isFav==='function'&&isFav(n)))}
+   return}
+  const act=t.closest('[data-ehdr-act]');
+  if(act){
+   const k=act.dataset.ehdrAct;
+   const src=$q('#mtb [data-mt="'+k+'"]');
+   if(src)src.click();
+   else if(k==='find'&&typeof frOpen==='function')frOpen();
+   return}
+ },true);
+
+ const coverBox=$q('#ehdr-cover');
+ if(coverBox)coverBox.addEventListener('change',()=>{
+  const n=note();if(!n)return;n.props=n.props||{};
+  if(coverBox.checked)delete n.props.sectcover;else n.props.sectcover='0';
+  n.updated=typeof now==='function'?now():new Date().toISOString();
+  if(typeof save==='function')save();
+  paintCover();
+ });
+
+ /* ---------- estilos: popover ancorado / folha, sem sobrepor Detalhes ---------- */
+ function positionStyleMenu(menu,trigger){
+  if(!menu||!trigger)return;
+  /* fora da barra: overflow dela recortava o popover no desktop */
+  if(menu.parentElement!==document.body)document.body.appendChild(menu);
+  menu.classList.add('ehdr-pop');
+  const ftR=ft?ft.getBoundingClientRect():trigger.getBoundingClientRect();
+  const tr=trigger.getBoundingClientRect();
+  if(mobile()){
+   menu.style.left='12px';menu.style.right='12px';menu.style.width='auto';
+   menu.style.top='auto';
+   menu.style.bottom=Math.max(12,innerHeight-ftR.top+8)+'px';
+   menu.style.maxHeight=Math.max(180,ftR.top-76)+'px';
+  }else{
+   menu.style.right='auto';menu.style.bottom='auto';menu.style.width='';
+   const w=Math.max(220,menu.offsetWidth||220);
+   menu.style.left=Math.max(8,Math.min(innerWidth-w-8,tr.left))+'px';
+   menu.style.top=(ftR.bottom+6)+'px';
+   menu.style.maxHeight=Math.max(180,innerHeight-ftR.bottom-18)+'px';
+  }
+ }
+ if(ft)ft.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('button[data-c^="menu:"]');
+  if(!b)return;
+  closeDetails();closePops();
+  requestAnimationFrame(()=>{
+   const menu=$q('#'+b.dataset.c.slice(5));
+   if(menu&&!menu.hidden)positionStyleMenu(menu,b);
+  });
+ },true);
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.tm.ehdr-pop button[data-c]');
+  if(!b||b.closest('#ft'))return;
+  e.preventDefault();e.stopPropagation();
+  if(typeof cmd==='function')cmd(b.dataset.c);
+  closeStyleMenus();
+ },true);
+ /* abrir qualquer popover de ações fecha estilos; abrir estilos fecha
+    Detalhes (acima). Menu da nota e Detalhes também não coexistem. */
+ document.addEventListener('click',e=>{
+  const t=e.target;if(!t.closest)return;
+  if(t.closest('[data-pop]'))closeStyleMenus();
+  if(!t.closest('#hmm')&&!t.closest('[data-ehdr-menu]')&&!t.closest('[data-mt="more"]')){
+   const h=$q('#hmm');if(h&&!mobile())h.hidden=true}
+  if(!t.closest('#ft')&&!t.closest('#edetails')){
+   /* clique fora fecha estilos ancorados, sem fechar Detalhes à força */
+   if(!t.closest('.tm'))closeStyleMenus();
+  }
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeStyleMenus();closeDetails();
+   const h=$q('#hmm');if(h)h.hidden=true}
+ });
+
+ /* ---------- recolher ao rolar, voltar no topo ---------- */
+ function mainScroller(){
+  const v=window.cmView&&cmView();
+  if(B.dataset.m!=='read'&&v&&v.scrollDOM&&v.scrollDOM.offsetParent)return v.scrollDOM;
+  return $q('#pv');
+ }
+ function onScroll(e){
+  const el=e.target;
+  if(!(el instanceof Element))return;
+  if(!el.closest('#mn'))return;
+  if(el.closest('#edetails,#didx,.dfocuscol,#ft'))return;
+  const y=el.scrollTop;
+  if(typeof y!=='number')return;
+  const prev=lastY.has(el)?lastY.get(el):-1;lastY.set(el,y);
+  closeStyleMenus();
+  if(manualHidden)return;
+  if(y<24){if(autoCollapsed){autoCollapsed=false;paintState()}suppressUntilY=-1;return}
+  if(y>90&&y>prev&&y>suppressUntilY&&!autoCollapsed){
+   autoCollapsed=true;paintState();
+  }
+ }
+ document.addEventListener('scroll',onScroll,true);
+ /* teclado/foco no editor mobile: recolhe para dar espaço ao texto */
+ document.addEventListener('focusin',e=>{
+  if(mobile()&&e.target.closest&&e.target.closest('#cmw')&&!manualHidden){
+   if(!autoCollapsed){autoCollapsed=true;paintState()}}
+ });
+ /* o recolhimento antigo (hdh) escondia tudo sem linha fina: o novo
+    estado substitui-o nos dois layouts */
+ new MutationObserver(()=>{
+  if(B.classList.contains('hdh'))B.classList.remove('hdh');
+ }).observe(B,{attributes:true,attributeFilter:['class']});
+ B.classList.remove('hdh');
+
+ /* ---------- sincronizar com abertura/troca de nota e leitura ---------- */
+ if(typeof show==='function'){const _show=show;
+  show=function(){const r=_show.apply(this,arguments);
+   requestAnimationFrame(()=>{paintMeta();paintState()});return r}}
+ if(typeof openId==='function'){const _open=openId;
+  openId=function(){const r=_open.apply(this,arguments);
+   autoCollapsed=false;suppressUntilY=-1;
+   requestAnimationFrame(()=>{paintMeta();paintState()});return r}}
+ if(typeof window.setEditorMode==='function'){
+  const _set=window.setEditorMode;
+  window.setEditorMode=function(m){
+   const r=_set.apply(this,arguments);
+   closeStyleMenus();
+   requestAnimationFrame(paintMeta);
+   return r};
+ }
+ document.addEventListener('change',e=>{
+  if(e.target.closest&&e.target.closest('#edetails'))setTimeout(paintMeta,30);
+ });
+ addEventListener('resize',()=>{closeStyleMenus();paintTitles()});
+ /* status Salvo e título mudam por vários caminhos: refresco leve */
+ let lastSig='';
+ setInterval(()=>{
+  const n=note();if(!n)return;
+  const st=$q('#st');
+  const sig=n.id+'|'+n.title+'|'+n.folder+'|'+(st?st.textContent:'')+'|'+String(n.body||'').length;
+  if(sig!==lastSig){lastSig=sig;paintMeta()}
+ },700);
+
+ paintMeta();paintState();
 })();
 </script>
 </body>

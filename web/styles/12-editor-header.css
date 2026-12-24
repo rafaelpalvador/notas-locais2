@@ -1,0 +1,156 @@
+/* Cabeçalho do editor recolhível (protótipo aprovado 24/12/2026).
+   Linha fina fixa, título grande uma vez, metadados numa linha,
+   Detalhes recolhido e estilos ancorados sem sobreposição.
+   Vale igual no mobile e no desktop, em todos os temas. */
+
+/* ---------- metadados compactos + Detalhes ---------- */
+#emeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+ color:var(--mu);font-size:13px;line-height:1.45}
+#emeta-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#edetails-btn{border:0;background:none;color:var(--ink);opacity:.82;cursor:pointer;
+ font:600 13px var(--ui);padding:6px 2px;text-decoration:underline;
+ text-underline-offset:3px;min-height:36px}
+#edetails-btn:hover{opacity:1}
+#edetails{background:color-mix(in srgb,var(--ink) 6%,transparent);
+ border:1px solid var(--bd);border-radius:18px;padding:16px;
+ position:relative;z-index:20}
+#edetails[hidden]{display:none!important}
+.edetails-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:18px 24px;align-items:start}
+.edetail-block{min-width:0}
+.edetail-block h3{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+ color:var(--faint,var(--mu));margin:0 0 10px}
+.edetail-row{display:flex;gap:10px;align-items:baseline;padding:3px 0;
+ font-size:13.5px;line-height:1.5}
+.edetail-row b{flex:none;min-width:86px;color:var(--mu);font-weight:600}
+.edetail-row span{min-width:0;overflow-wrap:anywhere}
+#edetail-sub{margin-top:10px}
+#edetail-sub .sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#edetail-props{margin-top:10px}
+#edetail-props:empty{display:none}
+#edetail-actions .grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#edetail-actions .grp .ib{display:inline-flex;align-items:center;justify-content:center;
+ gap:6px;width:auto;min-width:42px;height:42px;padding:0 14px;border-radius:999px;
+ background:var(--chip);color:var(--ink);font-weight:650;font-size:13.5px;
+ white-space:nowrap;cursor:pointer}
+#edetail-actions [data-pop="im"]::after{content:attr(title)}
+#edetail-actions [data-pop="mm"]::after{content:"Página e mais"}
+html[lang="en"] #edetail-actions [data-pop="mm"]::after{content:"Page and more"}
+.edetail-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.edetail-extra button{border:0;border-radius:999px;padding:10px 14px;min-height:42px;
+ background:var(--chip);color:var(--ink);font:650 13.5px var(--ui);cursor:pointer}
+#edetail-pr #pr{margin:0!important;padding:0!important;width:auto!important}
+#edetail-pr .prd summary{cursor:pointer;font-weight:650;padding:6px 0}
+.edetail-cover{display:flex;align-items:center;gap:10px;min-height:44px;
+ font-size:14px;cursor:pointer}
+.edetail-cover input{width:20px;height:20px;accent-color:var(--ac)}
+.edetail-hint{color:var(--mu);font-size:12.5px;line-height:1.55;margin:6px 0 0}
+/* popovers dentro de Detalhes ancoram no próprio botão, por cima do
+   painel e sem empurrar nem cobrir a barra de formatação fechada */
+#edetails .mw{position:relative}
+#edetails .pop{top:calc(100% + 8px);left:0;right:auto;z-index:80;
+ max-height:min(62vh,560px);overflow:auto}
+body[data-m=read] #edetail-actions .grp,
+body[data-m=read] .edetail-extra{display:none!important}
+
+/* ---------- estado recolhido: só a linha fina e o texto ---------- */
+body.ehdr-collapsed :is(#cv,#dcover,#bar,#emeta,#edetails){display:none!important}
+body.ehdr-collapsed #ft{display:none!important}
+/* no mobile a folha Aa continua acessível mesmo recolhido */
+@media(max-width:760px){
+ body.mlay.ehdr-collapsed.mfmt:not([data-m=read]):not([data-v=l]) #ft{display:flex!important}
+}
+
+/* ---------- estilos ancorados: popover desktop, folha mobile ---------- */
+.tm.ehdr-pop{position:fixed!important;z-index:130!important;
+ min-width:230px;max-width:min(340px,calc(100vw - 24px));overflow:auto;
+ padding:8px;border-radius:18px;background:var(--sf);color:var(--ink);
+ border:1px solid var(--bd);box-shadow:0 22px 60px rgba(0,0,0,.42)}
+.tm.ehdr-pop button{display:flex;width:100%;align-items:center;gap:8px;
+ text-align:left;min-height:44px;padding:9px 11px;border-radius:12px;
+ color:var(--ink)!important}
+.tm.ehdr-pop button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+@media(max-width:760px){
+ .tm.ehdr-pop{border-radius:24px;padding:10px;left:12px!important;right:12px!important;
+  width:auto!important;max-width:none;box-shadow:0 22px 60px rgba(0,0,0,.42)}
+}
+
+/* ---------- desktop: linha fina fixa no topo da Folha ---------- */
+@media(min-width:761px){
+ body.dlay[data-dview=folha] #dbar,body.dlay[data-dview=foco] #dbar{
+  min-height:52px;padding:6px 18px;flex-wrap:nowrap;
+  border-bottom:1px solid var(--bd);
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  backdrop-filter:blur(14px) saturate(140%);z-index:35}
+ body.dlay .ehdr-back,body.dlay .ehdr-toggle,body.dlay .ehdr-menu{
+  flex:none;width:38px;height:38px;border:0;border-radius:50%;
+  background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);
+  font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center}
+ body.dlay .ehdr-back{font-size:24px}
+ body.dlay .ehdr-menu{letter-spacing:1px;font-size:14px;font-weight:800}
+ body.dlay .dcrumb{max-width:none;flex:1;min-width:0;font-size:14px}
+ body.dlay #emeta{width:min(860px,calc(100% - 56px));margin:4px auto 0;
+  position:relative;z-index:1}
+ body.dlay #edetails{width:min(860px,calc(100% - 56px));margin:12px auto 4px}
+ body.dlay[data-dview=foco] #emeta,body.dlay[data-dview=foco] #edetails{
+  width:min(720px,calc(100% - 56px))}
+ body.dlay #dprops{display:flex;gap:8px;flex-wrap:wrap;width:auto;margin:0}
+ body.dlay #bar{padding-top:8px}
+ /* menu da nota no desktop: mesmo cartão do mobile, ancorado no topo */
+ body.dlay #hmm:not([hidden]){display:block;position:fixed;right:22px;top:60px;
+  z-index:120;width:min(330px,calc(100vw - 44px));
+  background:color-mix(in srgb,var(--sf) 97%,var(--ink));
+  border:1px solid var(--bd);border-radius:26px;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);padding:12px 10px 8px}
+ body.dlay #hmm[hidden]{display:none!important}
+ body.dlay #hmm .hr3{display:grid;grid-template-columns:repeat(3,1fr);
+  padding:0 0 10px;border-bottom:1px solid var(--bd);margin-bottom:6px}
+ body.dlay #hmm .hr3 button{display:flex;flex-direction:column;align-items:center;
+  gap:6px;border:0;background:none;color:var(--ink);font-size:12.5px;
+  padding:8px 0;border-radius:14px;cursor:pointer;min-height:56px}
+ body.dlay #hmm .hr3 button.on svg{fill:var(--ac);stroke:var(--ac)}
+ body.dlay #hmm .hl button{display:flex;align-items:center;gap:14px;width:100%;
+  border:0;background:none;color:var(--ink);font-size:15.5px;padding:12px 14px;
+  border-radius:14px;text-align:left;cursor:pointer;min-height:48px}
+ body.dlay #hmm button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+ body.dlay #hmm svg{width:22px;height:22px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ body.dlay #hmm .dng{color:#e5484d}
+}
+@media(min-width:761px) and (max-width:1100px){
+ body.dlay .dtbtn{padding:9px 13px}
+ body.dlay #dbar .edswitch button{padding:6px 10px}
+}
+
+/* ---------- mobile: mesma linha fina ---------- */
+@media(max-width:760px){
+ body.mlay #mtb{min-height:calc(52px + env(safe-area-inset-top,0px));
+  padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px;
+  gap:7px;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--bd)}
+ body.mlay .ehdr-title{flex:1;min-width:0;font-weight:650;font-size:15px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+ /* desfazer/refazer/buscar/concluir vivem em Detalhes e no menu:
+    a linha fina fica só voltar, título, Reading/Edit, esconder, menu */
+ body.mlay #mtb .mpill,body.mlay #mtb [data-mt="find"],
+ body.mlay #mtb .mok{display:none!important}
+ body.mlay #mtb .mr{min-width:40px;min-height:40px;width:40px;height:40px;flex:none}
+ body.mlay #mtb .ehdr-toggle{font-size:17px}
+ body.mlay #mtb .edswitch{margin:0;flex:none}
+ body.mlay #mtb .edswitch button{padding:6px 9px;min-height:36px;font-size:12.5px}
+ body.mlay #bar{padding-top:calc(62px + env(safe-area-inset-top,0px))!important}
+ body.mlay #cv:not([hidden])~#bar{padding-top:10px!important}
+ body.mlay #emeta{padding:2px 16px 4px}
+ body.mlay #edetails{margin:10px 14px 6px;padding:14px}
+ body.mlay #edetail-actions .grp{display:flex!important}
+ body.mlay #edetails .pop{left:0;right:auto;width:min(330px,calc(100vw - 56px))}
+ body.mlay.ehdr-collapsed #ew{padding-top:calc(52px + env(safe-area-inset-top,0px))}
+}
+
+/* Detalhes abertos não ficam por baixo do índice flutuante */
+@media(min-width:761px){
+ body.dlay:has(#edetails:not([hidden])) #didx{display:none!important}
+}
