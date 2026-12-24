@@ -7,7 +7,7 @@
  const B=document.body,R=document.documentElement;
  const $q=s=>document.querySelector(s);
  const mobile=()=>B.classList.contains('mlay');
- const THEMES=['papel','roxo','vidro','salvia'];
+ const THEMES=['papel','roxo','vidro','salvia','ink'];
  const MODES=['system','light','dark'];
  const GLASSES=['normal','liquid','frost'];
  const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};
@@ -30,6 +30,9 @@
  ['theme','glass','gp','bg','real','st'].forEach(k=>delete UI[k]);
  if(!MODES.includes(UI.mmode))UI.mmode='system';
  if(!GLASSES.includes(UI.mglass))UI.mglass='frost';
+ /* opções do Ink: grão, mão e dot-matrix ligados; ponto vermelho desligado */
+ ['inkGrain','inkHand','inkDot'].forEach(k=>{if(UI[k]!=='0'&&UI[k]!=='1')UI[k]='1'});
+ if(UI.inkRed!=='0'&&UI.inkRed!=='1')UI.inkRed='0';
  /* página inicial escolhível; padrão Mesa */
  const STARTS=['mesa','notas','biblioteca','last'];
  if(!STARTS.includes(UI.startPage))UI.startPage='mesa';
@@ -39,6 +42,8 @@
   R.dataset.mmode=UI.mmode==='system'?(sysDark()?'dark':'light'):UI.mmode;
   R.dataset.st='vidro'; /* cantos arredondados do design novo */
   R.dataset.mglass=UI.mglass;
+  R.dataset.inkgrain=UI.inkGrain;R.dataset.inkhand=UI.inkHand;
+  R.dataset.inkdot=UI.inkDot;R.dataset.inkred=UI.inkRed;
   const tb=$q('#tbr');
   if(tb)['--sf','--ink','--ac','--acs','--glb'].forEach(k=>tb.style.removeProperty(k));
   localizeChrome();
@@ -76,10 +81,19 @@
     seg('startPage',UI.startPage,[['mesa',T('Mesa','Desk')],['notas',T('Notas','Notes')],
      ['biblioteca',T('Biblioteca','Library')],['last',T('Onde parei','Where I left off')]]))+
    stRow(T('Tema','Theme'),
-    T('Quatro famílias, cada uma com versão clara e escura desenhada. Muda o app inteiro.',
-      'Four families, each with a designed light and dark version. Changes the whole app.'),
+    T('Cinco famílias, cada uma com versão clara e escura desenhada. Muda o app inteiro. Ink é preto OLED com tinta branca.',
+      'Five families, each with a designed light and dark version. Changes the whole app. Ink is OLED black with white ink.'),
     seg('mtheme',UI.mtheme,[['papel',T('Papel','Paper')],['roxo',T('Roxo','Purple')],
-     ['vidro',T('Vidro','Glass')],['salvia',T('Sálvia','Sage')]]))+
+     ['vidro',T('Vidro','Glass')],['salvia',T('Sálvia','Sage')],['ink','Ink']]))+
+   (UI.mtheme==='ink'?
+    stRow(T('Grão de papel','Paper grain'),T('Da parte escrita, discreto sobre o OLED.','From the written side, discreet over the OLED.'),
+     seg('inkGrain',UI.inkGrain,[['1',T('Ligado','On')],['0',T('Desligado','Off')]]))+
+    stRow(T('Anotações à mão','Handwritten notes'),T('Recados na margem e sublinhado à mão.','Margin notes and hand underline.'),
+     seg('inkHand',UI.inkHand,[['1',T('Ligado','On')],['0',T('Desligado','Off')]]))+
+    stRow(T('Títulos dot-matrix','Dot-matrix titles'),T('Títulos, datas e números estilo Nothing.','Nothing-style titles, dates and numbers.'),
+     seg('inkDot',UI.inkDot,[['1',T('Ligado','On')],['0',T('Desligado','Off')]]))+
+    stRow(T('Ponto vermelho','Red accent dot'),T('Desligado por padrão, você decide.','Off by default, your call.'),
+     seg('inkRed',UI.inkRed,[['1',T('Ligado','On')],['0',T('Desligado','Off')]])):'')+
    stRow(T('Modo','Mode'),
     T('Sistema segue o claro/escuro do aparelho.','System follows the device light/dark setting.'),
     seg('mmode',UI.mmode,[['system',T('Sistema','System')],['light',T('Claro','Light')],
@@ -106,6 +120,7 @@
  document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-mset]');if(!b)return;
   UI[b.dataset.mset]=b.dataset.mval;applyUI();
+  if(b.dataset.mset==='mtheme'&&typeof stRefresh==='function')try{stRefresh()}catch(e){}
   document.querySelectorAll('[data-mset="'+b.dataset.mset+'"]').forEach(x=>{
    const on=x.dataset.mval===b.dataset.mval;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
   moveInd();
@@ -815,6 +830,7 @@
   const hidden=(agenda.length-agendaShown.length)+(rest.length-shownCount);
   let h='<div class="mhome-in"><p class="mhome-date">'+esc(dateStr)+'</p>'
    +'<h1 class="mhome-h">'+greet+'</h1>'
+   +(UI.mtheme==='ink'?'<p class="ink-hand">§ '+T('a margem é sua','the margin is yours')+'</p>':'')
    +'<div class="mhome-quick"><input id="mhome-q" type="text" placeholder="'
    +T('Captura rápida…','Quick capture…')+'" aria-label="'+T('Captura rápida','Quick capture')+'">'
    +'<button data-mhome-add aria-label="'+T('Guardar captura','Save capture')+'">+</button></div>'
