@@ -30,9 +30,19 @@
  ['theme','glass','gp','bg','real','st'].forEach(k=>delete UI[k]);
  if(!MODES.includes(UI.mmode))UI.mmode='system';
  if(!GLASSES.includes(UI.mglass))UI.mglass='frost';
- /* opções do Ink: grão, mão e dot-matrix ligados; ponto vermelho desligado */
- ['inkGrain','inkHand','inkDot'].forEach(k=>{if(UI[k]!=='0'&&UI[k]!=='1')UI[k]='1'});
+ /* opções do Ink: grão e dot-matrix ligados; ponto vermelho desligado.
+    Manuscrita removida (24/12): recado e sublinhado em fonte normal. */
+ ['inkGrain','inkDot'].forEach(k=>{if(UI[k]!=='0'&&UI[k]!=='1')UI[k]='1'});
  if(UI.inkRed!=='0'&&UI.inkRed!=='1')UI.inkRed='0';
+ delete UI.inkHand;
+ /* fonte escolhida: cinco livres embutidas; padrão Nothing nos títulos
+    com corpo limpo no Ink, Inter nos outros temas. Migra o seletor antigo. */
+ const FONTS=['nothing','inter','newsreader','mono','nunito'];
+ if(!FONTS.includes(UI.mfont)){
+  const old=(typeof ST!=='undefined'&&(ST.uiFont||ST.edFont))||'';
+  UI.mfont={inter:'inter',serif:'newsreader',round:'nunito',mono:'mono'}[old]||(UI.mtheme==='ink'?'nothing':'inter');
+ }
+ if(UI.mfontAll!=='0'&&UI.mfontAll!=='1')UI.mfontAll='0';
  /* página inicial escolhível; padrão Mesa */
  const STARTS=['mesa','notas','biblioteca','last'];
  if(!STARTS.includes(UI.startPage))UI.startPage='mesa';
@@ -42,8 +52,12 @@
   R.dataset.mmode=UI.mmode==='system'?(sysDark()?'dark':'light'):UI.mmode;
   R.dataset.st='vidro'; /* cantos arredondados do design novo */
   R.dataset.mglass=UI.mglass;
-  R.dataset.inkgrain=UI.inkGrain;R.dataset.inkhand=UI.inkHand;
+  R.dataset.inkgrain=UI.inkGrain;
   R.dataset.inkdot=UI.inkDot;R.dataset.inkred=UI.inkRed;
+  R.dataset.mfont=UI.mfont;R.dataset.mfontall=UI.mfontAll;
+  B.classList.toggle('stedf',UI.mfontAll==='1');
+  /* Liquid sem refração suportada cai para Frost, nunca barra quebrada */
+  try{R.dataset.mglassfb=CSS.supports('backdrop-filter','url(#mglass-lens)')?'0':'1'}catch(e){R.dataset.mglassfb='1'}
   const tb=$q('#tbr');
   if(tb)['--sf','--ink','--ac','--acs','--glb'].forEach(k=>tb.style.removeProperty(k));
   localizeChrome();
@@ -88,12 +102,18 @@
    (UI.mtheme==='ink'?
     stRow(T('Grão de papel','Paper grain'),T('Da parte escrita, discreto sobre o OLED.','From the written side, discreet over the OLED.'),
      seg('inkGrain',UI.inkGrain,[['1',T('Ligado','On')],['0',T('Desligado','Off')]]))+
-    stRow(T('Anotações à mão','Handwritten notes'),T('Recados na margem e sublinhado à mão.','Margin notes and hand underline.'),
-     seg('inkHand',UI.inkHand,[['1',T('Ligado','On')],['0',T('Desligado','Off')]]))+
     stRow(T('Títulos dot-matrix','Dot-matrix titles'),T('Títulos, datas e números estilo Nothing.','Nothing-style titles, dates and numbers.'),
      seg('inkDot',UI.inkDot,[['1',T('Ligado','On')],['0',T('Desligado','Off')]]))+
     stRow(T('Ponto vermelho','Red accent dot'),T('Desligado por padrão, você decide.','Off by default, your call.'),
      seg('inkRed',UI.inkRed,[['1',T('Ligado','On')],['0',T('Desligado','Off')]])):'')+
+   stRow(T('Fonte','Font'),
+    T('Cinco fontes livres embutidas, valendo para o app inteiro, Ajustes incluídos. Nothing nos títulos com corpo limpo é a recomendação.',
+      'Five free embedded fonts, applying to the whole app, Settings included. Nothing for titles with a clean body is the recommendation.'),
+    seg('mfont',UI.mfont,[['nothing','Nothing'],['inter','Inter'],['newsreader','Newsreader'],['mono','JetBrains Mono'],['nunito','Nunito']]))+
+   stRow(T('Aplicar a fonte','Apply the font'),
+    T('Só títulos mantém o texto limpo. Tudo força a fonte também no corpo e nas notas.',
+      'Titles only keeps body text clean. Everything also forces the font on body text and notes.'),
+    seg('mfontAll',UI.mfontAll,[['0',T('Só títulos','Titles only')],['1',T('Tudo','Everything')]]))+
    stRow(T('Modo','Mode'),
     T('Sistema segue o claro/escuro do aparelho.','System follows the device light/dark setting.'),
     seg('mmode',UI.mmode,[['system',T('Sistema','System')],['light',T('Claro','Light')],
@@ -106,8 +126,6 @@
   const dom=document.createElement('div');dom.innerHTML=h;
   /* rótulos restantes no idioma escolhido */
   const LBL={'Tamanho do texto':['Text size','Tamanho da fonte das notas.','Font size of your notes.'],
-   'Fonte da interface':['Interface font','Menus, botões e barra lateral.','Menus, buttons and sidebar.'],
-   'Fonte do texto':['Text font','Fonte padrão das notas (cada nota ainda pode ter a sua).','Default note font (each note can still have its own).'],
    'Largura da linha':['Line width','Largura máxima do texto na tela.','Maximum text width on screen.'],
    'Idioma':['Language','','']};
   dom.querySelectorAll('.str').forEach(r=>{
@@ -119,7 +137,10 @@
   return dom.innerHTML};
  document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-mset]');if(!b)return;
-  UI[b.dataset.mset]=b.dataset.mval;applyUI();
+  UI[b.dataset.mset]=b.dataset.mval;
+  if(b.dataset.mset==='mfont')UI.mfontTouched='1';
+  if(b.dataset.mset==='mtheme'&&b.dataset.mval==='ink'&&UI.mfontTouched!=='1')UI.mfont='nothing';
+  applyUI();
   if(b.dataset.mset==='mtheme'&&typeof stRefresh==='function')try{stRefresh()}catch(e){}
   document.querySelectorAll('[data-mset="'+b.dataset.mset+'"]').forEach(x=>{
    const on=x.dataset.mval===b.dataset.mval;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});

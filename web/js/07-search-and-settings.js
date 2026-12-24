@@ -318,9 +318,7 @@ const ftLabel=el=>{const t=el.getAttribute('title')||el.getAttribute('aria-label
 function stApply(){const r=document.documentElement,B=document.body;
  r.style.setProperty('--lw',(ST.lineW||760)+'px');B.classList.toggle('stfull',+ST.lineW>=1400);
  r.style.zoom=ST.zoom&&ST.zoom!==100?(ST.zoom/100):'';
- const F={'':'',inter:'Inter, system-ui, sans-serif',serif:'Georgia, "Iowan Old Style", "Times New Roman", serif',mono:'ui-monospace, "JetBrains Mono", Consolas, monospace',sys:'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',round:'"Nunito", "Segoe UI", system-ui, sans-serif'};
- if(ST.uiFont)r.style.setProperty('--ui',F[ST.uiFont]);else r.style.removeProperty('--ui');
- if(ST.edFont)r.style.setProperty('--edf',F[ST.edFont]);else r.style.removeProperty('--edf');B.classList.toggle('stedf',!!ST.edFont);
+ /* fonte: seletor único em 14-mobile-redesign.js (UI.mfont) */
  B.classList.toggle('stcompact',!!ST.compact);B.classList.toggle('stnocount',!ST.counts);B.classList.toggle('stnohdr',!ST.hdrAuto);
  const v=window.cmView&&cmView();if(v)v.contentDOM.setAttribute('spellcheck',ST.spell?'true':'false');
  try{sbLayout();ftLayout()}catch(e){}}
@@ -333,7 +331,6 @@ const stTog=(id,on)=>'<label class="sw"><input type="checkbox" data-st="'+id+'"'
 const stSel=(id,v,opts)=>'<select data-st="'+id+'">'+opts.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(v)===String(a)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select>';
 const stBtn=(id,l,c)=>'<button class="stb'+(c?' '+c:'')+'" data-sta="'+id+'">'+l+'</button>';
 function stPage(p){const custom=window.AppReg&&AppReg.getSettingsPage(p);if(custom)return custom();
-  const fonts=[['','Padrão do app'],['sys','Sistema'],['inter','Inter'],['serif','Serifa'],['round','Arredondada'],['mono','Monoespaçada']];
  const mode=(()=>{try{return localStorage.getItem('ln:mode')||'view'}catch(e){return'view'}})();
  switch(p){
  case'sobre':return'<h2>Lume</h2><p class="mu">Suas notas em Markdown, guardadas no seu aparelho. Sem conta, sem nuvem obrigatória.</p>'+
@@ -341,7 +338,6 @@ function stPage(p){const custom=window.AppReg&&AppReg.getSettingsPage(p);if(cust
   stRow('Versões novas','Os instaladores para Windows, Linux e Android ficam na página de Releases do GitHub.','')+stRow('Atalho','Abra as configurações com Ctrl + ,','');
  case'apar':return'<h2>Aparência</h2>'+
   stRow('Tamanho do texto','Tamanho da fonte das notas.','<input type="range" min="13" max="24" data-st="ui.fz" value="'+UI.fz+'"><span class="stv">'+UI.fz+'px</span>')+
-  stRow('Fonte da interface','Menus, botões e barra lateral.',stSel('uiFont',ST.uiFont,fonts))+stRow('Fonte do texto','Fonte padrão das notas (cada nota ainda pode ter a sua).',stSel('edFont',ST.edFont,fonts))+
   stRow('Largura da linha','Largura máxima do texto na tela.','<input type="range" min="560" max="1400" step="20" data-st="lineW" value="'+ST.lineW+'"><span class="stv">'+(+ST.lineW>=1400?'Total':ST.lineW+'px')+'</span>')+
   stRow('Idioma','',stSel('ui.lang',UI.lang,[['pt','Português'],['en','English']]));
  case'inter':return'<h2>Interface</h2>'+stRow('Barra lateral compacta','Itens mais juntos, cabe mais coisa.',stTog('compact',ST.compact))+stRow('Mostrar contadores','Números ao lado das pastas e listas.',stTog('counts',ST.counts))+
