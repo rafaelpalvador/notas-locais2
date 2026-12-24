@@ -272,8 +272,8 @@
   if(!n||(dview!=='folha'&&dview!=='foco')){dbar.innerHTML='';return}
   dbar.innerHTML='<span class="dcrumb">'+esc(n.folder?n.folder.replace(/\//g,' / ')+' / ':'')
    +'<b>'+esc(n.title||T('Sem título','Untitled'))+'</b></span><span style="flex:1"></span>'
-   +(dview==='folha'?'<button class="dtbtn'+(idxOpen?' on':'')+'" data-didxbtn="1">☰ '+T('Índice','Outline')+'</button>':'')
-   +'<button class="dtbtn'+(dview==='foco'?' on':'')+'" data-dfocus="1">◎ '+T('Modo foco','Focus mode')+'</button>'
+   +(dview==='folha'?'<button class="dtbtn'+(idxOpen?' on':'')+'" data-didxbtn="1">☰ '+T('Índice','Outline')+'</button>'
+     +'<button class="dtbtn" data-dfocus="1">◎ '+T('Modo foco','Focus mode')+'</button>':'')
    +'<button class="dtbtn" data-dcreate="nota">＋ '+T('Nova nota','New note')+'</button>';
  }
  function renderProps(){

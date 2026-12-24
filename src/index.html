@@ -1792,12 +1792,13 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
  .dtbtn.on{background:var(--ac);color:var(--on-ac,#fff)}
  #dcover{display:none}
  body.dlay[data-dview=folha] #dcover,body.dlay[data-dview=foco] #dcover{
-  display:flex;align-items:flex-end;height:132px;border-radius:22px;background:var(--acs);
-  margin:14px auto 4px;width:min(860px,calc(100% - 56px));padding:20px;position:relative;z-index:1}
- #dcover span{font:700 50px var(--disp,Georgia,serif);color:var(--ac);line-height:1}
+  display:flex;align-items:center;height:54px;border-radius:16px;background:var(--acs);
+  margin:14px auto 4px;width:min(860px,calc(100% - 56px));padding:0 18px;position:relative;z-index:1}
+ #dcover span{font:700 22px var(--disp,Georgia,serif);color:var(--ac);line-height:1}
  body.dlay #cv{margin:14px auto 0;width:min(860px,calc(100% - 56px));border-radius:22px;overflow:hidden;position:relative;z-index:1}
  body.dlay #bar{border-bottom:0;padding:10px 28px 2px;width:min(916px,100%);margin:0 auto;position:relative;z-index:1}
- body.dlay #ti{font:700 42px/1.14 var(--disp,var(--ui));letter-spacing:-.01em;resize:none;overflow:hidden}
+ body.dlay #ti{font:700 31px/1.14 var(--disp,var(--ui));letter-spacing:-.01em;resize:none;overflow:hidden}
+ html[data-mfont=nothing] body.dlay #ti{font-size:29px;font-weight:400;letter-spacing:.5px}
  body.dlay #bar .sub{margin-top:6px}
  #dprops{display:none}
  body.dlay[data-dview=folha] #dprops,body.dlay[data-dview=foco] #dprops{
@@ -1817,7 +1818,7 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
  body.dlay .cd{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:20px}
  body.dlay .cd b{font-size:17px}
  /* ---------- índice flutuante ---------- */
- #didx{position:absolute;right:26px;top:118px;width:292px;max-height:calc(100% - 150px);overflow:auto;
+ #didx{position:absolute;right:26px;top:282px;width:292px;max-height:calc(100% - 312px);overflow:auto;
   background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:18px;
   box-shadow:0 24px 60px rgba(0,0,0,.28);z-index:30;display:none}
  body.dlay[data-dview=folha] #didx.open{display:block}
@@ -1836,7 +1837,6 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
  body.dlay[data-dview=foco] .dfocuscol{display:block;grid-column:1;grid-row:1;
   padding:26px 22px;border-right:1px solid var(--ln);background:var(--sf);overflow:auto}
  body.dlay[data-dview=foco] #mn{grid-column:2;grid-row:1}
- body.dlay[data-dview=foco] #dcover{height:84px}
  body.dlay[data-dview=foco] #bar,body.dlay[data-dview=foco] #ft{width:min(776px,100%)}
  body.dlay[data-dview=foco] #dprops,body.dlay[data-dview=foco] #dcover,body.dlay[data-dview=foco] #pr{width:min(720px,calc(100% - 56px))}
  body.dlay[data-dview=foco] #pv>*{max-width:720px}
@@ -1853,7 +1853,15 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
  body.dlay #tabs{display:none!important}
  body.dlay #bar{flex-direction:column;align-items:stretch;gap:4px}
  body.dlay #bar .tt{width:100%}
- body.dlay #bar .grp{align-self:flex-end;margin-top:-6px}
+ body.dlay #bar .grp{align-self:stretch;width:100%;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:8px}
+ body.dlay #bar .grp>*{flex:none}
+ body.dlay #bar .grp .ib{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:40px;height:40px;padding:0 12px;border-radius:999px;background:var(--chip);color:var(--ink);font-weight:600;font-size:13.5px;white-space:nowrap}
+ body.dlay #bar .grp [data-pop="im"]::after{content:attr(title);margin-left:6px}
+ body.dlay #bar .grp #rc{padding:0 16px}
+ body.dlay #bar .grp .jmode{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+ body.dlay #bar .grp .jsw{display:inline-flex;align-items:center;gap:2px;padding:3px;border:0;border-radius:999px;background:var(--chip);overflow:visible}
+ body.dlay #bar .grp .jsw button{padding:8px 14px;border:0;border-radius:999px;white-space:nowrap;font-weight:600}
+ body.dlay #bar .grp .jbtn{padding:9px 14px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);white-space:nowrap;font-weight:600}
  body.dlay #ew{justify-content:center}
  body.dlay #cmw{width:min(916px,100%);margin:0 auto}
  body.dlay .cm-editor .cm-content{padding-left:28px;padding-right:28px}
@@ -1872,7 +1880,6 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
  /* Markdown/layout estavam escondidos por CSS legado: voltam */
  body.dlay .jsw [data-jm="md"],body.dlay #jly{display:inline-flex!important}
  /* com o índice aberto, os controlos do topo não ficam por baixo dele */
- body.dlay.didxopen #bar .grp{padding-right:318px}
  body.dlay.didxopen #ft{padding-right:346px}
  /* título do corpo igual ao título da nota não repete na leitura */
  body.dlay #pv>h1.duph1{display:none}
@@ -1880,6 +1887,16 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
 @media(min-width:761px){.dbell{margin-left:auto;flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;width:36px;height:36px;cursor:pointer;opacity:.8;font-size:15px}
 .dbell.on{background:var(--ac);color:var(--on-ac,#fff);opacity:1}}
 @media(min-width:761px){.dnewtask{float:right;border:0;background:var(--acs);color:var(--ac);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}}
+
+@media(min-width:761px) and (max-width:1100px){
+ body.dlay #bar .grp{gap:6px}
+ body.dlay #bar .grp .ib{min-width:36px;height:38px;padding:0 9px}
+ body.dlay #bar .grp #rc{padding:0 12px}
+ body.dlay #bar .grp .jsw button,body.dlay #bar .grp .jbtn{padding:7px 10px}
+}
+@media(min-width:761px) and (max-width:900px){
+ body.dlay #bar .grp [data-pop="im"]::after{content:none}
+}
 
 /* >>> web/styles/08-ink-theme.css */
 /* ===== Tema Ink, mistura aprovada (24/12/2026) =====
@@ -9241,8 +9258,8 @@ try{
   if(!n||(dview!=='folha'&&dview!=='foco')){dbar.innerHTML='';return}
   dbar.innerHTML='<span class="dcrumb">'+esc(n.folder?n.folder.replace(/\//g,' / ')+' / ':'')
    +'<b>'+esc(n.title||T('Sem título','Untitled'))+'</b></span><span style="flex:1"></span>'
-   +(dview==='folha'?'<button class="dtbtn'+(idxOpen?' on':'')+'" data-didxbtn="1">☰ '+T('Índice','Outline')+'</button>':'')
-   +'<button class="dtbtn'+(dview==='foco'?' on':'')+'" data-dfocus="1">◎ '+T('Modo foco','Focus mode')+'</button>'
+   +(dview==='folha'?'<button class="dtbtn'+(idxOpen?' on':'')+'" data-didxbtn="1">☰ '+T('Índice','Outline')+'</button>'
+     +'<button class="dtbtn" data-dfocus="1">◎ '+T('Modo foco','Focus mode')+'</button>':'')
    +'<button class="dtbtn" data-dcreate="nota">＋ '+T('Nova nota','New note')+'</button>';
  }
  function renderProps(){
