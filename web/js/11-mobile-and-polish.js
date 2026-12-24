@@ -55,7 +55,7 @@
   if(p==='atual'){const t=dom(h);[...t.querySelectorAll('.str')].forEach(x=>{if(x.querySelector('#updtok'))x.remove()});h=t.innerHTML.replace(/ em Configurações do Obtainium coloque o mesmo token do GitHub\./,'')}
   return h};
  const _o=stOpen;stOpen=function(p){if(p==='dados'||p==='arq')p='backup';return _o.call(this,p)};
- const _m=stMount;stMount=function(){_m.apply(this,arguments);if(STPG==='backup'){const box=$('#stfp'),fb=$('#fpb'),fm=$('#fpm');if(box&&fb&&!box.contains(fb)){try{fpRender()}catch(e){}box.appendChild(fb);if(fm)box.appendChild(fm)}}};
+ const _m=stMount;stMount=function(){_m.apply(this,arguments);if(STPG==='backup'||STPG==='syncbackup'){const box=$('#stfp'),fb=$('#fpb'),fm=$('#fpm');if(box&&fb&&!box.contains(fb)){try{fpRender()}catch(e){}box.appendChild(fb);if(fm)box.appendChild(fm)}}};
 })();
 
 /* barra inferior legada */
@@ -164,10 +164,10 @@
  const T=[
   ['H1','<b>H1</b>','#c3c9fb',B('title')],['H2','<b>H2</b>','#c3c9fb',B('heading')],['H3','<b>H3</b>','#c3c9fb',B('sub')],
   ['Texto','<b style="font-family:Georgia,serif">T</b>','#c3c9fb',B('text')],
-  ['Checkbox',I('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'),'#aef0d0',B('check')],
+  ['Tarefa',I('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'),'#aef0d0',B('check')],
   ['Tabela',I('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/>'),'#aef0d0',()=>$('#at2').click()],
   ['Citação',I('<path d="M7 9h3v4c0 2-1 3-3 3M14 9h3v4c0 2-1 3-3 3"/>'),'#f9ecb4',()=>{nl();prefix('> ');eol()}],
-  ['Lista',I('<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="5" cy="7" r=".8"/><circle cx="5" cy="12" r=".8"/><circle cx="5" cy="17" r=".8"/>'),'#f2c0ea',B('bullet')],
+  ['Lista (bullet)',I('<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="5" cy="7" r=".8"/><circle cx="5" cy="12" r=".8"/><circle cx="5" cy="17" r=".8"/>'),'#f2c0ea',B('bullet')],
   ['Numerada',I('<path d="M10 7h10M10 12h10M10 17h10M4 6l1.5-1v4M4 14h2.5L4 17h2.5"/>'),'#f2c0ea',B('num')],
   ['Toggle',I('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 10l3 3 3-3"/>'),'#f2c0ea',()=>{ins('> [!basic]- Título\n> ');const v=V(),h=v.state.selection.main.head;v.dispatch({selection:{anchor:h-9,head:h-3}})}],
   ['Imagem',I('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>'),'#f9ecb4',()=>$('#at').click()],
@@ -233,11 +233,11 @@
   else if(a==='more'){const h=$('#hmm');h.hidden=!h.hidden;if(!h.hidden){const n=cur();h.querySelector('[data-hm=fav]').classList.toggle('on',!!(n&&isFav(n)))}}
   else if(a==='ok'){if(B.classList.contains('mfoc')){document.activeElement.blur();try{getSelection().removeAllRanges()}catch(_){}B.classList.remove('mfoc','mfmt')}else setMode(B.dataset.m==='read'?'edit':'read')}});
  $('#mtb').addEventListener('mousedown',e=>{if(e.target.closest('[data-mt=undo],[data-mt=redo],[data-mt=ok]'))e.preventDefault()});
- $('#mbb').addEventListener('mousedown',e=>{if(e.target.closest('[data-mb=fmt],[data-mb=check]'))e.preventDefault()});
+ $('#mbb').addEventListener('mousedown',e=>{if(e.target.closest('[data-mb=fmt],[data-mb=check],[data-mb=list]'))e.preventDefault()});
  $('#mbb').addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(!b)return;const a=b.dataset.mb;
   if(a==='add')addSheet();
   else if(a==='fmt'){B.classList.toggle('mfmt');b.classList.toggle('on',B.classList.contains('mfmt'))}
-  else if(a==='check'){const v0=V();if(v0){const l0=v0.state.doc.lineAt(v0.state.selection.main.head);if(/^(#{1,6}\s|>|\||```)/.test(l0.text))v0.dispatch({changes:{from:l0.to,insert:'\n'},selection:{anchor:l0.to+1}})}cmCmd('blk:check');const v=V();if(v){const ln=v.state.doc.lineAt(v.state.selection.main.head);v.dispatch({selection:{anchor:ln.to}});v.focus()}}
+  else if(a==='check'||a==='list'){const v0=V();if(v0){const l0=v0.state.doc.lineAt(v0.state.selection.main.head);if(/^(#{1,6}\s|>|\||```)/.test(l0.text))v0.dispatch({changes:{from:l0.to,insert:'\n'},selection:{anchor:l0.to+1}})}cmCmd(a==='check'?'blk:check':'blk:bullet');const v=V();if(v){const ln=v.state.doc.lineAt(v.state.selection.main.head);v.dispatch({selection:{anchor:ln.to}});v.focus()}}
   else if(a==='img')$('#at').click();
   else if(a==='draw')$('#ad').click();
   else if(a==='rec'){if(!REC)rec();else recPause()}});

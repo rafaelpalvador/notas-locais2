@@ -3,7 +3,7 @@ const EN={"Texto rico":"Rich text","Tarefa":"Task","Notas": "Notes", "Aparência
 const ENR=[[/^Busca: (.*)$/,'Search: $1'],[/^Salvo (.*)$/,'Saved $1'],[/^(\d+) notas?$/,'$1 notes'],[/^Raiz · (.*)$/,'Root · $1'],[/^Incorporação ignorada para evitar ciclo: (.*)$/,'Embed skipped to avoid a loop: $1'],[/^Não foi possível abrir o PDF aqui \((.*)\)\. Se for restrição do ambiente, a versão Tauri roda o PDF\.js localmente\.$/,'Could not open the PDF here ($1). If this is an environment restriction, the Tauri version runs PDF.js locally.']];
 function tr(x){const t=x.trim();if(!t)return null;let r=EN[t];if(r===undefined)for(const[re,y]of ENR)if(re.test(t)){r=t.replace(re,y);break}return r===undefined?null:x.replace(t,()=>r)}
 const CH='#rel,.fm,.dt,.pv2,.eh,.emb>p,.dw,.pdfb';
-const skip=el=>!!el.closest('#ed,#ti,#rn,.cd b,.cd p,.mx,pre,code,.res,.tg,.u,script,style')||(!!el.closest('#pv,.cmw-c')&&!el.closest(CH));
+const skip=el=>!!el.closest('#ed,#ti,.cd b,.cd p,.mx,pre,code,.res,.tg,.u,script,style')||(!!el.closest('#pv,.cmw-c')&&!el.closest(CH));
 function trText(n){const el=n.parentElement;if(!el||skip(el))return;if(n.__t!==undefined&&n.nodeValue!==n.__t){n.__o=undefined;n.__t=undefined}
  const src=n.__o!==undefined?n.__o:n.nodeValue,r=UI.lang==='en'?tr(src):null;
  if(r!==null){if(n.__o===undefined)n.__o=n.nodeValue;n.__t=r;if(n.nodeValue!==r)n.nodeValue=r}else if(n.__o!==undefined){const o=n.__o;n.__o=undefined;n.__t=undefined;n.nodeValue=o}}

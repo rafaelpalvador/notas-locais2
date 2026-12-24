@@ -509,7 +509,7 @@ function applyUI(){const r=document.documentElement;r.style.setProperty('--fz',U
  try{localStorage.setItem('ln:ui',JSON.stringify(UI))}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pop]'),inBtn=e.target.closest('.pop button');
  document.querySelectorAll('.pop').forEach(p=>{if(b&&p.id===b.dataset.pop)p.hidden=!p.hidden;else if(!p.contains(e.target)||(inBtn&&e.target.id!=='xb'&&!e.target.closest('#fp,#xm,#mm .seg')))p.hidden=true});if(b&&b.dataset.pop==='fp')fpRender();if(b&&b.dataset.pop==='tp')renderTpl()});
-const rs0=renderSB;renderSB=function(){rs0();renderCal();const c=cur();$('#rn').innerHTML=[...S.notes].sort((a,b)=>a.updated<b.updated?1:-1).slice(0,8).map(n=>'<div class="it'+(view.t==='n'&&c&&c.id===n.id?' on':'')+'" draggable="true" data-id="'+n.id+'"><span class="u">'+esc(n.title)+'</span><small class="u">'+esc(n.folder.split('/').pop())+'</small></div>').join('')};
+const rs0=renderSB;renderSB=function(){rs0();renderCal()};
 const sv2=save;save=function(){sv2();$('#st').textContent='Salvo '+new Date().toLocaleTimeString(UI.lang==='en'?'en-US':'pt-BR',{hour:'2-digit',minute:'2-digit'})};
 $('#ti').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(isR()?$('#pv'):$('#ed')).focus()}});
 document.addEventListener('keydown',e=>{const m=e.ctrlKey||e.metaKey;

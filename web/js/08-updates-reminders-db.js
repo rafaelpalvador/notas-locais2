@@ -12,7 +12,7 @@ async function updCheck(manual){if(UPD.busy)return;UPD.busy=true;UPD.err='';cons
   if(st===401||st===403)throw new Error('Token do GitHub inválido ou sem permissão.');if(st>=300)throw new Error('GitHub respondeu '+st);
   const j=JSON.parse(body);UPD.latest={v:j.tag_name,name:j.name,date:j.published_at,exe:(j.assets||[]).find(a=>isLnx?/Linux\.AppImage$/i.test(a.name):/Windows-instalador\.exe$/i.test(a.name)),apk:(j.assets||[]).find(a=>/\.apk$/i.test(a.name))};
   if(manual)toast(UPD.cur&&!vNewer(UPD.latest.v,UPD.cur)?'Você já está na versão mais nova ('+UPD.cur+')':'Versão disponível: '+UPD.latest.v.replace(/^v/,''))}
- catch(e){UPD.err=e.message||String(e);if(manual)toast(UPD.err)}finally{UPD.busy=false;if($('#stm')&&!$('#stm').hidden&&STPG==='atual')stRefresh()}
+ catch(e){UPD.err=e.message||String(e);if(manual)toast(UPD.err)}finally{UPD.busy=false;if($('#stm')&&!$('#stm').hidden&&(STPG==='atual'||STPG==='about'))stRefresh()}
  if(!manual&&isWin&&UPD.latest&&UPD.cur&&vNewer(UPD.latest.v,UPD.cur))toast('Nova versão '+UPD.latest.v.replace(/^v/,'')+' disponível','Atualizar',()=>updInstall())}
 async function updInstall(){if(!isWin){toast('A instalação automática pelo app é no Windows e no Linux (AppImage). No Android use o Obtainium.');return}if(!UPD.latest||!UPD.latest.exe){await updCheck(true);if(!UPD.latest||!UPD.latest.exe)return}
  if(!(await askConfirm('Instalar a versão '+UPD.latest.v.replace(/^v/,'')+' agora? O app fecha, atualiza e abre de novo sozinho. Suas notas não são afetadas.')))return;
@@ -76,7 +76,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
  if(t.closest('[data-remx]')){$('#remd').hidden=true;return}
  if(b=t.closest('[data-remq]')){e.stopPropagation();const n=cur();if(!n)return;$('#remd').hidden=true;await lembAdd(n.id,Date.now()+(+b.dataset.remq),$('#remt').value.trim(),$('#reml').value);return}
  if(t.id==='remok'){e.stopPropagation();const n=cur(),v=$('#remdt').value;if(!n||!v)return;const at=new Date(v).getTime();const r=await lembAdd(n.id,at,$('#remt').value.trim(),$('#reml').value);if(r)$('#remd').hidden=true;return}
- if(b=t.closest('[data-remdel]')){e.stopPropagation();await lembDel(+b.dataset.remdel);if($('#remd')&&!$('#remd').hidden)lembDialog({});if($('#stm')&&!$('#stm').hidden&&STPG==='lemb')stRefresh();return}
+ if(b=t.closest('[data-remdel]')){e.stopPropagation();await lembDel(+b.dataset.remdel);if($('#remd')&&!$('#remd').hidden)lembDialog({});if($('#stm')&&!$('#stm').hidden&&(STPG==='lemb'||STPG==='notifications'))stRefresh();return}
  if(t.id==='remtest'){e.stopPropagation();const n=cur()||S.notes[0];if(!n){toast('Crie uma nota primeiro');return}await lembAdd(n.id,Date.now()+12000,'Teste do Marginália Notes');return}
  if(t.id==='remtip'){e.stopPropagation();lembTip()}},true);
 document.addEventListener('keydown',e=>{if(e.target.id==='remt'&&e.key==='Enter'){e.preventDefault();$('#remok').click()}});
@@ -389,6 +389,6 @@ window.BUILD=/*BUILD*/{v:'dev',d:'',c:''};
   '<p class="mu abft">Marginália Notes · projeto de rafaelpalvador · '+new Date().getFullYear()+'</p>'};
  const _stPage25=stPage;stPage=function(p){return p==='sobre'?sobre():_stPage25(p)};
  // botão "Verificar atualizações" leva à página de atualizações e já verifica
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.stpg [data-stp="atual"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();STPG='atual';stOpen('atual');if(typeof updCheck==='function')updCheck(true).then(()=>{if(STPG==='atual')stRefresh()}).catch(()=>{})},true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.stpg [data-stp="atual"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();STPG='atual';stOpen('atual');if(typeof updCheck==='function')updCheck(true).then(()=>{if(STPG==='atual'||STPG==='about')stRefresh()}).catch(()=>{})},true);
 })();
 

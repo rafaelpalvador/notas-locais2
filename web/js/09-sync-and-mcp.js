@@ -216,29 +216,6 @@ window.syncWithTarget=(id,T,cfg,persist)=>{const run=async()=>{for(let i=0;i<240
   let nr=pg.querySelector('.stnone');if(!pg.querySelector('.str:not([hidden]),h3:not([hidden])')){if(!nr)pg.insertAdjacentHTML('beforeend','<p class="mu stnone" style="padding:20px 4px">Nenhuma configuração encontrada.</p>')}else if(nr)nr.remove()});
 })();
 
-/* NEW29: Claude (conector MCP) — o Claude lê e escreve nas suas notas pelo app Claude no computador */
-(function(){
- const isAnd=/Android/i.test(navigator.userAgent),isLnx=/Linux/i.test(navigator.userAgent)&&!isAnd;
- const i=STP.findIndex(p=>p[0]==='sync');STP.splice(i+1,0,['claude','Claude (IA)','<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>']);
- let INFO=null;
- const page=()=>{let h='<h2>Claude (IA)</h2><p class="mu">Conecte o Marginália ao app <b>Claude</b> do computador. Aí você pode pedir ao Claude, em português, coisas como “resuma minhas notas da pasta Estudo”, “quais tarefas estão pendentes?”, “crie uma nota com o resumo desta conversa” ou “acrescente isto na nota Compras”.</p>';
-  if(!AT||isAnd)return h+'<p class="mu">Essa conexão é feita no <b>computador</b> (Windows ou Linux): abra o Marginália lá, em Configurações → Claude (IA).</p>';
-  const c=INFO&&INFO.command||'…';
-  if(!isLnx)h+=stRow('Conectar ao app Claude','Grava o Marginália nas configurações do app Claude para computador. Depois, feche e abra o Claude de novo.','<button class="stb pri" data-cl="install">Conectar</button>');
-  else h+='<p class="mu">No Linux não há app Claude para computador; use o Claude Code (abaixo) ou outro cliente MCP.</p>';
-  h+='<h3>No Claude Code (terminal)</h3><p class="mu">Rode uma vez:</p><div class="clcode"><code id="clcc">'+esc(INFO?INFO.claude_code:'…')+'</code><button class="stb" data-cl="copycc">Copiar</button></div>';
-  h+='<details class="gdcfg"><summary>Configurar à mão (outros apps compatíveis com MCP)</summary><p class="mu">Comando:</p><div class="clcode"><code>'+esc(c)+' --mcp</code></div><p class="mu">JSON:</p><pre class="clpre" id="cljson">'+esc(JSON.stringify({mcpServers:{'marginalia-notes':{command:c,args:['--mcp']}}},null,2))+'</pre><div class="lanbtns"><button class="stb" data-cl="copyjson">Copiar JSON</button></div></details>';
-  h+='<h3>O que o Claude consegue fazer</h3><ul class="abl"><li>🔎 Buscar e ler notas, listar pastas e tarefas pendentes</li><li>✍️ Criar notas, acrescentar texto, trocar trechos, renomear e mover</li><li>🔒 Notas com senha ficam de fora: ele não consegue ler nem alterar</li><li>🗑️ Ele não apaga notas</li></ul>';
-  h+='<p class="mu">Pasta usada: <code>'+esc(INFO&&INFO.vault||'…')+'</code>. As mudanças feitas pelo Claude aparecem aqui em alguns segundos. O conteúdo de uma nota só sai do computador quando o Claude a lê para responder a você.</p>';return h};
- const _stPage29=stPage;stPage=function(p){if(p!=='claude')return _stPage29(p);if(!INFO&&AT&&!isAnd)AT.invoke('mcp_info').then(x=>{INFO=x;if(STPG==='claude')stRefresh()}).catch(()=>{});return page()};
- const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){toast('Não deu para copiar')}};
- document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cl]');if(!b)return;e.preventDefault();const k=b.dataset.cl;
-  if(k==='install'){try{const f=await AT.invoke('mcp_install');toast('Pronto! Feche e abra o app Claude para ele enxergar suas notas');b.textContent='Conectado ✔'}catch(x){toast('Não deu: '+x)}}
-  else if(k==='copycc')copy(INFO&&INFO.claude_code||'');else if(k==='copyjson')copy(($('#cljson')||{}).textContent||'')},true);
- {const c0=CMDS;CMDS=()=>c0().concat([['Conectar ao Claude (IA)…',()=>stOpen('claude')]])}
-})();
-
-
 /* NEW33: GitHub — sincroniza as notas com um repositório privado (celular e computador) */
 (function(){
  const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem('ln:gh:'+k);if(v===null)localStorage.removeItem('ln:gh:'+k);else localStorage.setItem('ln:gh:'+k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}};

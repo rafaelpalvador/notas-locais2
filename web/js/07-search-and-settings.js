@@ -291,7 +291,7 @@ const _rs15=renderSB;renderSB=function(){_rs15.apply(this,arguments);try{nmButto
 const ST0={secOrder:[],secHide:[],ftOrder:[],ftHide:[],confirmDel:true,newFolder:'',spell:false,lineW:1400,zoom:100,uiFont:'',edFont:'',compact:false,counts:true,hdrAuto:true,openSettingsKey:true};
 let ST={...ST0};try{ST={...ST0,...JSON.parse(localStorage.getItem('ln:st')||'{}')}}catch(e){}
 const stSave=()=>{try{localStorage.setItem('ln:st',JSON.stringify(ST))}catch(e){}};
-const SECN={'s-fl':'Arquivos (árvore)','s-rn':'Recentes','s-fv':'Favoritos','s-tg':'Tags','s-sm':'Pastas inteligentes','s-cal':'Calendário','qn':'Botão "Nota rápida de hoje"','capb':'Botão "Captura rápida"','trk':'Lixeira','wdst':'Status da sincronização','nf':'Campo "Nova pasta"','gph':'Grafo de ligações','fcs':'Revisar flashcards','s-db':'Bancos de dados'};
+const SECN={'s-fl':'Arquivos (árvore)','s-fv':'Favoritos','s-tg':'Tags','s-sm':'Pastas inteligentes','s-cal':'Calendário','qn':'Botão "Nota rápida de hoje"','capb':'Botão "Captura rápida"','trk':'Lixeira','wdst':'Status da sincronização','nf':'Campo "Nova pasta"','gph':'Grafo de ligações','fcs':'Revisar flashcards','s-db':'Bancos de dados'};
 function sbUnits(){const sb=$('#sb');return[...sb.children].filter(el=>!el.matches('.sh,.srch,#sbov')&&el.id)}
 function sbLayout(){const sb=$('#sb');if(!sb)return;const cb=[...sb.querySelectorAll(':scope>button')].find(b=>/Captura/.test(b.textContent));if(cb&&!cb.id)cb.id='capb';
  const nf=$('#nf');/* o campo de nova pasta fica junto da árvore */
@@ -660,8 +660,7 @@ const _stPage17=stPage;stPage=function(p){return _stPage17(p).replace('<h2>Lume<
 (function(){const sb=$('#sb'),ws=$('#wdst');if(!sb||!ws)return;const ft=document.createElement('div');ft.id='sbft';ws.before(ft);ft.appendChild(ws);
  ft.insertAdjacentHTML('beforeend','<button class="ib" id="stbtn2" title="Configurações (Ctrl+,)" aria-label="Configurações"><svg viewBox="0 0 24 24">'+STP.find(p=>p[0]==='avan')[2]+'</svg></button>');const top=$('#stbtn');if(top)top.classList.add('shmv');
  SECN.sbft='Rodapé (sincronizar e configurações)';if(Array.isArray(ST.secOrder)&&ST.secOrder.includes('wdst'))ST.secOrder=ST.secOrder.map(x=>x==='wdst'?'sbft':x);
- /* "Recentes" some por padrão (as notas já aparecem dentro das pastas) */
- try{if(!localStorage.getItem('ln:mig:rn')){if(!ST.secHide.includes('s-rn'))ST.secHide.push('s-rn');stSave();localStorage.setItem('ln:mig:rn','1')}}catch(e){}})();
+})();
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#stbtn2')){e.stopPropagation();stOpen()}});
 /* ---------- cor de pasta personalizada (hex, rgb, hsl) ---------- */
 if(!Array.isArray(ST.fcCustom))ST.fcCustom=[];

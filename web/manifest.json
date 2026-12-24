@@ -10,7 +10,8 @@
   "web/styles/06-mobile-redesign.css",
   "web/styles/07-desktop-redesign.css",
   "web/styles/08-ink-theme.css",
-  "web/styles/09-fonts-and-glass.css"
+  "web/styles/09-fonts-and-glass.css",
+  "web/styles/10-reading-library-settings.css"
  ],
  "scripts": [
   "web/js/00-bus.js",

@@ -87,8 +87,10 @@
   if(!n||(dview!=='folha'&&dview!=='foco')){dbar.innerHTML='';return}
   dbar.innerHTML='<span class="dcrumb">'+esc(n.folder?n.folder.replace(/\//g,' / ')+' / ':'')
    +'<b>'+esc(n.title||T('Sem título','Untitled'))+'</b></span><span style="flex:1"></span>'
+   +(window.__edSwitchHTML?window.__edSwitchHTML():'')
    +(dview==='folha'?'<button class="dtbtn'+(idxOpen?' on':'')+'" data-didxbtn="1">☰ '+T('Índice','Outline')+'</button>'
      +'<button class="dtbtn" data-dfocus="1">◎ '+T('Modo foco','Focus mode')+'</button>':'');
+  if(window.__paintEdSwitch)window.__paintEdSwitch();
  }
  function renderProps(){
   const n=typeof cur==='function'?cur():null;if(!n){dprops.innerHTML='';return}
@@ -127,6 +129,7 @@
  if(typeof renderSB==='function'){const _rsb=renderSB;legacySB=_rsb;
   renderSB=function(){
    if(desk()){
+    if(window.__renderNavTools)window.__renderNavTools();
     if(B.classList.contains('mhome')&&typeof renderMesaHome==='function')renderMesaHome();
     else if(B.classList.contains('mlib')&&window.__renderLibrary)window.__renderLibrary();
     else if(B.classList.contains('msrch')&&window.__renderSearch)window.__renderSearch();

@@ -275,9 +275,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 /* barra de ferramentas estilo Joplin (ícones) */
 (function(){const ft=$('#ft');if(!ft)return;const ico=(d,t,c)=>'<button data-c="'+c+'" title="'+t+'" aria-label="'+t+'" class="ji"><svg viewBox="0 0 24 24">'+d+'</svg></button>';
  const h='<i class="sp"></i>'+ico('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>','Link [[nota]]','lk')+
-  ico('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>','Lista com marcadores','ul')+
+  ico('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>','Lista (bullet redondo, não é tarefa)','ul')+
   ico('<path d="M10 6h10M10 12h10M10 18h10M4 5h1.5v4M4 9h3M4 14.5a1.5 1.5 0 0 1 3 0c0 1.2-3 2-3 3.5h3"/>','Lista numerada','ol')+
-  ico('<rect x="3.5" y="4" width="6" height="6" rx="1.2"/><path d="M5 7l1.2 1.2L8.3 6M13 7h8M3.5 14h6v6h-6zM13 17h8"/>','Lista de tarefas','ck')+
+  ico('<rect x="3.5" y="4" width="6" height="6" rx="1.2"/><path d="M5 7l1.2 1.2L8.3 6M13 7h8M3.5 14h6v6h-6zM13 17h8"/>','Tarefa (caixinha quadrada)','ck')+
   ico('<path d="M5 6v12M13 6v12M5 12h8M17 10l2-1.5V18"/>','Título','h2')+
   ico('<path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/>','Citação','q')+
   ico('<path d="M3 12h18"/>','Linha horizontal','hr')+

@@ -71,7 +71,7 @@
    const sp=b.querySelector('.mnavlab');if(sp)sp.textContent=labs[b.dataset.nav]||sp.textContent});
   const lt=$q('#mlib-t'),ls=$q('#mlib-sub'),lq=$q('#mlib-q');
   if(lt)lt.textContent=labs.biblioteca;
-  if(ls)ls.textContent=T('Pastas, tags e coleções num lugar só','Folders, tags and collections in one place');
+  if(ls)ls.textContent=T('Só pastas e tags','Folders and tags only');
   if(lq)lq.placeholder=T('Buscar pastas e tags','Search folders and tags');
   const sh=$q('#msrch h1'),ss=$q('#msrch .msub'),mqEl=$q('#mq');
   const bs=$q('#navbrand-sub');
@@ -144,6 +144,89 @@
    else if(sm&&m[1])sm.textContent=m[1];
   });
   return dom.innerHTML};
+
+ /* ---------- Ajustes agrupados: cinco grupos, uma subsecção aberta ----------
+    Todas as páginas existentes continuam, só mudam de casa. Claude AI
+    saiu em 09-sync-and-mcp.js. Ids antigos (apar, sync, lemb...) são
+    mapeados para o grupo certo com a subsecção aberta. */
+ const STSUB={};STP.forEach(p=>STSUB[p[0]]={label:p[1],icon:p[2]});
+ const STDESC={
+  apar:['Tema, modo, fonte e vidro','Theme, mode, font and glass'],
+  inter:['Coluna, contadores e cabeçalho','Column, counters and header'],
+  editor:['Ortografia, relações e metadados','Spelling, relations and metadata'],
+  barra:['Botões da barra de formatação','Formatting bar buttons'],
+  cabec:['O que aparece no topo da nota','What shows at the top of the note'],
+  atal:['Atalhos do teclado','Keyboard shortcuts'],
+  voiceai:['Transcrição e IA de voz','Transcription and voice AI'],
+  sync:['WebDAV, Wi-Fi, Google e GitHub','WebDAV, Wi-Fi, Google and GitHub'],
+  backup:['Pasta de dados, importar e exportar','Data folder, import and export'],
+  lemb:['Sinos das tarefas e lembretes','Task bells and reminders'],
+  sobre:['Versão, dados e privacidade','Version, data and privacy'],
+  atual:['Versões novas do app','New app versions'],
+  avan:['Zoom, configurações e padrões','Zoom, settings file and defaults']};
+ const STGROUPS=[
+  ['appearance',['Aparência','Appearance'],['apar','inter']],
+  ['noteseditor',['Notas e editor','Notes and editor'],
+   ['editor','barra','cabec','atal','voiceai']],
+  ['syncbackup',['Sincronização e backup','Sync and backup'],['sync','backup']],
+  ['notifications',['Notificações','Notifications'],['lemb']],
+  ['about',['Sobre','About'],['sobre','atual','avan']]];
+ /* página desconhecida/futura não se perde: cai em Sobre */
+ STP.forEach(p=>{if(!STGROUPS.some(g=>g[2].includes(p[0])))
+  STGROUPS[4][2].push(p[0])});
+ const stGroupOf=id=>STGROUPS.find(g=>g[0]===id||g[2].includes(id))||STGROUPS[0];
+ let stOpenSub=null;
+ const _stPageBase=stPage;
+ stPage=function(p){
+  const g=stGroupOf(p);
+  if(g[2].includes(p))stOpenSub=p;
+  if(!g[2].includes(stOpenSub))stOpenSub=g[2][0];
+  return '<h2>'+T(g[1][0],g[1][1])+'</h2>'+g[2].map(id=>{
+   let h='';try{h=_stPageBase(id)}catch(e){console.error('settings',id,e)}
+   h=String(h||'').replace(/<h2>[\s\S]*?<\/h2>/,'');
+   const open=id===stOpenSub;
+   const label=(STSUB[id]&&STSUB[id].label)||id;
+   return '<section class="stgrp'+(open?' open':'')+'" data-stgrp="'+id+'">'
+    +'<button type="button" class="stgrp-h" data-stgrp-h="'+id+'" aria-expanded="'+open+'">'
+    +'<span>'+esc(label)+(STDESC[id]?'<small>'+esc(T(STDESC[id][0],STDESC[id][1]))+'</small>':'')+'</span>'
+    +'<span class="chev">⌄</span></button>'
+    +'<div class="stgrp-b"'+(open?'':' hidden')+'>'+h+'</div></section>'}).join('')};
+ STP.splice(0,STP.length,...STGROUPS.map(g=>{
+  const e=[g[0],g[1][0],(STSUB[g[2][0]]||{}).icon||''];
+  Object.defineProperty(e,'1',{get:()=>T(g[1][0],g[1][1])});return e}));
+ window.__stGroupOf=id=>stGroupOf(id)[0];
+ window.__stOpenSub=id=>{stOpenSub=id};
+ /* pasta de dados monta dentro do grupo Sync and backup */
+ if(typeof stMount==='function'){const _stMountG=stMount;
+  stMount=function(){const r=_stMountG.apply(this,arguments);
+   const box=$q('#stfp'),fb=$q('#fpb'),fm=$q('#fpm');
+   if(box&&fb&&!box.contains(fb)){try{fpRender()}catch(e){}
+    box.appendChild(fb);if(fm)box.appendChild(fm)}
+   return r}}
+ document.addEventListener('click',e=>{
+  const h=e.target.closest&&e.target.closest('[data-stgrp-h]');if(!h)return;
+  const sec=h.closest('.stgrp'),pg=h.closest('.stpg');if(!sec||!pg)return;
+  const willOpen=!sec.classList.contains('open');
+  pg.querySelectorAll('.stgrp').forEach(x=>{
+   const on=x===sec&&willOpen;
+   x.classList.toggle('open',on);
+   const b=x.querySelector('.stgrp-b');if(b)b.hidden=!on;
+   const hh=x.querySelector('[data-stgrp-h]');
+   if(hh)hh.setAttribute('aria-expanded',String(on))});
+  if(willOpen)stOpenSub=h.dataset.stgrpH;
+ });
+ /* busca nos Ajustes abre as secções com resultado */
+ document.addEventListener('input',e=>{
+  if(!e.target||e.target.id!=='stq'||!e.target.value.trim())return;
+  setTimeout(()=>{
+   document.querySelectorAll('#stm .stgrp').forEach(sec=>{
+    const hit=sec.querySelector('.str:not([hidden]),h3:not([hidden])');
+    const b=sec.querySelector('.stgrp-b');
+    sec.hidden=!hit;
+    if(b&&hit){b.hidden=false;sec.classList.add('open');
+     b.querySelectorAll('[hidden]').forEach(x=>{
+      if(!x.matches('.str'))x.hidden=false})}
+   })},0)});
  document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-mset]');if(!b)return;
   UI[b.dataset.mset]=b.dataset.mval;
@@ -188,6 +271,7 @@
  }
  window.__saveLast=saveLast;
  function activate(name){
+  if(typeof renderNavTools==='function')renderNavTools();
   if(name!=='ajustes')B.classList.remove('mfoc','mfmt');
   if(name==='mesa'){clearScreens();closeSettings();
    /* Mesa é tela principal: por baixo fica a lista, não o editor do boot,
@@ -301,7 +385,10 @@
    }}).observe(m,{attributes:true,attributeFilter:['hidden']});
  }
  const _stOpen=stOpen;
- stOpen=function(){const r=_stOpen.apply(this,arguments);
+ stOpen=function(p){
+  if(!p&&typeof STPG!=='undefined')p=STPG;
+  if(p&&window.__stGroupOf){window.__stOpenSub(p);p=window.__stGroupOf(p)}
+  const r=_stOpen.call(this,p);
   if(curNav!=='ajustes')navBeforeSettings=curNav;
   clearScreens();B.classList.add('mset');reflect('ajustes');watchSettings();
   return r};
@@ -344,6 +431,47 @@
   const b=e.target.closest('[data-create]');if(!b)return;
   createSheet.hidden=true;startCreate(b.dataset.create);
  });
+
+
+ /* ---------- Leitura / Editar: dois estados claros ----------
+    Sem Markdown, Texto rico nem dividido. Leitura sem teclado nem
+    barra de formatação; Editar é o editor calmo de sempre. */
+ const edSwitchHTML=()=>'<span class="edswitch" role="group" aria-label="'
+  +T('Leitura ou edição','Reading or editing')+'">'
+  +'<button type="button" data-edmode="read">'+T('Leitura','Reading')+'</button>'
+  +'<button type="button" data-edmode="view">'+T('Editar','Edit')+'</button></span>';
+ window.__edSwitchHTML=edSwitchHTML;
+ function paintEdSwitch(){
+  const read=B.dataset.m==='read';
+  document.querySelectorAll('[data-edmode]').forEach(b=>{
+   const on=(b.dataset.edmode==='read')===read;
+   b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+   b.textContent=b.dataset.edmode==='read'?T('Leitura','Reading'):T('Editar','Edit')});
+ }
+ window.__paintEdSwitch=paintEdSwitch;
+ (function(){
+  const mtbEl=$q('#mtb');
+  if(mtbEl&&!mtbEl.querySelector('.edswitch')){
+   const find=mtbEl.querySelector('[data-mt="find"]');
+   if(find)find.insertAdjacentHTML('beforebegin',edSwitchHTML());
+   else mtbEl.insertAdjacentHTML('beforeend',edSwitchHTML());
+  }
+  if(typeof window.setEditorMode==='function'){
+   const _setMode=window.setEditorMode;
+   window.setEditorMode=function(m){
+    const read=m==='read';
+    if(read){try{document.activeElement&&document.activeElement.blur()}catch(e){}
+     B.classList.remove('mfoc','mfmt')}
+    const r=_setMode.call(this,read?'read':'view');
+    paintEdSwitch();return r};
+  }
+  document.addEventListener('click',e=>{
+   const b=e.target.closest&&e.target.closest('[data-edmode]');if(!b)return;
+   e.preventDefault();e.stopPropagation();
+   if(window.setEditorMode)window.setEditorMode(b.dataset.edmode);
+  },true);
+  paintEdSwitch();
+ })();
 
  /* ---------- buscar como tela própria ---------- */
  const mq=$q('#mq'),mres=$q('#mres'),mqchips=$q('#mqchips');
@@ -399,10 +527,7 @@
    ns=ns.filter(n=>(typeof tagsOf==='function'?tagsOf(n):[]).includes(t))}
   let h='';
   if(!q&&mqFilter==='all'){
-   const r=recents();
-   if(r.length)h+='<div class="msec">'+T('Buscas recentes','Recent searches')+'</div><div class="mchips">'+
-    r.map(x=>'<button class="mchip" data-mrecent="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>';
-   h+='<div class="msec">'+T('Editadas há pouco','Recently edited')+'</div>';
+   h+='<div class="msec">'+T('Todas as notas','All notes')+'</div>';
    ns=ns.slice(0,10);
   }else{
    h+='<div class="msec">'+ns.length+(en()?(ns.length===1?' result':' results'):(ns.length===1?' resultado':' resultados'))+'</div>';
@@ -618,30 +743,83 @@
   };
   return folderTree().map(n=>walk(n,0)).join('');
  }
+
+ /* ---------- Ferramentas recolhível + calendário ----------
+    Saíram da Biblioteca. Desktop: coluna esquerda, abaixo de Criar.
+    Mobile equivalente: fim da Mesa, sem voltar a encher a Biblioteca.
+    Bancos de dados vivem dentro de Ferramentas. */
+ function toolsHTML(){
+  const favs=S.notes.filter(n=>typeof isFav==='function'&&isFav(n));
+  const dbs=typeof dbList==='function'?dbList():[];
+  const open=UI.mtoolsOpen!=='0';
+  let h='<div class="navtools-card'+(open?' open':'')+'">'
+   +'<button type="button" class="navtools-h" data-tools-toggle aria-expanded="'+open+'">'
+   +'<span>'+T('Ferramentas','Tools')+'</span><span class="chev">⌄</span></button>'
+   +'<div class="navtools-b"'+(open?'':' hidden')+'>';
+  h+='<div class="navtools-sec">'+T('Coleções','Collections')+'</div>';
+  h+=libRow('data-lib-all="1"',IC.all,T('Todas as notas','All notes'),'',S.notes.length);
+  h+=libRow('data-lib-fav="1"',IC.star,T('Favoritas','Favorites'),'',favs.length);
+  if(typeof sms==='function')sms().forEach(sm=>{
+   h+=libRow('data-lib-smart="'+esc(sm[0])+'"',IC.smart,
+    en()&&typeof EN!=='undefined'&&EN[sm[1]]?EN[sm[1]]:sm[1],
+    T('Pasta inteligente','Smart folder'),S.notes.filter(sm[2]).length)});
+  h+='<div class="navtools-sec">'+T('Bancos de dados','Databases')+'</div>';
+  h+=dbs.map(d=>libRow('data-lib-db="'+d.id+'"',IC.db,d.title,
+    T('Banco de dados','Database'),
+    typeof dbRecs==='function'?dbRecs(d).length:null)).join('');
+  h+='<button class="mlib-row mlib-add" data-lib-newdb><span class="mlib-ic">'+IC.db
+   +'</span><span class="mlib-tx"><b>'+T('Novo banco de dados','New database')
+   +'</b><small>'+T('Livros, projetos, tarefas…','Books, projects, tasks…')+'</small></span>'
+   +'<span class="mlib-ch">+</span></button>';
+  h+='<div class="navtools-sec">'+T('Ferramentas','Tools')+'</div>';
+  h+=libRow('data-lib-today="1"',IC.cal,T('Nota de hoje','Today\'s note'),
+    T('Nota rápida do dia','Quick daily note'),null);
+  h+=libRow('data-lib-cap="1"',IC.bolt,T('Captura rápida','Quick capture'),
+    T('Escrever e guardar já','Write and save right away'),null);
+  h+=libRow('data-lib-kanban="1"',IC.all,T('Quadro Kanban','Kanban board'),
+    T('Nova nota em quadro','New board note'),null);
+  h+=libRow('data-lib-canvas="1"',IC.graph,T('Quadro livre (canvas)','Free canvas'),
+    T('Desenhar e ligar ideias','Sketch and connect ideas'),null);
+  h+=libRow('data-lib-graph="1"',IC.graph,T('Grafo de ligações','Link graph'),
+    T('Mapa das suas notas','Map of your notes'),null);
+  try{const cs=typeof allCards==='function'?allCards():[];
+   if(cs.length)h+=libRow('data-lib-flash="1"',IC.cards,
+    T('Revisar flashcards','Review flashcards'),'',
+    typeof dueOf==='function'?cs.filter(dueOf).length:cs.length)}catch(e){}
+  h+=libRow('data-lib-pastelink="1"',IC.bolt,T('Colar link da Inde','Paste link from Inde'),
+    T('Se tocar no link do chat não abrir','If tapping the chat link does nothing'),null);
+  const wd=$q('#wdst');
+  h+='<div class="navtools-sec">'+T('Sistema','System')+'</div>';
+  h+=libRow('data-lib-sync="1"',IC.sync,T('Sincronização','Sync'),
+    wd?(en()&&typeof EN!=='undefined'&&EN[wd.textContent.replace(/^☁\s*/,'')]||wd.textContent.replace(/^☁\s*/,'')):T('Toque para sincronizar','Tap to sync'),null);
+  h+=libRow('data-lib-trash="1"',IC.trash,T('Lixeira','Trash'),'',
+    typeof TRASH!=='undefined'?TRASH.length:null);
+  return h+'</div></div><div class="navcal">'+libCalendar()+'</div>';
+ }
+ let navToolsSig='';
+ function renderNavTools(){
+  let box=$q('#navtools');
+  if(!box){
+   box=document.createElement('div');box.id='navtools';
+   const cb=$q('#mcreate-btn');
+   if(cb&&cb.parentElement)cb.insertAdjacentElement('afterend',box);
+   else if(tb)tb.appendChild(box);
+  }
+  const html=toolsHTML();
+  if(navToolsSig!==html){navToolsSig=html;box.innerHTML=html}
+ }
+ window.__renderNavTools=renderNavTools;
+ window.__toolsHTML=toolsHTML;
+
  function renderLibrary(){
   if(!libBody)return;
   const q=(libQ?libQ.value:'').trim().toLowerCase();
   const match=x=>!q||x.toLowerCase().includes(q);
-  const byUpd=[...S.notes].sort((a,b)=>a.updated<b.updated?1:-1);
-  const favs=S.notes.filter(n=>typeof isFav==='function'&&isFav(n));
   const tagCount=new Map();
   S.notes.forEach(n=>(typeof tagsOf==='function'?tagsOf(n):[])
    .forEach(t=>tagCount.set(t,(tagCount.get(t)||0)+1)));
   const tags=[...tagCount.entries()].sort((a,b)=>b[1]-a[1]);
   let h='';
-  if(!q){
-   h+='<div class="msec">'+T('Recentes','Recent')+'</div>';
-   h+=byUpd.slice(0,5).map(n=>libRow('data-lib-note="'+n.id+'"',IC.note,
-     n.title||T('Sem título','Untitled'),
-     (n.folder?n.folder.split('/').pop():T('Sem pasta','No folder'))+' · '+relDate(n),null)).join('');
-   h+='<div class="msec">'+T('Coleções','Collections')+'</div>';
-   h+=libRow('data-lib-all="1"',IC.all,T('Todas as notas','All notes'),'',S.notes.length);
-   h+=libRow('data-lib-fav="1"',IC.star,T('Favoritas','Favorites'),'',favs.length);
-   if(typeof sms==='function')sms().forEach(s=>{
-    h+=libRow('data-lib-smart="'+esc(s[0])+'"',IC.smart,
-     en()&&typeof EN!=='undefined'&&EN[s[1]]?EN[s[1]]:s[1],
-     T('Pasta inteligente','Smart folder'),S.notes.filter(s[2]).length)});
-  }
   const folders=[...S.folders].sort((a,b)=>a.localeCompare(b)).filter(match);
   if(folders.length||!q){
    const anyCollapsed=libCollapsed().size>0;
@@ -664,53 +842,28 @@
    h+='<div class="msec">Tags</div><div class="mchips mlib-tags">'+
     visTags.map(([t,c])=>'<button class="mchip" data-lib-tag="'+esc(t)+'">#'+esc(t)+' · '+c+'</button>').join('')+'</div>';
   }
-  const dbs=(typeof dbList==='function'?dbList():[]).filter(d=>match(d.title));
-  if(dbs.length||!q){
-   h+='<div class="msec">'+T('Bancos de dados','Databases')+'</div>';
-   h+=dbs.map(d=>libRow('data-lib-db="'+d.id+'"',IC.db,d.title,
-     T('Banco de dados','Database'),
-     typeof dbRecs==='function'?dbRecs(d).length:null)).join('');
-   if(!q)h+='<button class="mlib-row mlib-add" data-lib-newdb><span class="mlib-ic">'+IC.db+
-     '</span><span class="mlib-tx"><b>'+T('Novo banco de dados','New database')+
-     '</b><small>'+T('Livros, projetos, tarefas…','Books, projects, tasks…')+'</small></span>'+
-     '<span class="mlib-ch">+</span></button>';
-  }
-  if(!q){
-   h+='<div class="msec">'+T('Ferramentas','Tools')+'</div>';
-   h+=libRow('data-lib-today="1"',IC.cal,T('Nota de hoje','Today\'s note'),
-     T('Nota rápida do dia','Quick daily note'),null);
-   h+=libRow('data-lib-cap="1"',IC.bolt,T('Captura rápida','Quick capture'),
-     T('Escrever e guardar já','Write and save right away'),null);
-   h+=libRow('data-lib-kanban="1"',IC.all,T('Quadro Kanban','Kanban board'),
-     T('Nova nota em quadro','New board note'),null);
-   h+=libRow('data-lib-canvas="1"',IC.graph,T('Quadro livre (canvas)','Free canvas'),
-     T('Desenhar e ligar ideias','Sketch and connect ideas'),null);
-   h+=libRow('data-lib-graph="1"',IC.graph,T('Grafo de ligações','Link graph'),
-     T('Mapa das suas notas','Map of your notes'),null);
-   try{const cs=typeof allCards==='function'?allCards():[];
-    if(cs.length)h+=libRow('data-lib-flash="1"',IC.cards,
-     T('Revisar flashcards','Review flashcards'),'',
-     typeof dueOf==='function'?cs.filter(dueOf).length:cs.length)}catch(e){}
-   h+=libRow('data-lib-pastelink="1"',IC.bolt,T('Colar link da Inde','Paste link from Inde'),
-     T('Se tocar no link do chat não abrir','If tapping the chat link does nothing'),null);
-   h+=libCalendar();
-  }
-  if(!q){
-   const wd=$q('#wdst');
-   h+='<div class="msec">'+T('Sistema','System')+'</div>';
-   h+=libRow('data-lib-sync="1"',IC.sync,T('Sincronização','Sync'),
-     wd?(en()&&typeof EN!=='undefined'&&EN[wd.textContent.replace(/^☁\s*/,'')]||wd.textContent.replace(/^☁\s*/,'')):T('Toque para sincronizar','Tap to sync'),null);
-   h+=libRow('data-lib-trash="1"',IC.trash,T('Lixeira','Trash'),'',
-     typeof TRASH!=='undefined'?TRASH.length:null);
-  }
   if(q&&!folders.length&&!visTags.length)
    h+='<div class="mempty" style="text-align:center;padding:40px 20px;color:var(--mu)">'+
     T('Nenhuma pasta ou tag com esse nome.','No folder or tag with that name.')+'</div>';
   libBody.innerHTML=h;
+  renderNavTools();
  }
  window.__renderLibrary=renderLibrary;window.__renderSearch=renderSearch;
  if(libQ)libQ.addEventListener('input',renderLibrary);
- if(libBody)libBody.addEventListener('click',e=>{
+ document.addEventListener('click',e=>{
+  if(!e.target.closest)return;
+  if(e.target.closest('[data-tools-toggle]')){
+   UI.mtoolsOpen=UI.mtoolsOpen==='0'?'1':'0';
+   try{localStorage.setItem('ln:ui',JSON.stringify(UI))}catch(_){}
+   navToolsSig='';renderNavTools();
+   if(B.classList.contains('mhome')){mesaSig='';renderMesaHome()}
+   return}
+  if(!e.target.closest('[data-lib-note],[data-lib-toggle],[data-lib-expandall],'
+   +'[data-lib-fact],[data-lib-folder],[data-lib-smart],[data-lib-db],'
+   +'[data-lib-newdb],[data-lib-today],[data-lib-cap],[data-lib-kanban],'
+   +'[data-lib-canvas],[data-lib-pastelink],[data-lib-graph],[data-lib-flash],'
+   +'[data-lib-cm],[data-lib-day],[data-lib-sync],[data-lib-all],[data-lib-fav],'
+   +'[data-lib-tag],[data-lib-trash],[data-lib-newfolder]'))return;
   const leave=()=>{B.classList.remove('mlib');reflect('notas')};
   const note=e.target.closest('[data-lib-note]');
   if(note){leave();openId(note.dataset.libNote);return}
@@ -750,12 +903,12 @@
    if(typeof fcStart==='function')fcStart('all');return}
   const cm=e.target.closest('[data-lib-cm]');
   if(cm){if(typeof CALM!=='undefined'){CALM.setMonth(CALM.getMonth()+ +cm.dataset.libCm);
-   try{renderCal()}catch(_){}}renderLibrary();return}
+   try{renderCal()}catch(_){}}navToolsSig='';renderNavTools();if(B.classList.contains('mhome')){mesaSig='';renderMesaHome()}return}
   const day=e.target.closest('[data-lib-day]');
   if(day){leave();go({t:'d',d:day.dataset.libDay});return}
   if(e.target.closest('[data-lib-sync]')){
    const wd=$q('#wdst');if(wd)wd.click();
-   setTimeout(renderLibrary,600);return}
+   setTimeout(()=>{navToolsSig='';renderNavTools()},600);return}
   if(e.target.closest('[data-lib-all]')){leave();go({t:'all'});return}
   if(e.target.closest('[data-lib-fav]')){B.classList.remove('mlib');activate('buscar');mqFilter='fav';renderSearch();return}
   const tag=e.target.closest('[data-lib-tag]');
@@ -911,6 +1064,7 @@
     +(mesaAll?T('Ver menos','Show less')
       :T('Ver mais ','See ')+hidden+T(' na mesa',' more on your desk'))+'</button>';
   if(!agendaShown.length&&!shown.length)h+='<div class="mmesa-card mhome-empty">'+T('Nada datado por aqui. Sem pressa.','Nothing dated here. No rush.')+'</div>';
+  h+='<div class="mhome-tools">'+toolsHTML()+'</div>';
   return h+'</div>';
  }
  let mesaSig='';

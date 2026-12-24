@@ -1,0 +1,97 @@
+/* Leitura/Editar, Biblioteca enxuta, Ferramentas+calendário e Ajustes
+   agrupados (protótipo aprovado 24/12/2026). Bullet redondo é lista;
+   tarefa é a caixinha quadrada. */
+
+/* ---------- chave Reading/Edit ---------- */
+.edswitch{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
+ background:color-mix(in srgb,var(--ink) 9%,transparent);border:1px solid var(--bd);flex:none}
+.edswitch button{border:0;background:none;color:var(--mu);border-radius:999px;
+ padding:7px 13px;min-height:36px;font:650 13.5px var(--ui);cursor:pointer;white-space:nowrap}
+.edswitch button.on{background:var(--ac);color:var(--on-ac);box-shadow:0 2px 8px rgba(0,0,0,.16)}
+html[data-mtheme=ink] .edswitch button.on{background:var(--ink);color:var(--bg)}
+#mtb .edswitch{margin:0 auto}
+@media(max-width:760px){
+ #mtb .edswitch button{padding:6px 10px;min-height:38px;font-size:13px}
+ /* leitura: sem teclado nem barra de formatação/acessórios */
+ body.mlay[data-m=read] #mbb,body.mlay[data-m=read] #ft{display:none!important}
+ body.mlay[data-m=read] #mtb .mpill{display:none!important}
+}
+body[data-m=read] #ft{display:none!important}
+#dbar .edswitch{margin-left:10px}
+
+/* List redondo e Task quadrado, separados e nomeados */
+#ft button[data-c=ul],#ft button[data-c=ck]{width:auto;padding:6px 9px;gap:5px;
+ display:inline-flex;align-items:center;font:650 12.5px var(--ui)}
+#mbb button[data-mb=list] svg,#mbb button[data-mb=check] svg{width:24px;height:24px;
+ fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Ferramentas recolhível + calendário ---------- */
+#navtools{display:none}
+.navtools-card{background:color-mix(in srgb,var(--sf) 88%,transparent);
+ border:1px solid var(--bd);border-radius:18px;padding:8px;margin-top:12px}
+.navtools-h{display:flex;align-items:center;justify-content:space-between;width:100%;
+ border:0;background:none;color:var(--ink);padding:9px 8px;min-height:44px;
+ font:700 15px var(--ui);cursor:pointer;text-align:left}
+.navtools-h .chev{color:var(--mu);transition:transform .2s}
+.navtools-card.open .navtools-h .chev{transform:rotate(180deg)}
+.navtools-b[hidden]{display:none!important}
+.navtools-b .mlib-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+ border:0;background:none;color:var(--ink);border-radius:13px;padding:9px 8px;
+ min-height:48px;cursor:pointer;font:inherit}
+.navtools-b .mlib-row:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.navtools-b .mlib-ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--acs);
+ display:grid;place-items:center}
+.navtools-b .mlib-ic svg{width:20px;height:20px;stroke:var(--ac);fill:none;stroke-width:2;
+ stroke-linecap:round;stroke-linejoin:round}
+.navtools-b .mlib-tx{flex:1;min-width:0}
+.navtools-b .mlib-tx b{display:block;font-size:14.5px;font-weight:650;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis}
+.navtools-b .mlib-tx small{display:block;color:var(--mu);font-size:12px;margin-top:1px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navtools-b .mlib-ct{color:var(--mu);font-size:13px;font-weight:650}
+.navtools-b .mlib-ch{color:var(--mu);font-size:18px}
+.navtools-sec{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+ color:var(--mu);margin:12px 8px 4px}
+.navcal{margin-top:12px}
+.navcal .mlib-cal{border:1px solid var(--bd);background:color-mix(in srgb,var(--sf) 88%,transparent);
+ border-radius:18px;padding:13px}
+.navcal .mlib-chd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.navcal .mlib-chd b{font-size:15px;text-transform:capitalize}
+.navcal .mlib-chd button{width:40px;height:40px;border:0;background:var(--chip);
+ color:var(--ink);border-radius:50%;font-size:20px;cursor:pointer}
+.navcal .mlib-cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.navcal .mlib-cw{color:var(--mu);font-size:11px;font-weight:700;padding:3px 0;text-transform:uppercase}
+.navcal .mlib-cd{border:0;background:none;color:var(--ink);border-radius:50%;aspect-ratio:1;
+ min-height:34px;font-size:13.5px;position:relative;cursor:pointer;padding:0}
+.navcal .mlib-cd.has{font-weight:800}
+.navcal .mlib-cd.has::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;
+ height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ac)}
+.navcal .mlib-cd.today{background:var(--ac);color:var(--on-ac)}
+.navcal .mlib-cd.today::after{background:var(--on-ac)}
+@media(min-width:761px){
+ body.dlay #navtools{display:block}
+ body.dlay .mhome-tools{display:none!important}
+}
+@media(max-width:760px){
+ .mhome-tools{margin:22px 0 8px}
+ .mhome-tools .navtools-card,.mhome-tools .navcal .mlib-cal{background:var(--sf);
+  border:1px solid var(--bd);box-shadow:0 2px 10px rgba(0,0,0,.05)}
+}
+
+/* ---------- Ajustes: cinco grupos, uma subsecção aberta ---------- */
+.stgrp{border:1px solid var(--bd);border-radius:18px;margin:0 0 12px;overflow:hidden;
+ background:color-mix(in srgb,var(--sf) 92%,var(--ink))}
+.stgrp-h{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;
+ border:0;background:none;color:var(--ink);padding:15px 16px;min-height:56px;cursor:pointer;
+ text-align:left;font:700 16px var(--ui)}
+.stgrp-h small{display:block;color:var(--mu);font-size:12.5px;font-weight:500;margin-top:2px}
+.stgrp-h .chev{color:var(--mu);font-size:20px;transition:transform .2s;flex:none}
+.stgrp.open>.stgrp-h .chev{transform:rotate(180deg)}
+.stgrp-b{padding:0 14px 14px}
+.stgrp-b[hidden]{display:none!important}
+.stgrp-b>h3:first-child{margin-top:4px}
+.stgrp-b .str{border-radius:13px;margin-bottom:8px}
+#mtb .edswitch button{display:block;background:none;color:var(--mu)}
+#mtb .edswitch button.on{background:var(--ac);color:var(--on-ac)}
+html[data-mtheme=ink] #mtb .edswitch button.on{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){body.mlay #bar{padding-top:78px!important}}
