@@ -52,7 +52,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
 let CMDS=()=>[
  ['Nova nota',()=>newNote(view.t==='f'?view.f:''),'Ctrl+N'],['Nota rápida de hoje',()=>quickNote()],['Abrir nota em nova aba…',()=>palOpen('',{tab:1})],['Abrir nota ao lado…',()=>palOpen('',{side:1})],
  ['Fechar painel ao lado',()=>sideClose()],['Grafo de ligações',()=>go({t:'g'})],['Todas as notas',()=>go({t:'all'})],['Histórico de versões',()=>histOpen()],
- ['Modo Markdown',()=>document.querySelector('#bar [data-m="split"]').click()],['Modo Escrita',()=>document.querySelector('#bar [data-m="view"]').click()],['Modo Leitura',()=>document.querySelector('#bar [data-m="read"]').click()],
+ 
  ['Mostrar/ocultar barra lateral',()=>{if(innerWidth>760)sbSet(!document.body.classList.contains('sbc'));else $('#sb').classList.toggle('open')},'Ctrl+\\'],
  ['Inserir lembrete para amanhã',()=>remInsert(1)],['Inserir lembrete para hoje',()=>remInsert(0)],['Ativar avisos de lembretes',()=>remAsk()],
  ['Inserir folha infinita',()=>$('#adi').click()],['Inserir desenho',()=>$('#ad').click()],['Inserir tabela',()=>$('#at2').click()],
@@ -259,7 +259,7 @@ function kbGet(el){const L=(el.dataset.src||'').split('\n');return kbParse(L.sli
 function kbPut(el,cols,keep){const n=cur();if(!n)return;if(isR())richSync();const src=el.dataset.src,nw='```kanban\n'+kbSer(cols).join('\n')+(cols.length?'\n':'')+'```',b=n.body.indexOf(src);if(b<0){toast('Não foi possível salvar o quadro');return}
  document.querySelectorAll('.cm-blk').forEach(x=>{x._own=0});
  n.body=n.body.slice(0,b)+nw+n.body.slice(b+src.length);n.updated=now();$('#ed').value=n.body;save();const idx=[...document.querySelectorAll(':is(#pv,.cmw-c) .kbb')].indexOf(el),sx=el.querySelector('.kbcols').scrollLeft;renderPV();const ne=document.querySelectorAll(':is(#pv,.cmw-c) .kbb')[idx];if(ne){ne.querySelector('.kbcols').scrollLeft=sx;if(keep)keep(ne)}}
-function kbNew(){const n=mk(UI.lang==='en'?'Kanban board':'Quadro Kanban',view.t==='f'?view.f:'','# '+(UI.lang==='en'?'Kanban board':'Quadro Kanban')+'\n\n```kanban\n## A fazer\n## Fazendo\n## Feito\n```\n');n.props={fullw:'1'};S.notes.unshift(n);persistNew(n);save();openId(n.id);if(document.body.dataset.m==='split'){const b=document.querySelector('#bar [data-m="view"]');b&&b.click()}}
+function kbNew(){const n=mk(UI.lang==='en'?'Kanban board':'Quadro Kanban',view.t==='f'?view.f:'','# '+(UI.lang==='en'?'Kanban board':'Quadro Kanban')+'\n\n```kanban\n## A fazer\n## Fazendo\n## Feito\n```\n');n.props={fullw:'1'};S.notes.unshift(n);persistNew(n);save();openId(n.id);if(window.setEditorMode)setEditorMode('view')}
 function kbInsert(){const blk='\n```kanban\n## A fazer\n## Fazendo\n## Feito\n```\n';if(isR()){const n=cur();richSync();n.body=n.body.replace(/\s*$/,'\n')+blk;n.updated=now();$('#ed').value=n.body;save();renderPV()}else{const ed=$('#ed'),p=ed.selectionStart;ed.setRangeText(blk,p,p,'end');ed.dispatchEvent(new Event('input'))}}
 /* editor de cartão */
 let KBE=null;

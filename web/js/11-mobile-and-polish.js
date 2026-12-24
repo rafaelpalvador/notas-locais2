@@ -153,7 +153,7 @@
  function sheet(id,title,body){const m=modal(id,'<div class="shh"><button class="shx" data-shx aria-label="Fechar">×</button><b>'+title+'</b><span></span></div>'+body);m.classList.add('sht');
   m.onclick=e=>{if(e.target===m||e.target.closest('[data-shx]'))m.hidden=true};return m}
  window.sheet=sheet;
- function ensureEdit(){if(document.body.dataset.m==='read'){const b=document.querySelector('.jsw [data-jm=rt]');if(b)b.click()}}
+ function ensureEdit(){if(document.body.dataset.m==='read'&&window.setEditorMode)setEditorMode('view')}
  function ins(text,caret){const v=V();if(!v)return;let r=v.state.selection.main;const ln=v.state.doc.lineAt(r.from);let pre='';if(ln.text.trim()&&r.empty){r={from:ln.to,to:ln.to};pre='\n'}
   const t=pre+text;v.dispatch({changes:{from:r.from,to:r.to,insert:t},selection:{anchor:r.from+pre.length+(caret==null?text.length:caret)},userEvent:'input'});v.focus()}
  function prefix(p){const v=V();if(!v)return;const ln=v.state.doc.lineAt(v.state.selection.main.head);const m=ln.text.match(/^(#{1,6}\s|>\s?|[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+\.\s)?/);const c=m[1]||'';v.dispatch({changes:{from:ln.from,to:ln.from+c.length,insert:c===p?'':p},userEvent:'input'});v.focus()}
@@ -224,7 +224,7 @@
  document.addEventListener('focusin',foc);document.addEventListener('focusout',()=>setTimeout(foc,50));
  function hist(){const v=V();if(!v)return;try{const u=$('#mtb [data-mt=undo]'),r=$('#mtb [data-mt=redo]');if(window.CM.undoDepth){u.disabled=window.CM.undoDepth(v.state)===0;r.disabled=window.CM.redoDepth(v.state)===0}}catch(e){}}
  document.addEventListener('input',()=>setTimeout(hist,30),true);
- const setMode=m=>{const b=document.querySelector(m==='read'?'#jrd':'.jsw [data-jm=rt]');if(b)b.click()};
+ const setMode=m=>{if(window.setEditorMode)setEditorMode(m)};
  $('#mtb').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b)return;const a=b.dataset.mt,v=V();
   if(a==='menu')$('#sb').classList.add('open');
   else if(a==='undo'&&v){window.CM.undo(v);v.focus();hist()}

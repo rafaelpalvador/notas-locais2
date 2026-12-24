@@ -127,7 +127,7 @@ async function boot(){
  if(TA){try{const v=await inv('load_vault');S={notes:v.notes.map(n=>({...n,id:n.id||uid(),created:n.created||now(),updated:n.updated||now()})),folders:v.folders};window.VROOT=v.root;
   S.notes.filter((n,k)=>!v.notes[k].id).forEach(persist);if(!S.notes.length){seed();S.notes.forEach(persist)}}catch(e){console.error(e);load()}}else load();
  curId=S.notes[0].id;
- let mm='view';try{const sv=localStorage.getItem('ln:mode');if(['split','view','read'].includes(sv))mm=sv}catch(e){}document.body.dataset.m=mm;
+ let mm='view';try{const sv=localStorage.getItem('ln:mode');if(['view','read'].includes(sv))mm=sv}catch(e){}document.body.dataset.m=mm;
  const _mb=document.querySelector('#bar [data-m="'+mm+'"]');if(_mb)_mb.classList.add('on');
  go({t:'n'})}
 /*NEW5-START*/

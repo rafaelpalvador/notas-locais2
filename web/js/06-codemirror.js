@@ -242,7 +242,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
  if((a=t.closest('.ftb [data-tb]'))&&a.dataset.tb!=='sort'){e.stopImmediatePropagation();const k=a.dataset.tb;if(k==='nn')newNote(cur()&&cur().folder||'');else if(k==='nf'){const i=$('#nf');i.focus();i.scrollIntoView({block:'nearest'})}else{FEXP.clear();fexpSave();renderSB()}return}
  if((a=t.closest('#fl .it.fr'))&&!t.closest('.fx,.fmv,.fmvs,.fnn')){e.stopImmediatePropagation();const f=a.dataset.f;if(document.body.classList.contains('mlib')&&t.closest('.u')){go({t:'f',f});return}FEXP.has(f)?FEXP.delete(f):FEXP.add(f);fexpSave();renderSB()}},true);
 (function(){const s=$('#sb .srch'),f=$('#s-fl');if(s&&f)s.after(f);const h=f&&f.querySelector('.sec-t');if(h)h.textContent='Arquivos'})();
-(function(){let m='view';try{m=localStorage.getItem('ln:mode')||'view'}catch(e){}if(!['split','view','read'].includes(m))m='view';document.body.dataset.m=m;setTimeout(()=>{try{modeChanged()}catch(e){console.error(e)}},0);
+(function(){let m='view';try{m=localStorage.getItem('ln:mode')||'view'}catch(e){}if(!['view','read'].includes(m))m='view' /* split aposentado: migra para escrita calma */;document.body.dataset.m=m;setTimeout(()=>{try{modeChanged()}catch(e){console.error(e)}},0);
  const mark=()=>document.querySelectorAll('#bar [data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m===document.body.dataset.m));mark();
  const mc=modeChanged;modeChanged=function(){const r=mc.apply(this,arguments);try{localStorage.setItem('ln:mode',document.body.dataset.m)}catch(e){}mark();return r}})();
 /* menu de contexto (botão direito / toque longo) em notas da árvore */
@@ -263,37 +263,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  let x0=null;sb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});sb.addEventListener('touchend',e=>{if(x0!==null&&x0-e.changedTouches[0].clientX>70)sb.classList.remove('open');x0=null},{passive:true});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&sb.classList.contains('open'))sb.classList.remove('open')});sync()})();
 
-/* NEW12: modos de edição como no Joplin (chave Markdown/Texto rico, layout Editor/Dividido/Visualização) + botão Leitura */
-(function(){const B=document.body,grp=document.querySelector('#bar .grp'),seg=document.querySelector('#bar .seg2');if(!grp)return;if(seg)seg.style.display='none';
- const ic={md:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6 15V9l2.5 3L11 9v6M15.5 9v6M13.5 13l2 2 2-2"/></svg>',
-  rt:'<svg viewBox="0 0 24 24"><path d="M4 7V5h11v2M9.5 5v14M7.5 19h4M14 12h6M17 12v7M15.5 19h3"/></svg>',
-  ed:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h10M7 12h10M7 15h6"/></svg>',
-  sp:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M12 4.5v15M6 9h3.5M6 12h3.5M14.5 9h3.5M14.5 12h3.5"/></svg>',
-  vw:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h10M7 12h7"/><circle cx="16" cy="15.5" r="1.6"/></svg>',
-  rd:'<svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>'};
- const w=document.createElement('span');w.className='jmode';
- w.innerHTML='<span class="jsw" role="group" aria-label="Editor"><button data-jm="md" title="Editor Markdown">'+ic.md+'<span>Markdown</span></button><button data-jm="rt" title="Editor de texto rico (escrita)">'+ic.rt+'<span>Texto rico</span></button></span>'+
-  '<button class="jbtn" id="jly" title="Alternar layout do editor"></button><button class="jbtn" id="jrd" title="Modo leitura">'+ic.rd+'<span>Leitura</span></button>';
- (seg||grp).appendChild(w);
- const g=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},p=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
- let LAST=g('ln:jlast','view');if(!['split','view'].includes(LAST))LAST='view';
- const setM=m=>{B.dataset.m=m;modeChanged()};
- const lay=()=>B.dataset.m==='read'&&g('ln:jlv','')==='1'?'vw':B.classList.contains('pvmin')?'ed':'sp';
- const setLay=l=>{if(l==='vw'){p('ln:jlv','1');setM('read');return}p('ln:jlv','0');p('ln:pvmin',l==='ed'?'1':'0');uiFlags();setM('split')};
- window.jSync=function(){const m=B.dataset.m,rd=m==='read',reader=rd&&g('ln:jlv','')!=='1',edMd=m==='split'||(rd&&g('ln:jlv','')==='1');
-  if(m==='split'||m==='view'){LAST=m;p('ln:jlast',m)}
-  w.querySelector('[data-jm="md"]').classList.toggle('on',edMd||(reader&&LAST==='split'));w.querySelector('[data-jm="rt"]').classList.toggle('on',m==='view');
-  const l=$('#jly'),L=lay(),nm={ed:'Só editor',sp:'Dividido',vw:'Só visualização'};l.innerHTML=ic[L]+'<span>'+nm[L]+'</span>';l.hidden=!edMd;l.title='Layout: '+nm[L]+' (clique para alternar)';
-  $('#jrd').classList.toggle('on',reader);B.classList.toggle('jmd',edMd);B.classList.toggle('jrt',m==='view')};
- w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
-  if(b.dataset.jm==='md'){p('ln:jlv','0');setM('split')}
-  else if(b.dataset.jm==='rt'){p('ln:jlv','0');setM('view')}
-  else if(b.id==='jly'){const L=lay();setLay(L==='sp'?'ed':L==='ed'?'vw':'sp')}
-  else if(b.id==='jrd'){if(B.dataset.m==='read'&&g('ln:jlv','')!=='1')setM(LAST);else{p('ln:jlv','0');setM('read')}}
-  jSync()});
- const mc=modeChanged;modeChanged=function(){const r=mc.apply(this,arguments);try{jSync()}catch(x){}return r};
- document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pvt'))setTimeout(jSync,0)});
- setTimeout(jSync,0)})();
+/* Editor calmo igual ao mobile: um modo só, Markdown escondido.
+   Leitura continua interna (olho do mobile, nota trancada), sem
+   chave Markdown/Texto rico, sem layout dividido. */
+(function(){const B=document.body;
+ window.setEditorMode=function(m){B.dataset.m=(m==='read'?'read':'view');modeChanged()};
+ window.jSync=function(){};
+ if(B.dataset.m==='split')B.dataset.m='view';
+ try{localStorage.removeItem('ln:jlast');localStorage.removeItem('ln:jlv');localStorage.removeItem('ln:pvmin')}catch(e){}
+ B.classList.remove('pvmin','jmd','jrt')})();
 /* barra de ferramentas estilo Joplin (ícones) */
 (function(){const ft=$('#ft');if(!ft)return;const ico=(d,t,c)=>'<button data-c="'+c+'" title="'+t+'" aria-label="'+t+'" class="ji"><svg viewBox="0 0 24 24">'+d+'</svg></button>';
  const h='<i class="sp"></i>'+ico('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>','Link [[nota]]','lk')+
@@ -313,12 +291,6 @@ const _cmd12=cmd;cmd=function(c){const v=window.cmView&&cmView();
   if(c==='hr'){const ln=v.state.doc.lineAt(r.from);ins=(ln.text.trim()&&r.from===ln.to?'\n\n':r.from>ln.from?'\n':'')+'---\n'}
   v.dispatch({changes:{from:r.from,to:r.to,insert:ins},selection:{anchor:r.from+ins.length},userEvent:'input'});v.focus();return}
  return _cmd12.apply(this,arguments)};
-/* rolagem sincronizada editor ⇄ visualização (modo dividido) */
-(function(){let lock=0,tm;const pv=$('#pv');const sc=()=>window.cmView&&cmView()&&cmView().scrollDOM;
- const fr=el=>{const m=el.scrollHeight-el.clientHeight;return m>0?el.scrollTop/m:0},to=(el,f)=>{el.scrollTop=f*(el.scrollHeight-el.clientHeight)};
- const go=(a,b)=>{if((typeof ST!=='undefined'&&ST.syncScroll===false)||document.body.dataset.m!=='split'||document.body.classList.contains('pvmin')||lock)return;lock=1;to(b,fr(a));clearTimeout(tm);tm=setTimeout(()=>lock=0,60)};
- const hook=()=>{const s=sc();if(!s){setTimeout(hook,300);return}s.addEventListener('scroll',()=>go(s,pv),{passive:true});pv.addEventListener('scroll',()=>go(pv,s),{passive:true})};hook()})();
-
 window.HDR21=1;window.TD21=1;
 /* NEW13: menus no celular viram painel inferior com barra de fechar; cabeçalho some ao rolar (como Obsidian/Joplin) */
 (function(){const mq=matchMedia('(max-width:760px)'),B=document.body;

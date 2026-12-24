@@ -59,9 +59,9 @@ html[data-mglassfb="1"][data-mmode=light][data-mglass=liquid]{--glass-bg:rgba(25
    ficava ilegível dentro do balão de cor. Cores dos temas mantidas. */
 .seg button.on,.dt button.on,.ctl button.on{background:var(--ac);color:var(--on-ac)}
 .seg.themes button.on{background:var(--sf);color:var(--ink)}
-.jsw button.on,.jbtn.on,#ft button.fon,.mseg button.on,.mchip.on,
+#ft button.fon,.mseg button.on,.mchip.on,
 .dtbtn.on,.dbell.on,.mbell.on,.dquick button:first-child,
 .dcal .days .today,.mlib-cd.today,.mmesa-due.today{background:var(--ac);color:var(--on-ac)}
-.jsw button.on svg,.jbtn.on svg,#ft button.fon svg{stroke:currentColor}
+#ft button.fon svg{stroke:currentColor}
 .dnav.on{background:var(--acs);color:var(--ac)}
 html[data-mtheme=ink] .dnav.on{background:var(--ink);color:var(--bg)}

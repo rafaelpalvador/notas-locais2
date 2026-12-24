@@ -288,7 +288,7 @@ function nmButtons(){document.querySelectorAll('#sb .it[data-id]').forEach(el=>{
 const _rs15=renderSB;renderSB=function(){_rs15.apply(this,arguments);try{nmButtons();sbLayout()}catch(e){console.error(e)}};
 
 /* ---------- barra lateral com blocos móveis ---------- */
-const ST0={secOrder:[],secHide:[],ftOrder:[],ftHide:[],confirmDel:true,newFolder:'',spell:false,syncScroll:true,lineW:1400,zoom:100,uiFont:'',edFont:'',compact:false,counts:true,hdrAuto:true,openSettingsKey:true};
+const ST0={secOrder:[],secHide:[],ftOrder:[],ftHide:[],confirmDel:true,newFolder:'',spell:false,lineW:1400,zoom:100,uiFont:'',edFont:'',compact:false,counts:true,hdrAuto:true,openSettingsKey:true};
 let ST={...ST0};try{ST={...ST0,...JSON.parse(localStorage.getItem('ln:st')||'{}')}}catch(e){}
 const stSave=()=>{try{localStorage.setItem('ln:st',JSON.stringify(ST))}catch(e){}};
 const SECN={'s-fl':'Arquivos (árvore)','s-rn':'Recentes','s-fv':'Favoritos','s-tg':'Tags','s-sm':'Pastas inteligentes','s-cal':'Calendário','qn':'Botão "Nota rápida de hoje"','capb':'Botão "Captura rápida"','trk':'Lixeira','wdst':'Status da sincronização','nf':'Campo "Nova pasta"','gph':'Grafo de ligações','fcs':'Revisar flashcards','s-db':'Bancos de dados'};
@@ -331,7 +331,6 @@ const stTog=(id,on)=>'<label class="sw"><input type="checkbox" data-st="'+id+'"'
 const stSel=(id,v,opts)=>'<select data-st="'+id+'">'+opts.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(v)===String(a)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select>';
 const stBtn=(id,l,c)=>'<button class="stb'+(c?' '+c:'')+'" data-sta="'+id+'">'+l+'</button>';
 function stPage(p){const custom=window.AppReg&&AppReg.getSettingsPage(p);if(custom)return custom();
- const mode=(()=>{try{return localStorage.getItem('ln:mode')||'view'}catch(e){return'view'}})();
  switch(p){
  case'sobre':return'<h2>Lume</h2><p class="mu">Suas notas em Markdown, guardadas no seu aparelho. Sem conta, sem nuvem obrigatória.</p>'+
   stRow('Notas',S.notes.length+' notas em '+S.folders.length+' pastas','')+stRow('Onde ficam os dados',AT?'Na pasta do app (Pasta de notas no topo da barra lateral).':'No armazenamento deste navegador.','<button class="stb" data-sta="fp">Pasta de notas…</button>')+
@@ -343,8 +342,7 @@ function stPage(p){const custom=window.AppReg&&AppReg.getSettingsPage(p);if(cust
  case'inter':return'<h2>Interface</h2>'+stRow('Barra lateral compacta','Itens mais juntos, cabe mais coisa.',stTog('compact',ST.compact))+stRow('Mostrar contadores','Números ao lado das pastas e listas.',stTog('counts',ST.counts))+
   stRow('Esconder o cabeçalho ao rolar (celular)','O título e os botões sobem junto com o texto.',stTog('hdrAuto',ST.hdrAuto))+
   '<h3>Blocos da barra lateral</h3><p class="mu">Arraste pela alça ⠿ para mudar a ordem (aqui ou direto na barra lateral). Desligue para esconder.</p><div class="stl" data-list="sec">'+sbUnits().map(u=>'<div class="sti" data-id="'+u.id+'"><span class="stg">⠿</span><span class="stn">'+esc(SECN[u.id]||u.id)+'</span>'+stTog('sec:'+u.id,!ST.secHide.includes(u.id))+'</div>').join('')+'</div>'+stBtn('secreset','Restaurar ordem padrão');
- case'editor':return'<h2>Editor</h2>'+stRow('Modo ao abrir','Como as notas abrem.',stSel('mode',mode,[['view','Texto rico (escrita ao vivo)'],['split','Markdown'],['read','Leitura']]))+
-  stRow('Rolagem sincronizada','No Markdown dividido, editor e visualização rolam juntos.',stTog('syncScroll',ST.syncScroll))+stRow('Verificação ortográfica','Sublinha palavras com erro (usa o corretor do sistema).',stTog('spell',ST.spell))+
+ case'editor':return'<h2>Editor</h2>'+stRow('Verificação ortográfica','Sublinha palavras com erro (usa o corretor do sistema).',stTog('spell',ST.spell))+
   stRow('Mostrar relações no fim da nota','Links e notas que apontam para esta.',stTog('ui.rel',UI.rel))+stRow('Mostrar metadados (YAML)','Propriedades em texto no topo da nota.',stTog('ui.meta',UI.meta));
  case'arq':return'<h2>Arquivos e links</h2>'+stRow('Pasta padrão para novas notas','Onde o botão + cria notas.',stSel('newFolder',ST.newFolder,[['','Raiz'],...FL().sort().map(f=>[f,f])]))+
   stRow('Confirmar antes de apagar','Pergunta antes de mandar uma nota para a lixeira.',stTog('confirmDel',ST.confirmDel))+stRow('Importar','Notion (.zip), Evernote (.enex), HTML e Markdown.',stBtn('imp','Importar…'))+stRow('Exportar tudo','Todas as notas e anexos num arquivo.',stBtn('exp','Exportar…'));
@@ -359,7 +357,6 @@ function stRefresh(){const pg=document.querySelector('#stm .stpg');if(pg){const 
 function stSet(k,v){if(k.startsWith('ui.')){const u=k.slice(3);UI[u]=v;applyUI();return}
  if(k.startsWith('sec:')){const id=k.slice(4);ST.secHide=ST.secHide.filter(x=>x!==id);if(!v)ST.secHide.push(id)}
  else if(k.startsWith('ft:')){const id=k.slice(3);ST.ftHide=ST.ftHide.filter(x=>x!==id);if(!v)ST.ftHide.push(id)}
- else if(k==='mode'){try{localStorage.setItem('ln:mode',v);localStorage.setItem('ln:jlv','0')}catch(e){}document.body.dataset.m=v;modeChanged()}
  else ST[k]=v;stSave();stApply()}
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#stm'))return;if(t.id==='stq'){const q=nz(t.value);if(q){const all=STP.map(p=>p[0]);const pg=document.querySelector('#stm .stpg');pg.innerHTML=all.map(p=>{const h=stPage(p);return h}).join('');pg.querySelectorAll('.str').forEach(r=>r.hidden=!r.dataset.sk.includes(q));pg.querySelectorAll('h2,h3,p.mu,.stl,.stb:not(.str .stb)').forEach(x=>{if(!x.closest('.str'))x.hidden=true});document.querySelectorAll('#stm nav [data-stp]').forEach(b=>b.classList.remove('on'))}else stRefresh();return}
  const k=t.dataset.st;if(!k||t.type==='checkbox'||t.tagName==='SELECT')return;const v=t.type==='range'?+t.value:t.value;stSet(k,v);const sv=t.parentElement.querySelector('.stv');if(sv)sv.textContent=k==='zoom'?v+'%':k==='lineW'?(v>=1400?'Total':v+'px'):v+'px'});
@@ -376,7 +373,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
  else if(k==='wd'){$('#stm').hidden=true;wdOpen()}else if(k==='wdnow')wdSync(true).then(stRefresh)
  else if(k==='fp'){$('#stm').hidden=true;const b=document.querySelector('[data-pop="fp"]');b&&b.click()}
  else if(k==='imp'||k==='exp'){$('#stm').hidden=true;const b=$(k==='imp'?'#xi':'#xz');if(b)b.click();else toast('Use o menu Pasta de notas')}
- else if(k==='stexp'){const o={st:ST,ui:UI};['ln:mode','ln:sort','ln:jlast','ln:pvmin'].forEach(x=>{try{o[x]=localStorage.getItem(x)}catch(e){}});const a2=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a2.href=u;a2.download='marginalia-configuracoes.json';a2.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+ else if(k==='stexp'){const o={st:ST,ui:UI};['ln:sort'].forEach(x=>{try{o[x]=localStorage.getItem(x)}catch(e){}});const a2=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a2.href=u;a2.download='marginalia-configuracoes.json';a2.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
  else if(k==='stimp'){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const o=JSON.parse(await i.files[0].text());if(o.st)ST={...ST0,...o.st};if(o.ui)Object.assign(UI,o.ui);stSave();Object.keys(o).filter(x=>x.startsWith('ln:')).forEach(x=>{if(o[x]!=null)localStorage.setItem(x,o[x])});applyUI();stApply();toast('Configurações importadas');stRefresh()}catch(err){toast('Arquivo inválido')}};i.click()}
  else if(k==='streset'){if(!(await askConfirm('Restaurar todas as configurações?')))return;ST={...ST0};stSave();try{localStorage.removeItem('ln:ui')}catch(e){}location.reload()}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key===','){e.preventDefault();stOpen()}else if(e.key==='Escape'&&$('#stm')&&!$('#stm').hidden)$('#stm').hidden=true});
@@ -411,7 +408,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const _capOpen16=capOpen;capOpen=function(){_capOpen16.apply(this,arguments);const t=$('#capt');if(t){t.setAttribute('enterkeyhint','enter');t.setAttribute('autocapitalize','sentences');try{t.focus({preventScroll:true})}catch(e){t.focus()}
  setTimeout(()=>{if(document.activeElement!==t){t.focus();t.click()}},250)}};
 /* ---------- novas páginas de configurações ---------- */
-const HDK=[['tabs','Abas das notas','#tabs'],['icon','Ícone da nota','#icb'],['folder','Seletor de pasta','#fs'],['fav','Estrela de favorito','#fv'],['todo','Botão Tarefa','#tdw'],['bl','Notas que citam esta','#blb'],['cover','Botão de capa','#cvb'],['status','Status "Salvo"','#st'],['toc','Botão Sumário','#tocb'],['words','Contagem de palavras','#wcs'],['editor','Chave Markdown / Texto rico','.jsw'],['layout','Botão de layout','#jly'],['read','Botão Leitura','#jrd'],['insert','Botão Inserir (+)','#bar .grp>.mw:has([data-pop="im"])'],['rec','Botão Gravar','#rc'],['menu','Menu da nota (≡)','#bar .grp>.mw:has([data-pop="mm"])'],['ft','Barra de formatação','#ft'],['props','Propriedades','#pr']];
+const HDK=[['tabs','Abas das notas','#tabs'],['icon','Ícone da nota','#icb'],['folder','Seletor de pasta','#fs'],['fav','Estrela de favorito','#fv'],['todo','Botão Tarefa','#tdw'],['bl','Notas que citam esta','#blb'],['cover','Botão de capa','#cvb'],['status','Status "Salvo"','#st'],['toc','Botão Sumário','#tocb'],['words','Contagem de palavras','#wcs'],['insert','Botão Inserir (+)','#bar .grp>.mw:has([data-pop="im"])'],['rec','Botão Gravar','#rc'],['menu','Menu da nota (≡)','#bar .grp>.mw:has([data-pop="mm"])'],['ft','Barra de formatação','#ft'],['props','Propriedades','#pr']];
 ST0.hdrHide=[];if(!Array.isArray(ST.hdrHide))ST.hdrHide=[];
 function hdrApply(){let s=$('#hdrst');if(!s){s=document.createElement('style');s.id='hdrst';document.head.appendChild(s)}s.textContent=HDK.filter(h=>ST.hdrHide.includes(h[0])).map(h=>h[2]+'{display:none!important}').join('\n');document.documentElement.dataset.hidetabs=ST.hdrHide.includes('tabs')?'1':'0'}
 const _stApply16=stApply;stApply=function(){_stApply16.apply(this,arguments);try{hdrApply()}catch(e){}};

@@ -1,6 +1,4 @@
-/* Modo Markdown/dividido restaurado: o bloqueio NEW30 que forçava
-   Texto rico foi removido (24/12/2026). O botão Markdown do topo do
-   editor volta a funcionar no desktop e no mobile. */
+/* Editor calmo único (24/12/2026): sem modo Markdown nem dividido. */
 
 /* NEW31: tocar/afastar fora da célula salva e fecha a edição */
 (function(){

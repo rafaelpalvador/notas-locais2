@@ -326,22 +326,6 @@
    if(desk()&&(dview==='folha'||dview==='foco')){renderBar();renderProps();renderIndex()}
    return r}}
 
- /* rolagem preservada ao alternar leitura/escrita/markdown */
- document.addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('#jrd,[data-jm],#jly');
-  if(!b||!desk())return;
-  const pv=$q('#pv'),v=window.cmView&&cmView();
-  const src=document.body.dataset.m==='read'?pv:(v&&v.scrollDOM);
-  if(!src)return;
-  const max=src.scrollHeight-src.clientHeight;
-  const ratio=max>0?src.scrollTop/max:0;
-  setTimeout(()=>{
-   const dst=document.body.dataset.m==='read'?pv:(window.cmView&&cmView()&&cmView().scrollDOM);
-   if(dst){const m2=dst.scrollHeight-dst.clientHeight;
-    if(m2>0)dst.scrollTop=ratio*m2}
-  },90);
- },true);
-
  /* ---------- ações ---------- */
  function create(kind){
   if(kind==='nota'){newNote(view&&view.t==='f'?view.f:undefined);return}
@@ -452,6 +436,7 @@
  /* ---------- ligar/desligar conforme largura ---------- */
  function syncLayout(){
   const on=desk();
+  if(on&&B.dataset.m==='split'&&window.setEditorMode)setEditorMode('view');
   B.classList.toggle('dlay',on);
   if(on){B.dataset.dview=dview;renderSidebar();
    if(dview==='mesa')renderMesa();

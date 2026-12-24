@@ -245,11 +245,10 @@ renderSB();
 /*NEW3-START*/
 /* modos, barra de escrita, leitura */
 function roApply(){const ro=document.body.dataset.m==='read';$('#ti').readOnly=ro;$('#fs').disabled=ro;document.querySelectorAll('#pr input,#pr button').forEach(e=>e.disabled=ro)}
-function uiFlags(){const b=document.body;b.classList.toggle('pvmin',localStorage.getItem('ln:pvmin')==='1');b.classList.toggle('ftmin',localStorage.getItem('ln:ftmin')==='1');
- $('#pvt').textContent=b.classList.contains('pvmin')?'◂':'▸';$('#pvt').title=b.classList.contains('pvmin')?'Mostrar visualização':'Minimizar visualização';$('#ftm').textContent=b.classList.contains('ftmin')?'▾':'▴';$('#ftm').title=b.classList.contains('ftmin')?'Mostrar barra de formatação':'Minimizar barra'}
+function uiFlags(){const b=document.body;b.classList.remove('pvmin');b.classList.toggle('ftmin',localStorage.getItem('ln:ftmin')==='1');
+$('#ftm').textContent=b.classList.contains('ftmin')?'▾':'▴';$('#ftm').title=b.classList.contains('ftmin')?'Mostrar barra de formatação':'Minimizar barra'}
 document.addEventListener('click',e=>{const t=e.target;
- if(t.id==='pvt'){try{localStorage.setItem('ln:pvmin',document.body.classList.contains('pvmin')?'0':'1')}catch(x){}uiFlags()}
- else if(t.id==='ftm'){try{localStorage.setItem('ln:ftmin',document.body.classList.contains('ftmin')?'0':'1')}catch(x){}uiFlags()}});
+ if(t.id==='ftm'){try{localStorage.setItem('ln:ftmin',document.body.classList.contains('ftmin')?'0':'1')}catch(x){}uiFlags()}});
 let FORD=[],FCOL=[],FCLR={},FEDIT=false;try{FORD=JSON.parse(localStorage.getItem('ln:forder')||'[]');FCOL=JSON.parse(localStorage.getItem('ln:fcol')||'[]');FCLR=JSON.parse(localStorage.getItem('ln:fclr')||'{}')}catch(e){}
 const fsv=()=>{try{localStorage.setItem('ln:forder',JSON.stringify(FORD));localStorage.setItem('ln:fcol',JSON.stringify(FCOL));localStorage.setItem('ln:fclr',JSON.stringify(FCLR))}catch(e){}};
 const dirn=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'',basn=p=>p.slice(p.lastIndexOf('/')+1);
