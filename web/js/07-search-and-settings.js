@@ -209,8 +209,9 @@ const selItems=()=>[...document.querySelectorAll('#fl .tn[data-id],#lv .cd[data-
 function selPaint(){document.querySelectorAll('.tn[data-id],.cd[data-id]').forEach(el=>el.classList.toggle('msel',SELN.has(el.dataset.id)));let b=$('#msb');
  if(!SELN.size){if(b)b.hidden=true;document.body.classList.remove('msel-on');return}document.body.classList.add('msel-on');
  if(!b){b=document.createElement('div');b.id='msb';document.body.appendChild(b)}b.hidden=false;
+ const allPin=[...SELN].every(id=>{const n=S.notes.find(x=>x.id===id);return n&&isPin(n)});
  b.innerHTML='<b>'+SELN.size+' selecionada'+(SELN.size>1?'s':'')+'</b><select id="msf" title="Mover para pasta"><option value="">Mover para…</option><option value="\u0000">Raiz</option>'+FL().sort().map(f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>').join('')+'</select>'+
-  '<button data-ms="tag">+ Tag</button><button data-ms="pin">📌 Fixar</button><button data-ms="unpin">Desafixar</button><button data-ms="todo">☐ Tarefa</button><button data-ms="all">Todas</button><button data-ms="del" class="dng">Excluir</button><button data-ms="x" aria-label="Cancelar">✕</button>'}
+  '<button data-ms="tag">+ Tag</button><button data-ms="pin" aria-pressed="'+(allPin?'true':'false')+'">'+(allPin?'📌 Desafixar da Mesa':'📌 Fixar na Mesa')+'</button><button data-ms="todo">☐ Tarefa</button><button data-ms="all">Todas</button><button data-ms="del" class="dng">Excluir</button><button data-ms="x" aria-label="Cancelar">✕</button>'}
 function selToggle(id,range){if(range&&SELA){const it=selItems().map(e=>e.dataset.id),a=it.indexOf(SELA),z=it.indexOf(id);if(a>=0&&z>=0){const[i,j]=a<z?[a,z]:[z,a];it.slice(i,j+1).forEach(x=>SELN.add(x));selPaint();return}}
  SELN.has(id)?SELN.delete(id):SELN.add(id);SELA=id;selPaint()}
 document.addEventListener('click',e=>{if(window.__eat21)return;const el=e.target.closest&&e.target.closest('#fl .tn[data-id],#lv .cd[data-id]');if(!el||e.target.closest('[data-tdid]'))return;
@@ -225,7 +226,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='msf'||!e.target.value)r
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#msb [data-ms]');if(!b)return;e.stopPropagation();const k=b.dataset.ms,ns=S.notes.filter(n=>SELN.has(n.id));
  if(k==='x'){SELN.clear();selPaint();return}
  if(k==='all'){selItems().forEach(el=>SELN.add(el.dataset.id));selPaint();return}
- if(k==='pin'||k==='unpin'){pinSet(ns,k==='pin');selPaint();return}
+ if(k==='pin'||k==='unpin'){const v=k==='unpin'?false:!ns.every(isPin);pinSet(ns,v);selPaint();toast(v?(ns.length===1?'Nota fixada na Mesa':ns.length+' notas fixadas na Mesa'):(ns.length===1?'Nota desafixada da Mesa':ns.length+' notas desafixadas da Mesa'));return}
  if(k==='todo'){const all=ns.every(isTodo);ns.forEach(n=>{n.props=n.props||{};if(all){delete n.props.todo}else if(!isTodo(n))n.props.todo='0';n.updated=now();persistNew(n)});save();renderSB();if(document.body.dataset.v==='l')go(view);else show();selPaint();return}
  if(k==='tag'){const v=((await askText('Tag para adicionar (sem #)'))||'').trim().replace(/^#/,'').replace(/\s+/g,'-');if(!v)return;ns.forEach(n=>{if(!tagsOf(n).includes(v.toLowerCase())){n.body=n.body.replace(/\s*$/,'')+'\n\n#'+v+'\n';n.updated=now();persistNew(n)}});save();renderSB();if(cur()&&SELN.has(curId))show();toast('Tag #'+v+' adicionada');return}
  if(k==='del'){if(!(await askConfirm('Mover '+ns.length+' nota(s) para a lixeira?')))return;const ids=ns.map(n=>n.id);ns.forEach(n=>{trash(n);if(FH)fsDel(n.id);if(AT)AT.invoke('delete_note',{id:n.id}).catch(()=>{})});S.notes=S.notes.filter(n=>!SELN.has(n.id));if(SELN.has(curId))curId=S.notes[0]&&S.notes[0].id;SELN.clear();selPaint();save();go(document.body.dataset.v==='l'?view:{t:'all'});

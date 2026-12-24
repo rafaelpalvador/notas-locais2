@@ -305,7 +305,11 @@
   else if(SO==='tit')h+='<div class="mlg">'+ns.map(card).join('')+'</div>';
   else{let g=null;ns.forEach(n=>{const x=grp(dOf(n));if(x!==g){if(g!==null)h+='</div>';h+='<h3>'+x+'</h3><div class="mlg">';g=x}h+=card(n)});h+='</div>'}
   h+='</div>';const lv=$('#lv');lv.querySelectorAll('.mlv').forEach(e=>e.remove());lv.insertAdjacentHTML('beforeend',h);
-  if(SEL)$('#mls span').textContent=SEL.size+' selecionada'+(SEL.size===1?'':'s')}
+  if(SEL){$('#mls span').textContent=SEL.size+' selecionada'+(SEL.size===1?'':'s');
+   const ns=S.notes.filter(n=>SEL.has(n.id)),pb=$('#mls [data-mls=pin]'),fb=$('#mls [data-mls=fav]');
+   const allPin=ns.length&&ns.every(n=>typeof isPin==='function'&&isPin(n));
+   if(pb){pb.textContent=allPin?'📌 Desafixar':'📌 Fixar';pb.classList.toggle('on',!!allPin);pb.setAttribute('aria-pressed',allPin?'true':'false')}
+   if(fb)fb.textContent=(ns.length&&ns.every(n=>typeof isFav==='function'&&isFav(n)))?'Desfavoritar':'Favoritar'}}
  window.mlRender=render;
  const _go=go;go=function(){const r=_go.apply(this,arguments);SEL=null;B.classList.remove('msel');$('#mlm').hidden=true;render();return r};
  const _rsb=renderSB;renderSB=function(){const r=_rsb.apply(this,arguments);if(on()&&!SEL)render();return r};
@@ -332,8 +336,26 @@
   else if(a==='set'){m.hidden=true;stOpen()}});
  document.addEventListener('click',e=>{const m=$('#mlm');if(m&&!m.hidden&&!e.target.closest('#mlm,[data-ml=more]'))m.hidden=true},true);
  $('#mls').addEventListener('click',e=>{const b=e.target.closest('[data-mls]');if(!b)return;
-  if(b.dataset.mls==='cancel'){SEL=null;B.classList.remove('msel');render();return}
-  if(!SEL||!SEL.size)return toast('Toque nas notas para selecionar');const ids=[...SEL],k=ids.length;
+  const a=b.dataset.mls;
+  if(a==='cancel'){SEL=null;B.classList.remove('msel');render();return}
+  if(!SEL||!SEL.size)return toast('Toque nas notas para selecionar');
+  const ids=[...SEL],k=ids.length,ns=S.notes.filter(n=>SEL.has(n.id));
+  if(a==='pin'){const v=!ns.every(n=>typeof isPin==='function'&&isPin(n));
+   if(typeof pinSet==='function')pinSet(ns,v);
+   SEL=new Set(ids);B.classList.add('msel');render();
+   toast(v?(k===1?'Nota fixada na Mesa':k+' notas fixadas na Mesa'):(k===1?'Nota desafixada da Mesa':k+' notas desafixadas da Mesa'));return}
+  if(a==='fav'){const v=!ns.every(n=>typeof isFav==='function'&&isFav(n));
+   ns.forEach(n=>{n.props=n.props||{};if(v)n.props.favorite='true';else delete n.props.favorite;n.updated=now();persistNew(n)});
+   save();renderSB();render();
+   toast(v?(k===1?'Nota favoritada':k+' notas favoritadas'):(k===1?'Favorito removido':'Favoritos removidos'));return}
+  if(a==='move'){const L=[['','Raiz']].concat((typeof FL==='function'?FL():[]).sort().map(f=>[f,f]));
+   const m=window.sheet('mlsmove','Mover para pasta','<div class="fpk">'+L.map(([f])=>{const d=f?f.split('/').length-1:0,nm=f?f.split('/').pop():'Raiz',c=f&&typeof FCLR!=='undefined'&&FCLR[f];
+    return '<button data-mlsf="'+esc(f)+'" style="padding-left:'+(16+d*18)+'px"><span class="fd"'+(c?' style="--fc:'+esc(c)+'"':'')+'></span><span class="fn">'+esc(nm)+'</span></button>'}).join('')+'</div>');
+   m.querySelector('.fpk').onclick=ev=>{const fb=ev.target.closest('[data-mlsf]');if(!fb)return;m.hidden=true;
+    ns.forEach(n=>{n.folder=fb.dataset.mlsf;n.updated=now();persistNew(n)});
+    SEL=null;B.classList.remove('msel');save();renderSB();render();
+    toast(k+(k===1?' nota movida':' notas movidas')+' para '+(fb.dataset.mlsf||'Raiz'))};return}
+  if(a!=='del')return;
   ids.forEach(id=>{const n=S.notes.find(x=>x.id===id);if(!n)return;try{trash(n)}catch(_){}try{if(FH)fsDel(id)}catch(_){}try{if(TA)inv('delete_note',{id})}catch(_){}});
   S.notes=S.notes.filter(n=>!SEL.has(n.id));if(!cur())curId=S.notes[0]?S.notes[0].id:null;SEL=null;B.classList.remove('msel');save();renderSB();render();
   toast(k+(k===1?' nota movida':' notas movidas')+' para a lixeira')});

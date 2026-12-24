@@ -25,3 +25,12 @@ html[data-mtheme=ink] .mpin-card{border-color:color-mix(in srgb,var(--ink) 14%,t
  body.dlay .mpin-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
  body.dlay .mpin-card{min-height:72px}
 }
+
+/* Barra de seleção mobile com pin: cabe em 390px sem cortar */
+body.mlay.mlist.msel #mls{gap:1px}
+#mls button{flex:0 1 auto;min-width:0}
+#mls [data-mls=pin].on{background:color-mix(in srgb,var(--ac) 22%,transparent);font-weight:700}
+@media(max-width:760px){
+ #mls button{padding:10px 6px;font-size:13px}
+ #mls span{max-width:52px}
+}
