@@ -17,10 +17,10 @@ html[data-mfont=mono]{--font-sel:'JetBrains Mono',ui-monospace,monospace}
 html[data-mfont=nunito]{--font-sel:'Nunito',system-ui,sans-serif}
 html[data-mfont][data-mtheme]{--disp:var(--font-sel)}
 html[data-mfont][data-mfontall="1"]{--ui:var(--font-sel);--edf:var(--font-sel)}
-html[data-mfont] :is(h1,h2,h3,.mhome-h,.mmesa-sub,.msec,.dsec,.dsect,#ti,.brand,.lh h2,.dhero,.dbrand,#msrch h1,#mlib-t,.stbox h2,.stbox h3,.stcap){font-family:var(--disp)}
+html[data-mfont] :is(h1,h2,h3,.mhome-h,.mmesa-sub,.msec,#ti,.brand,.lh h2,.navbrand b,#msrch h1,#mlib-t,.stbox h2,.stbox h3,.stcap){font-family:var(--disp)}
 /* fonte escolhida vence o dot-matrix automático do Ink */
-html[data-mfont]:not([data-mfont=nothing]) :is(.mhome-h,.mhome-date,#msrch h1,#mlib-t,.dhero,.dbrand,.lh h2,.dsect,#ti,.mmesa-sub,.mmesa-when,.mmesa-due,.ddue,.dnav .n,.dcal .days button,.dcal h4,.mlv .mf,.msec,.dsec,.brand){font-family:var(--disp)!important;letter-spacing:inherit;text-transform:none}
-html[data-mfont=nothing] :is(.mhome-h,#msrch h1,#mlib-t,.dhero,.lh h2,.stbox h2){text-transform:uppercase;font-weight:400;letter-spacing:1px}
+html[data-mfont]:not([data-mfont=nothing]) :is(.mhome-h,.mhome-date,#msrch h1,#mlib-t,.navbrand b,.lh h2,#ti,.mmesa-sub,.mmesa-when,.mmesa-due,.mlv .mf,.msec,.brand){font-family:var(--disp)!important;letter-spacing:inherit;text-transform:none}
+html[data-mfont=nothing] :is(.mhome-h,#msrch h1,#mlib-t,.lh h2,.stbox h2){text-transform:uppercase;font-weight:400;letter-spacing:1px}
 /* Ajustes na mesma fonte do resto, sem tela com outra cara */
 .stbox,.stbox :is(button,input,select,textarea){font-family:var(--ui)}
 body,input,button,select,textarea{font-family:var(--ui)}
@@ -60,8 +60,6 @@ html[data-mglassfb="1"][data-mmode=light][data-mglass=liquid]{--glass-bg:rgba(25
 .seg button.on,.dt button.on,.ctl button.on{background:var(--ac);color:var(--on-ac)}
 .seg.themes button.on{background:var(--sf);color:var(--ink)}
 #ft button.fon,.mseg button.on,.mchip.on,
-.dtbtn.on,.dbell.on,.mbell.on,.dquick button:first-child,
-.dcal .days .today,.mlib-cd.today,.mmesa-due.today{background:var(--ac);color:var(--on-ac)}
+.dtbtn.on,.dbell.on,.mbell.on:first-child,
+.mlib-cd.today,.mmesa-due.today{background:var(--ac);color:var(--on-ac)}
 #ft button.fon svg{stroke:currentColor}
-.dnav.on{background:var(--acs);color:var(--ac)}
-html[data-mtheme=ink] .dnav.on{background:var(--ink);color:var(--bg)}

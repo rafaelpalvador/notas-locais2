@@ -1,189 +1,356 @@
-/* ===== Redesign desktop/Windows aprovado (22/12/2026) =====
-   Mesa (inicial) + Folha (nota) + índice flutuante + modo foco.
-   Janela quadrada por fora, arredondado só por dentro.
-   Só acima de 760px; o mobile aprovado não é tocado. */
+/* ===== Desktop igual ao mobile (paridade aprovada 24/12/2026) =====
+   Mesma navegação, Mesa, Buscar, Biblioteca, Criar e Ajustes do
+   telemóvel (DOM e lógica partilhados em 14-mobile-redesign.js).
+   No desktop os cinco destinos viram coluna larga e as telas ocupam
+   o resto da janela. Só o índice ao lado e o modo foco são
+   aproveitamento da largura. Janela quadrada por fora. */
+/* elementos só da Folha desktop nunca aparecem no mobile */
+#dbar,#dcover,#dprops,#didx,.dfocuscol{display:none}
 @media(min-width:761px){
- body.dlay{background:var(--bg)}
- body.dlay #app{grid-template-columns:276px minmax(0,1fr);gap:0;padding:0;height:100%}
- body.dlay.sbc #app{grid-template-columns:0 minmax(0,1fr)}
- body.dlay #sb,body.dlay #mn{border-radius:0;border:0;box-shadow:none;background:var(--bg)}
- body.dlay #sb{background:var(--sf);border-right:1px solid var(--ln);padding:0;overflow:hidden}
- body.dlay #sb>*:not(#dsb){display:none!important}
- body.dlay #tbr,body.dlay #lvm,body.dlay #mlt,body.dlay #mlb,body.dlay #mtb,body.dlay #mbb{display:none!important}
- /* ---------- sidebar ---------- */
- #dsb{display:flex;flex-direction:column;height:100%;overflow:auto;padding:22px 16px 18px;scrollbar-width:thin}
- .dbrand{font:700 23px var(--disp,var(--ui));letter-spacing:-.01em;padding:0 4px}
- .dbrand b{color:var(--ac)}
- .dsub{color:var(--mu);font-size:13px;padding:2px 4px 14px}
- .dsearch{display:flex;align-items:center;gap:8px;background:var(--chip);border-radius:999px;padding:0 14px;color:var(--mu);margin-bottom:14px}
- .dsearch svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;flex:none}
- .dsearch input{flex:1;min-width:0;border:0;background:none;padding:10px 0;outline:none;color:var(--ink);font-size:13.5px}
- .dnav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;font-size:14.5px;cursor:pointer;color:var(--ink);background:none;border:0;width:100%;text-align:left}
- .dnav:hover{background:var(--chip)}
- .dnav.on{background:var(--acs);color:var(--ac);font-weight:700}
- .dnav .n{margin-left:auto;color:var(--faint,var(--mu));font-size:12.5px;font-weight:700}
- .dnav .ic{width:20px;text-align:center;flex:none}
- .dsec{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--faint,var(--mu));margin:20px 4px 8px;display:flex;justify-content:space-between;align-items:center}
- .dsec button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:15px;padding:0 4px}
- .dkids{margin-left:21px;padding-left:11px;border-left:2px solid var(--ln)}
- .ddot{width:9px;height:9px;border-radius:50%;flex:none}
- .dchev{color:var(--faint,var(--mu));font-size:11px;width:14px;text-align:center;flex:none;background:none;border:0;cursor:pointer;padding:2px 0}
- .dfx{margin-left:auto;background:none;border:0;color:var(--mu);cursor:pointer;padding:2px 6px;border-radius:8px;opacity:0}
- .dnav:hover .dfx{opacity:1}
- .dnav .n+.dfx{margin-left:2px}
- .dcal{background:var(--chip);border-radius:16px;padding:14px;margin-top:4px}
- .dcal h4{margin:0 0 10px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;text-transform:capitalize}
- .dcal h4 button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:15px;padding:0 6px}
- .dcal .dow,.dcal .days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px}
- .dcal .dow{color:var(--faint,var(--mu));font-weight:700;margin-bottom:5px}
- .dcal .days button{padding:5px 0;border-radius:8px;cursor:pointer;background:none;border:0;color:var(--ink);font-size:12px}
- .dcal .days button:hover{background:var(--sf)}
- .dcal .days .today{background:var(--ac);color:var(--on-ac,#fff);font-weight:800}
- .dcal .days .has{box-shadow:inset 0 -3px 0 var(--ac)}
- .dcal .days .sel{outline:2px solid var(--ac);outline-offset:-2px}
- .dcal .days .dim{color:var(--faint,var(--mu));opacity:.45}
- /* ---------- Mesa ---------- */
- #dmesa{display:none;flex:1;overflow:auto;padding:42px 56px 60px;position:relative}
- body.dlay[data-dview=mesa] #dmesa{display:block}
- body.dlay[data-dview=mesa] :is(#bar,#ft,#ew,#lv,#cv,#pr,#dbar,#dprops,#dcover){display:none!important}
- .dwrap{max-width:920px;margin:0 auto;position:relative}
- .dhero{font:700 42px/1.12 var(--disp,var(--ui));margin:0 0 6px;letter-spacing:-.01em}
- .dmeta{color:var(--mu);font-size:13.5px;margin-bottom:20px}
- .dquick{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
- .dquick button{border:0;border-radius:999px;padding:11px 18px;background:var(--chip);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
- .dquick button:first-child{background:var(--ac);color:var(--on-ac,#fff)}
- .dquick button:hover{filter:brightness(1.06)}
- .dsect{font:700 26px var(--disp,var(--ui));margin:36px 0 14px}
- .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
- .dcard{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:20px;cursor:pointer;text-align:left;color:var(--ink);width:100%}
- .dcard:hover{outline:2px solid var(--ac);outline-offset:-2px}
- .dcard h3{margin:0 0 6px;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .dcard p{margin:0;color:var(--mu);font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
- .dcard .dmeta{margin:14px 0 0}
- .dthumb{height:82px;border-radius:14px;position:relative;margin-bottom:14px;
-  background:repeating-linear-gradient(var(--chip) 0 15px,var(--ln) 15px 16px)}
- .dthumb::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:2px;background:var(--ac);opacity:.7}
- .dtgroup{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:16px 20px 10px;margin:0 0 14px}
- .dtgroup-t{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;background:none;border:0;padding:0 0 6px;cursor:pointer;color:var(--ink);font:700 17px var(--disp,var(--ui))}
- .dtgroup-t:hover{color:var(--ac)}
- .dtgroup-t small{color:var(--mu);font:600 12.5px var(--ui)}
- .ddue{display:inline-block;background:var(--chip);color:var(--mu);border-radius:999px;padding:3px 10px;font-weight:600;font-size:12.5px;margin-left:4px;vertical-align:2px}
- .ddue b{color:var(--ac)}
- .ddue.today{background:var(--acs)}
- .ddue.over{background:var(--acs);opacity:.92}
- .dtask{display:flex;gap:12px;align-items:flex-start;margin:11px 0;font-size:16px;line-height:1.6}
- .dtask small{display:block;color:var(--mu);font-size:13px;cursor:pointer}
- .dtask small:hover{color:var(--ac)}
- .dbox{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--faint,var(--mu));margin-top:2px;display:grid;place-items:center;color:#fff;font-size:14px;cursor:pointer;background:none;padding:0}
- .dbox.done{background:var(--ac);border-color:var(--ac)}
- .ddone{color:var(--mu);text-decoration:line-through}
- .dmore{border:0;border-radius:999px;padding:9px 18px;background:var(--chip);color:var(--ink);font-weight:600;cursor:pointer;margin-top:8px}
- .dempty{color:var(--mu);font-size:14.5px}
- /* ---------- Folha ---------- */
- body.dlay #mn{position:relative}
- #dbar{display:none}
- body.dlay[data-dview=folha] #dbar,body.dlay[data-dview=foco] #dbar{
-  display:flex;gap:10px;align-items:center;padding:16px 28px 4px;flex-wrap:wrap;position:relative;z-index:6}
- .dcrumb{color:var(--mu);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
- .dcrumb b{color:var(--ink)}
- .dtbtn{border:0;border-radius:999px;padding:10px 18px;background:var(--chip);color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}
- .dtbtn.on{background:var(--ac);color:var(--on-ac,#fff)}
- #dcover{display:none}
- body.dlay[data-dview=folha] #dcover,body.dlay[data-dview=foco] #dcover{
-  display:flex;align-items:center;height:54px;border-radius:16px;background:var(--acs);
-  margin:14px auto 4px;width:min(860px,calc(100% - 56px));padding:0 18px;position:relative;z-index:1}
- #dcover span{font:700 22px var(--disp,Georgia,serif);color:var(--ac);line-height:1}
- body.dlay #cv{margin:14px auto 0;width:min(860px,calc(100% - 56px));border-radius:22px;overflow:hidden;position:relative;z-index:1}
- body.dlay #bar{border-bottom:0;padding:10px 28px 2px;width:min(916px,100%);margin:0 auto;position:relative;z-index:1}
- body.dlay #ti{font:700 31px/1.14 var(--disp,var(--ui));letter-spacing:-.01em;resize:none;overflow:hidden}
- html[data-mfont=nothing] body.dlay #ti{font-size:29px;font-weight:400;letter-spacing:.5px}
- body.dlay #bar .sub{margin-top:6px}
- #dprops{display:none}
- body.dlay[data-dview=folha] #dprops,body.dlay[data-dview=foco] #dprops{
-  display:flex;gap:10px;flex-wrap:wrap;width:min(860px,calc(100% - 56px));margin:12px auto 2px;position:relative;z-index:1}
- .dtag{background:var(--chip);color:var(--mu);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;border:0}
- .dtag b{color:var(--ac)}
- body.dlay #pr{width:min(860px,calc(100% - 56px));margin:6px auto 0;position:relative;z-index:1}
- body.dlay #ft{width:min(916px,100%);margin:8px auto 0;border-bottom:0;background:transparent;position:relative;z-index:1;padding:6px 28px}
- body.dlay #ew{position:relative;z-index:1}
- body.dlay #pv{padding-top:18px}
- body.dlay #pv>*{max-width:860px}
- body.dlay .cm-editor .cm-content{max-width:860px;margin:0 auto}
- /* lista (Notas/pasta/dia) com a mesma língua visual */
+ body.dlay{--dnavw:280px;background:var(--bg)}
+ body.dlay #app{grid-template-columns:minmax(0,1fr);gap:0;padding:0;height:100%}
+ body.dlay #sb,body.dlay #lvm,body.dlay #mlt,body.dlay #mlb,
+ body.dlay #mtb,body.dlay #mbb,body.dlay #fab,body.dlay #tabs{display:none!important}
+ body.dlay #mn{border-radius:0;border:0;box-shadow:none;background:var(--bg);
+  margin-left:var(--dnavw);position:relative;min-width:0}
+ body.dlay[data-dview=foco] #mn{margin-left:284px}
+
+ /* ---------- navegação: os cinco destinos em coluna ---------- */
+ body.dlay #tbr{display:flex;position:fixed;left:0;top:0;bottom:0;width:var(--dnavw);
+  z-index:90;flex-direction:column;align-items:stretch;gap:4px;
+  padding:22px 16px 18px;box-sizing:border-box;overflow-y:auto;scrollbar-width:thin;
+  background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);border-right:1px solid var(--ln);
+  touch-action:none;user-select:none;-webkit-user-select:none}
+ html[data-mglass=normal] body.dlay #tbr{background:var(--sf)}
+ body.dlay[data-dview=foco] #tbr{display:none!important}
+ body.dlay .navbrand{display:block;padding:0 4px 16px}
+ body.dlay .navbrand b{display:block;font:700 23px var(--disp,var(--ui));letter-spacing:-.01em;color:var(--ink)}
+ body.dlay .navbrand b span{color:var(--ac)}
+ body.dlay .navbrand small{display:block;color:var(--mu);font-size:13px;margin-top:3px}
+ body.dlay #tbr .nav-ind{position:absolute;left:16px;right:16px;top:0;height:48px;
+  border-radius:999px;background:var(--ac);pointer-events:none;
+  transition:top .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1)}
+ html[data-mtheme=ink] body.dlay #tbr .nav-ind{background:var(--ink)}
+ body.dlay #tbr.dragging .nav-ind{transition:none}
+ body.dlay #tbr .navbtn{position:relative;z-index:1;display:flex;align-items:center;
+  gap:12px;width:100%;min-height:48px;padding:11px 14px;border:0;border-radius:999px;
+  background:none;color:var(--ink);font-size:15px;font-weight:600;text-align:left;
+  cursor:pointer;white-space:nowrap;transition:color .25s}
+ body.dlay #tbr .navbtn svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ body.dlay #tbr .navbtn:hover{color:var(--ac)}
+ body.dlay #tbr .navbtn.on{color:var(--on-ac);font-weight:700}
+ html[data-mtheme=ink] body.dlay #tbr .navbtn.on{color:var(--bg)}
+ body.dlay #tbr #mcreate-btn{position:relative;z-index:1;display:flex;align-items:center;
+  justify-content:center;gap:9px;width:100%;min-height:52px;margin-top:18px;border:0;
+  border-radius:999px;background:var(--ac);color:var(--on-ac);font-size:15.5px;
+  font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 32%,transparent)}
+ body.dlay #tbr #mcreate-btn::after{content:attr(data-label)}
+ body.dlay #tbr #mcreate-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;
+  stroke-width:2.4;stroke-linecap:round}
+ body.dlay #tbr #mcreate-btn .ring{position:absolute;inset:-4px;border-radius:999px;
+  border:3px solid var(--ac);opacity:0;transform:scale(.98);pointer-events:none}
+ body.dlay #tbr #mcreate-btn.pressing .ring{opacity:.9;transform:scale(1);
+  transition:transform .5s linear,opacity .15s}
+ html[data-mtheme=ink] body.dlay #tbr #mcreate-btn{background:var(--ink);color:var(--bg);box-shadow:none}
+
+ /* ---------- telas partilhadas ocupam o resto da janela ---------- */
+ body.dlay:is(.mhome,.msrch,.mlib) :is(#bar,#ft,#ew,#lv,#cv,#pr,#dbar,#dprops,#dcover){display:none!important}
+ body.dlay #mhome,body.dlay #msrch,body.dlay #mlib{display:none}
+ body.dlay.mhome #mhome{display:block;position:fixed;left:var(--dnavw);right:0;top:0;bottom:0;
+  z-index:65;background:var(--bg);overflow-y:auto;padding:34px 42px 60px}
+ body.dlay .mhome-in{max-width:920px;margin:0 auto}
+ body.dlay .mhome-date{color:var(--mu);font-size:13px;font-weight:700;
+  text-transform:capitalize;margin:8px 4px 2px}
+ body.dlay .mhome-h{font-family:var(--disp);font-size:42px;margin:0 4px 16px;letter-spacing:-.02em}
+ body.dlay .mhome-quick{display:flex;gap:8px;margin-bottom:8px}
+ body.dlay .mhome-quick input{flex:1;min-width:0;border:1px solid var(--bd);background:var(--sf);
+  color:var(--ink);border-radius:16px;padding:14px 16px;font-size:16px}
+ body.dlay .mhome-quick button{flex:none;width:52px;border:0;border-radius:16px;
+  background:var(--ac);color:var(--on-ac);font-size:26px;cursor:pointer}
+ body.dlay .mhome-rec{display:block;width:100%;text-align:left;border:0;background:none;
+  color:var(--ink);padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+ body.dlay .mhome-rec:last-child{border-bottom:0}
+ body.dlay .mhome-rec b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.dlay .mhome-rec small{color:var(--mu)}
+ body.dlay .mhome-newtask{float:right;border:0;background:var(--acs);color:var(--ac);
+  border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
+ body.dlay .mhome-empty{padding:18px 16px;color:var(--mu)}
+ body.dlay .mmesa-sub{font-size:17px;font-weight:650;margin:24px 8px 10px;color:var(--ink)}
+ body.dlay .mmesa-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--mrad);
+  box-shadow:0 2px 10px rgba(0,0,0,.05);padding:6px 16px;margin-bottom:12px}
+ body.dlay .mmesa-ev{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd)}
+ body.dlay .mmesa-ev:last-child{border-bottom:0}
+ body.dlay .mmesa-when{flex:none;width:72px;color:var(--ac);font-weight:800;font-size:13px;line-height:1.35}
+ body.dlay .mmesa-when small{display:block;color:var(--mu);font-weight:600}
+ body.dlay .mmesa-evtx{flex:1;min-width:0;border:0;background:none;text-align:left;
+  color:var(--ink);padding:4px 0;cursor:pointer}
+ body.dlay .mmesa-evtx b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.dlay .mmesa-evtx small{color:var(--mu);font-size:13px}
+ body.dlay .mmesa-group{padding-top:14px;padding-bottom:8px}
+ body.dlay .mmesa-gt{display:block;width:100%;border:0;background:none;text-align:left;
+  color:var(--ink);padding:0 0 6px;cursor:pointer}
+ body.dlay .mmesa-gt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.dlay .mmesa-gt small{color:var(--faint);font-size:12.5px}
+ body.dlay .mmesa-task{display:flex;gap:11px;align-items:flex-start;padding:11px 0;
+  border-top:1px solid var(--bd);font-size:15px;line-height:1.5}
+ body.dlay .mmesa-task>span:first-of-type{flex:1;min-width:0}
+ body.dlay .mmesa-box{flex:none;width:26px;height:26px;border-radius:8px;
+  border:2px solid var(--faint);background:none;margin-top:1px;cursor:pointer;padding:0}
+ body.dlay .mmesa-due{flex:none;background:var(--acs);color:var(--ac);border-radius:999px;
+  padding:5px 11px;font-weight:700;font-size:12px;white-space:nowrap}
+ body.dlay .mmesa-due.today{background:var(--ac);color:var(--on-ac)}
+ body.dlay .mmesa-due.over{background:var(--chip);color:var(--mu)}
+ body.dlay .mmesa-more{display:block;margin:2px auto 6px;border:0;background:var(--chip);
+  color:var(--mu);border-radius:999px;padding:11px 20px;font-size:13.5px;font-weight:700;
+  min-height:44px;cursor:pointer}
+ body.dlay .mbell{flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;
+  width:38px;height:38px;opacity:.8;cursor:pointer;font-size:16px}
+ body.dlay .mbell.on{background:var(--ac);color:var(--on-ac);opacity:1}
+
+ /* ---------- Buscar: mesma tela, largura aproveitada ---------- */
+ body.dlay.msrch #msrch{display:flex;flex-direction:column;position:fixed;
+  left:var(--dnavw);right:0;top:0;bottom:0;z-index:65;background:var(--bg);
+  padding:34px 42px 40px}
+ body.dlay #msrch>*{width:min(920px,100%);margin-left:auto;margin-right:auto}
+ body.dlay #msrch h1{font-family:var(--disp);font-size:38px;margin:8px auto 4px;letter-spacing:-.02em}
+ body.dlay #msrch .msub{color:var(--mu);font-size:14.5px;margin:0 auto 16px}
+ body.dlay #msrch .mfield{display:flex;align-items:center;gap:10px;background:var(--sf);
+  border:1px solid transparent;border-radius:999px;padding:0 18px;height:56px;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:12px}
+ body.dlay #msrch .mfield svg{width:21px;height:21px;stroke:var(--mu);fill:none;
+  stroke-width:2.2;stroke-linecap:round;flex:none}
+ body.dlay #msrch .mfield input{border:0;outline:0;background:none;font-size:16.5px;
+  width:100%;color:var(--ink)}
+ body.dlay #msrch .mres{flex:1;overflow-y:auto;padding-bottom:8px}
+ body.dlay #msrch .mres .mc{display:block;width:100%;text-align:left;border:1px solid var(--bd);
+  background:var(--sf);border-radius:var(--mrad);padding:15px 16px;margin:0 0 10px;
+  color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer}
+ body.dlay #msrch .mres .mc b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.dlay #msrch .mres .mc p{margin:5px 0 0;color:var(--mu);font-size:14.5px;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ body.dlay #msrch .mres mark{background:var(--acs);color:var(--ac);border-radius:4px;padding:0 2px}
+ body.dlay #msrch .msec{font-size:12px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--mu);margin:16px 2px 10px}
+ body.dlay .mchips{display:flex;gap:8px;flex-wrap:wrap;padding:2px 0 6px}
+ body.dlay .mchip{flex:none;white-space:nowrap;border:1px solid transparent;background:var(--chip);
+  color:var(--mu);border-radius:999px;padding:10px 15px;font-size:13.5px;font-weight:600;
+  min-height:44px;cursor:pointer}
+ body.dlay .mchip.on{background:var(--ac);color:var(--on-ac)}
+
+ /* ---------- Biblioteca: mesma árvore, tags, ferramentas, calendário, lixeira ---------- */
+ body.dlay.mlib #mlib{display:flex;flex-direction:column;position:fixed;
+  left:var(--dnavw);right:0;top:0;bottom:0;z-index:65;background:var(--bg);
+  padding:34px 42px 40px}
+ body.dlay #mlib>*{width:min(920px,100%);margin-left:auto;margin-right:auto}
+ body.dlay #mlib h1{font-family:var(--disp);font-size:38px;margin:8px auto 4px;
+  letter-spacing:-.02em;color:var(--ink)}
+ body.dlay #mlib .msub{color:var(--mu);font-size:14.5px;margin:0 auto 16px}
+ body.dlay #mlib .mfield{display:flex;align-items:center;gap:10px;background:var(--sf);
+  border:1px solid transparent;border-radius:999px;padding:0 18px;height:56px;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:8px}
+ body.dlay #mlib .mfield svg{width:21px;height:21px;stroke:var(--mu);fill:none;
+  stroke-width:2.2;stroke-linecap:round;flex:none}
+ body.dlay #mlib .mfield input{border:0;outline:0;background:none;font-size:16.5px;
+  width:100%;color:var(--ink)}
+ body.dlay .mlib-scroll{flex:1;overflow-y:auto;padding-bottom:8px}
+ body.dlay #mlib .msec{font-size:12px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--mu);margin:20px 2px 10px}
+ body.dlay .mlib-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+  border:1px solid var(--bd);background:var(--sf);border-radius:var(--mrad);
+  padding:12px 14px;margin:0 0 9px;color:var(--ink);min-height:60px;
+  box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer}
+ body.dlay .mlib-ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--acs);
+  display:grid;place-items:center}
+ body.dlay .mlib-ic svg{width:22px;height:22px;stroke:var(--ac);fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+ body.dlay .mlib-tx{flex:1;min-width:0}
+ body.dlay .mlib-tx b{display:block;font-size:16.5px;font-weight:650;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+ body.dlay .mlib-tx small{display:block;color:var(--mu);font-size:13px;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.dlay .mlib-ct{flex:none;color:var(--mu);font-size:14px;font-weight:650}
+ body.dlay .mlib-ch{flex:none;color:var(--mu);font-size:20px;line-height:1}
+ body.dlay .mlib-new{display:flex;gap:8px;margin:2px 0 4px}
+ body.dlay .mlib-new input{flex:1;min-width:0;border:1px solid transparent;background:var(--sf);
+  border-radius:999px;padding:0 16px;height:50px;font-size:16px;color:var(--ink);outline:0}
+ body.dlay .mlib-new button{flex:none;border:0;background:var(--ac);color:var(--on-ac);
+  border-radius:999px;padding:0 20px;min-height:50px;font-weight:700;font-size:15px;cursor:pointer}
+ body.dlay .mlib-tags{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+ body.dlay .mlib-frow{display:flex;gap:8px;align-items:stretch;margin:0 0 9px}
+ body.dlay .mlib-frow .mlib-main{flex:1;min-width:0;margin:0}
+ body.dlay .mlib-fact{flex:none;width:48px;min-height:60px;border:1px solid var(--bd);
+  background:var(--sf);color:var(--mu);border-radius:var(--mrad);font-size:20px;
+  font-weight:800;letter-spacing:1px;box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer}
+ body.dlay .mlib-add{border-style:dashed}
+ body.dlay .mlib-cal{border:1px solid var(--bd);background:var(--sf);border-radius:var(--mrad);
+  padding:14px;margin:0 0 9px;box-shadow:0 2px 10px rgba(0,0,0,.05);max-width:430px}
+ body.dlay .mlib-chd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+ body.dlay .mlib-chd b{font-size:16px;text-transform:capitalize}
+ body.dlay .mlib-chd button{width:44px;height:44px;border:0;background:var(--chip);
+  color:var(--ink);border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+ body.dlay .mlib-cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+ body.dlay .mlib-cw{color:var(--mu);font-size:12px;font-weight:700;padding:4px 0;text-transform:uppercase}
+ body.dlay .mlib-cd{border:0;background:none;color:var(--ink);border-radius:50%;aspect-ratio:1;
+  min-height:40px;font-size:14.5px;position:relative;cursor:pointer}
+ body.dlay .mlib-cd.has{font-weight:800}
+ body.dlay .mlib-cd.has::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;
+  height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ac)}
+ body.dlay .mlib-cd.today{background:var(--ac);color:var(--on-ac)}
+ body.dlay .mlib-cd.today::after{background:var(--on-ac)}
+ body.dlay #mlib .mlib-fhead{display:flex;align-items:center;justify-content:space-between}
+ body.dlay .mlib-expandall{border:0;background:var(--chip);color:var(--mu);border-radius:999px;
+  padding:0 14px;min-height:44px;font-size:13px;font-weight:650;letter-spacing:0;
+  text-transform:none;cursor:pointer}
+ body.dlay .mlib-trow{margin-left:calc(var(--d,0)*26px);position:relative;align-items:center}
+ body.dlay .mlib-trow.child::before{content:"";position:absolute;left:-14px;top:-18px;bottom:-9px;
+  width:2px;background:var(--ln);border-radius:2px}
+ body.dlay .mlib-trow.child::after{content:"";position:absolute;left:-14px;top:50%;width:12px;
+  height:2px;background:var(--ln);border-radius:2px}
+ body.dlay .mlib-tog{flex:none;width:38px;height:38px;border-radius:50%;border:0;
+  background:var(--chip);color:var(--mu);display:grid;place-items:center;cursor:pointer;padding:0}
+ body.dlay .mlib-tog svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .22s}
+ body.dlay .mlib-tog.open svg{transform:rotate(90deg)}
+ body.dlay .mlib-tog.leaf{background:none;visibility:hidden}
+ body.dlay .mlib-trow .mlib-row{min-height:58px;gap:10px;padding:11px 12px}
+ body.dlay .mlib-trow.child .mlib-row{background:color-mix(in srgb,var(--sf) 82%,var(--bg));box-shadow:none}
+ body.dlay .mlib-trow .mlib-ic{width:38px;height:38px;border-radius:11px}
+ body.dlay .mlib-trow .mlib-fact{width:44px}
+ body.dlay .mlib-trow .mlib-tx b{font-size:15.5px}
+ #mlib-act{z-index:96}
+ #mlib-act .mdb{max-height:86dvh;overflow-y:auto}
+ .mlib-actpath{color:var(--mu);font-size:13.5px;margin:0 2px 12px;word-break:break-all}
+ .mlib-acts{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+ .mlib-acts button{border:0;background:var(--cd);color:var(--ink);border-radius:14px;
+  padding:0 16px;min-height:52px;text-align:left;font-size:15.5px;font-weight:600;cursor:pointer}
+ .mlib-acts button.dng{color:#d64545}
+ .mlib-actcols{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 14px;
+  color:var(--mu);font-size:13.5px;font-weight:650}
+ .mlib-sw{width:40px;height:40px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
+ .mlib-sw.on{border-color:var(--ink)}
+ .mlib-sw.none{background:var(--chip);color:var(--mu)}
+
+ /* ---------- Criar: mesma folha Nota/Áudio/Desenho/PDF ---------- */
+ body.dlay #mcreate{z-index:95}
+ body.dlay #mcreate .mdb{width:min(560px,calc(100vw - 48px))}
+ body.dlay #mcreate .create-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 2px 8px}
+ body.dlay #mcreate .create-opt{border:1px solid transparent;background:var(--cd);color:var(--ink);
+  border-radius:18px;padding:16px 14px;text-align:left;min-height:104px;cursor:pointer}
+ body.dlay #mcreate .create-opt svg{width:26px;height:26px;stroke:var(--ac);fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:10px}
+ body.dlay #mcreate .create-opt strong{display:block;font-size:15.5px;margin-bottom:3px}
+ body.dlay #mcreate .create-opt small{color:var(--mu);font-size:12.5px;line-height:1.35;display:block}
+
+ /* ---------- Ajustes iguais, sem tapar a navegação ---------- */
+ body.dlay .stmod{left:var(--dnavw);z-index:80;padding:24px;background:var(--bg)}
+ body.dlay[data-dview=foco] .stmod{left:0}
+
+ /* ---------- Notas / lista ---------- */
  body.dlay #lv{padding:38px 56px 60px;position:relative}
  body.dlay .lh h2{font:700 36px var(--disp,var(--ui))}
  body.dlay .gr{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
  body.dlay .cd{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:20px}
  body.dlay .cd b{font-size:17px}
- /* ---------- índice flutuante ---------- */
- #didx{position:absolute;right:26px;top:282px;width:292px;max-height:calc(100% - 312px);overflow:auto;
-  background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:18px;
-  box-shadow:0 24px 60px rgba(0,0,0,.28);z-index:30;display:none}
+
+ /* ---------- Folha: editor calmo igual ao mobile ---------- */
+ #dbar{display:none}
+ body.dlay[data-dview=folha] #dbar,body.dlay[data-dview=foco] #dbar{
+  display:flex;gap:10px;align-items:center;padding:16px 28px 4px;flex-wrap:wrap;
+  position:relative;z-index:6}
+ .dcrumb{color:var(--mu);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;max-width:46%}
+ .dcrumb b{color:var(--ink)}
+ .dtbtn{border:0;border-radius:999px;padding:10px 18px;background:var(--chip);
+  color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}
+ .dtbtn.on{background:var(--ac);color:var(--on-ac,#fff)}
+ #dcover{display:none}
+ body.dlay[data-dview=folha] #dcover,body.dlay[data-dview=foco] #dcover{
+  display:flex;align-items:center;height:54px;border-radius:16px;background:var(--acs);
+  margin:14px auto 4px;width:min(860px,calc(100% - 56px));padding:0 18px;
+  position:relative;z-index:1}
+ #dcover span{font:700 22px var(--disp,Georgia,serif);color:var(--ac);line-height:1}
+ body.dlay #cv{margin:14px auto 0;width:min(860px,calc(100% - 56px));border-radius:22px;
+  overflow:hidden;position:relative;z-index:1}
+ body.dlay #bar{border-bottom:0;padding:10px 28px 2px;width:min(916px,100%);
+  margin:0 auto;position:relative;z-index:1;flex-direction:column;align-items:stretch;gap:4px}
+ body.dlay #bar .tt{width:100%}
+ body.dlay #bar .grp{align-self:stretch;width:100%;display:flex;align-items:center;
+  gap:8px;flex-wrap:nowrap;margin-top:8px}
+ body.dlay #bar .grp>*{flex:none}
+ body.dlay #bar .grp .ib{display:inline-flex;align-items:center;justify-content:center;
+  width:auto;min-width:40px;height:40px;padding:0 12px;border-radius:999px;
+  background:var(--chip);color:var(--ink);font-weight:600;font-size:13.5px;white-space:nowrap}
+ body.dlay #bar .grp [data-pop="im"]::after{content:attr(title);margin-left:6px}
+ body.dlay #bar .grp #rc{padding:0 16px}
+ body.dlay #ti{font:700 31px/1.14 var(--disp,var(--ui));letter-spacing:-.01em;
+  resize:none;overflow:hidden}
+ html[data-mfont=nothing] body.dlay #ti{font-size:29px;font-weight:400;letter-spacing:.5px}
+ body.dlay #bar .sub{margin-top:6px}
+ #dprops{display:none}
+ body.dlay[data-dview=folha] #dprops,body.dlay[data-dview=foco] #dprops{
+  display:flex;gap:10px;flex-wrap:wrap;width:min(860px,calc(100% - 56px));
+  margin:12px auto 2px;position:relative;z-index:1}
+ .dtag{background:var(--chip);color:var(--mu);border-radius:999px;padding:7px 14px;
+  font-weight:600;font-size:13px;border:0}
+ .dtag b{color:var(--ac)}
+ body.dlay #pr{width:min(860px,calc(100% - 56px));margin:6px auto 0;position:relative;z-index:1}
+ body.dlay #ft{width:min(916px,100%);margin:8px auto 0;border-bottom:0;background:transparent;
+  position:relative;z-index:1;padding:6px 28px}
+ body.dlay #ew{position:relative;z-index:1;justify-content:center}
+ body.dlay #cmw{flex:none!important;width:min(916px,100%)!important;margin:0 auto!important}
+ body.dlay #ed{width:min(916px,100%);margin:0 auto}
+ body.dlay .cm-content{box-sizing:border-box}
+ body.dlay .cm-editor .cm-content{max-width:860px;margin:0 auto;padding-left:28px;padding-right:28px}
+ body.dlay #pv{padding-top:18px}
+ body.dlay #pv>*{max-width:860px}
+ body.dlay #tocb,body.dlay #blb,body.dlay #tdw{display:none!important}
+ body.dlay.didxopen #ft{padding-right:346px}
+ body.dlay #pv>h1.duph1{display:none}
+
+ /* ---------- índice ao lado ---------- */
+ #didx{position:absolute;right:26px;top:282px;width:292px;max-height:calc(100% - 312px);
+  overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:20px;
+  padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.28);z-index:30;display:none}
  body.dlay[data-dview=folha] #didx.open{display:block}
- #didx h3,.dfocuscol h3{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint,var(--mu));margin:16px 0 9px}
+ #didx h3,.dfocuscol h3{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--faint,var(--mu));margin:16px 0 9px}
  #didx h3:first-child{margin-top:0}
- #didx input,.dfocuscol input{width:100%;border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:10px 15px;font-size:13.5px;outline:none;margin-bottom:8px}
- .dlink{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;background:var(--chip);margin-bottom:8px;font-size:13.5px;cursor:pointer;border:0;color:var(--ink)}
- .dlink small{display:block;color:var(--mu);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #didx input,.dfocuscol input{width:100%;border:0;background:var(--chip);color:var(--ink);
+  border-radius:999px;padding:10px 15px;font-size:13.5px;outline:none;margin-bottom:8px}
+ .dlink{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;
+  background:var(--chip);margin-bottom:8px;font-size:13.5px;cursor:pointer;border:0;color:var(--ink)}
+ .dlink small{display:block;color:var(--mu);margin-top:2px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
  .dlink:hover{outline:1px solid var(--ac)}
  .dlink.lv2{margin-left:14px;width:calc(100% - 14px)}
  .dlink.lv3{margin-left:28px;width:calc(100% - 28px)}
- /* ---------- modo foco ---------- */
+ .dempty{color:var(--mu);font-size:14.5px}
+
+ /* ---------- modo foco mantido: coluna do índice, sem duplicar botão ---------- */
  .dfocuscol{display:none}
- body.dlay[data-dview=foco] #app{grid-template-columns:284px minmax(0,1fr)}
- body.dlay[data-dview=foco] #sb{display:none}
- body.dlay[data-dview=foco] .dfocuscol{display:block;grid-column:1;grid-row:1;
-  padding:26px 22px;border-right:1px solid var(--ln);background:var(--sf);overflow:auto}
- body.dlay[data-dview=foco] #mn{grid-column:2;grid-row:1}
+ body.dlay[data-dview=foco] .dfocuscol{display:block;position:fixed;left:0;top:0;bottom:0;
+  width:284px;z-index:70;padding:26px 22px;border-right:1px solid var(--ln);
+  background:var(--sf);overflow:auto}
  body.dlay[data-dview=foco] #bar,body.dlay[data-dview=foco] #ft{width:min(776px,100%)}
- body.dlay[data-dview=foco] #dprops,body.dlay[data-dview=foco] #dcover,body.dlay[data-dview=foco] #pr{width:min(720px,calc(100% - 56px))}
+ body.dlay[data-dview=foco] #dprops,body.dlay[data-dview=foco] #dcover,
+ body.dlay[data-dview=foco] #pr{width:min(720px,calc(100% - 56px))}
  body.dlay[data-dview=foco] #pv>*{max-width:720px}
  body.dlay[data-dview=foco] .cm-editor .cm-content{max-width:720px}
- .dfocuscol .dnote{color:var(--mu);font-size:13px;line-height:1.55;margin:0 0 6px}
- /* status discreto embaixo */
- #dstatus{display:none}
- body.dlay #dstatus{display:flex;gap:18px;padding:9px 22px;background:var(--sf);border-top:1px solid var(--ln);
-  color:var(--mu);font-size:12.5px;grid-column:1/-1}
- body.dlay #app{grid-template-rows:minmax(0,1fr) auto}
- body.dlay #sb,body.dlay #mn,body.dlay .dfocuscol{grid-row:1}
-}
-@media(min-width:761px){
- body.dlay #tabs{display:none!important}
- body.dlay #bar{flex-direction:column;align-items:stretch;gap:4px}
- body.dlay #bar .tt{width:100%}
- body.dlay #bar .grp{align-self:stretch;width:100%;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:8px}
- body.dlay #bar .grp>*{flex:none}
- body.dlay #bar .grp .ib{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:40px;height:40px;padding:0 12px;border-radius:999px;background:var(--chip);color:var(--ink);font-weight:600;font-size:13.5px;white-space:nowrap}
- body.dlay #bar .grp [data-pop="im"]::after{content:attr(title);margin-left:6px}
- body.dlay #bar .grp #rc{padding:0 16px}
- body.dlay #ew{justify-content:center}
- body.dlay #cmw{width:min(916px,100%);margin:0 auto}
- body.dlay .cm-editor .cm-content{padding-left:28px;padding-right:28px}
- body.dlay #ed{width:min(916px,100%);margin:0 auto}
-}
-@media(min-width:761px){
- body.dlay #cmw{flex:none!important;width:min(916px,100%)!important;margin:0 auto!important}
  body.dlay[data-dview=foco] #cmw{width:min(776px,100%)!important}
- body.dlay .cm-content{box-sizing:border-box}
+ .dfocuscol .dnote{color:var(--mu);font-size:13px;line-height:1.55;margin:0 0 6px}
 }
-@media(min-width:761px){
- /* limpeza de legado no desktop: duplicados do editor antigo saem.
-    Sumário antigo duplica o índice flutuante; backlinks duplicam as
-    notas ligadas do índice; botão Tarefa duplica as tarefas da Mesa. */
- body.dlay #tocb,body.dlay #blb,body.dlay #tdw{display:none!important}
- /* com o índice aberto, os controlos do topo não ficam por baixo dele */
- body.dlay.didxopen #ft{padding-right:346px}
- /* título do corpo igual ao título da nota não repete na leitura */
- body.dlay #pv>h1.duph1{display:none}
-}
-@media(min-width:761px){.dbell{margin-left:auto;flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;width:36px;height:36px;cursor:pointer;opacity:.8;font-size:15px}
-.dbell.on{background:var(--ac);color:var(--on-ac,#fff);opacity:1}}
-@media(min-width:761px){.dnewtask{float:right;border:0;background:var(--acs);color:var(--ac);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}}
-
 @media(min-width:761px) and (max-width:1100px){
+ body.dlay{--dnavw:248px}
+ body.dlay[data-dview=foco] #mn{margin-left:248px}
+ body.dlay[data-dview=foco] .dfocuscol{width:248px}
  body.dlay #bar .grp{gap:6px}
  body.dlay #bar .grp .ib{min-width:36px;height:38px;padding:0 9px}
  body.dlay #bar .grp #rc{padding:0 12px}
+ body.dlay #mhome,body.dlay.msrch #msrch,body.dlay.mlib #mlib{padding:28px 30px 44px}
+ body.dlay #lv{padding:30px 34px 50px}
 }
 @media(min-width:761px) and (max-width:900px){
  body.dlay #bar .grp [data-pop="im"]::after{content:none}

@@ -43,6 +43,7 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
  #mlb{display:none!important}
  body.mlay #fab{display:none!important}
  body.mlay #tbr{display:none}
+ .navbrand{display:none}
  /* barra visível nas telas principais mesmo com o editor ativo por baixo
     (arranque a frio: boot abre a 1.ª nota e a Mesa entra por cima) */
  body.mlay:not([data-v=n]) #tbr,body.mlay:is(.mhome,.msrch,.mlib,.mset) #tbr{display:flex;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;height:64px;max-height:64px;box-sizing:border-box;border-radius:999px;padding:6px;align-items:stretch;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}

@@ -14,27 +14,27 @@ html[data-mtheme=ink][data-mmode=dark][data-inkred="1"]{--acs:#2a1214}
 html[data-mtheme=ink][data-inkgrain="1"][data-mmode=dark] body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.028;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* dot-matrix onde o olho bate de relance */
-html[data-mtheme=ink][data-inkdot="1"] :is(.mhome-h,.mhome-date,#msrch h1,#mlib-t,.dhero,.dbrand,.lh h2,.dsect,#ti,.mmesa-sub,.mmesa-when,.mmesa-due,.ddue,.dnav .n,.dcal .days button,.dcal h4,.mlv .mf,.msec,.dsec,.brand){
+html[data-mtheme=ink][data-inkdot="1"] :is(.mhome-h,.mhome-date,#msrch h1,#mlib-t,.navbrand b,.lh h2,#ti,.mmesa-sub,.mmesa-when,.mmesa-due,.mlv .mf,.msec,.brand){
  font-family:'DotGothic16',monospace;font-weight:400;letter-spacing:1px}
-html[data-mtheme=ink][data-inkdot="1"] :is(.mhome-h,.dhero,#msrch h1,#mlib-t,.lh h2){text-transform:uppercase;line-height:1.18}
+html[data-mtheme=ink][data-inkdot="1"] :is(.mhome-h,#msrch h1,#mlib-t,.lh h2){text-transform:uppercase;line-height:1.18}
 html[data-mtheme=ink][data-inkdot="1"] .mhome-date{text-transform:uppercase;letter-spacing:2px;font-size:12px;color:var(--faint)}
 html[data-mtheme=ink][data-inkdot="1"] body.dlay #ti{font-weight:400}
 
 /* recado em fonte normal, sublinhado reto (manuscrita removida 24/12) */
 .ink-hand{display:none}
 html[data-mtheme=ink] .ink-hand{display:block;font-family:var(--ui);font-size:15px;color:var(--mu);margin:2px 4px 14px}
-html[data-mtheme=ink] .mhome-h,html[data-mtheme=ink] .dhero{
+html[data-mtheme=ink] .mhome-h{
  text-decoration:underline;text-decoration-style:solid;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:color-mix(in srgb,var(--ink) 55%,transparent)}
 
 /* bordas menos marcadas, separação por tom e espaço, cantos retos */
-html[data-mtheme=ink] :is(.mlv .mc,.mmesa-card,#msrch .mres .mc,.mhome-quick input,.dcard,.dtgroup,body.dlay .cd,#didx,.dcal){
+html[data-mtheme=ink] :is(.mlv .mc,.mmesa-card,#msrch .mres .mc,.mhome-quick input,body.dlay .cd,#didx){
  border-color:transparent!important;box-shadow:none!important;border-radius:14px}
 html[data-mtheme=ink] :is(.mmesa-ev,.mmesa-task){border-color:transparent}
 html[data-mtheme=ink] body.dlay #sb{border-right-color:transparent}
 html[data-mtheme=ink] .dkids{border-left-color:color-mix(in srgb,var(--ink) 14%,transparent)}
 html[data-mtheme=ink] .stbox :is(.str,nav>button){border-color:transparent!important}
-html[data-mtheme=ink] :is(.mchip,.mtag,.mseg button,.dquick button,.dtbtn,.dtag,.dlink){border-radius:9px}
-html[data-mtheme=ink] :is(.mmesa-due,.ddue,.mmesa-more,.dmore){border-radius:8px}
+html[data-mtheme=ink] :is(.mchip,.mtag,.mseg button,.dtbtn,.dtag,.dlink){border-radius:9px}
+html[data-mtheme=ink] :is(.mmesa-due,.mmesa-more){border-radius:8px}
 html[data-mtheme=ink] :is(.mmesa-box,.dbox){border-radius:6px;border-color:color-mix(in srgb,var(--ink) 55%,transparent)}
 html[data-mtheme=ink] .mbell,html[data-mtheme=ink] .dbell{border-radius:10px}
 html[data-mtheme=ink] .mbell.on,html[data-mtheme=ink] .dbell.on{background:var(--ink);color:var(--bg)}
@@ -55,18 +55,11 @@ html[data-mtheme=ink] .mbell.on,html[data-mtheme=ink] .dbell.on{background:var(-
  html[data-mtheme=ink] .mlv .thumb::after{width:1px;background:var(--ink);opacity:.42}
 }
 @media(min-width:761px){
- html[data-mtheme=ink] .dthumb{border-radius:10px;background:repeating-linear-gradient(var(--cd) 0 15px,color-mix(in srgb,var(--ink) 5%,transparent) 15px 16px)}
- html[data-mtheme=ink] .dthumb::before{width:1px;background:var(--ink);opacity:.42}
  html[data-mtheme=ink] body.dlay #dcover{border-radius:14px;background:var(--sf)}
  html[data-mtheme=ink] #dcover span{color:var(--ink)}
- html[data-mtheme=ink] .dsearch,html[data-mtheme=ink] #didx input,html[data-mtheme=ink] .dfocuscol input{border-radius:12px}
- html[data-mtheme=ink] .dnav{border-radius:10px}
- html[data-mtheme=ink] .dnav.on{background:var(--ink);color:var(--bg)}
- html[data-mtheme=ink] .dcal .days .today{background:var(--ink);color:var(--bg)}
  html[data-mtheme=ink] body.dlay .dfocuscol{border-right-color:transparent}
- html[data-mtheme=ink] body.dlay #dstatus{border-top-color:transparent}
 }
 
 html[data-mtheme=ink] .mseg button.on{color:var(--bg)!important}
 html[data-mtheme=ink] .mchip.on{color:var(--bg)}
-html[data-mtheme=ink] :is(.dquick button:first-child,.mhome-quick button,.mempty button,.dcal .days .today){color:var(--bg)!important}
+html[data-mtheme=ink] :is(.mhome-quick button,.mempty button){color:var(--bg)!important}

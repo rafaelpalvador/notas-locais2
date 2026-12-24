@@ -1,6 +1,7 @@
-/* Redesign mobile aprovado (22/12/2026): navegação inferior única com
-   indicador arrastável, criar com toque longo, busca própria, Biblioteca
-   como tela, temas em 4 famílias x claro/escuro e vidro em 3 modos.
+/* Navegação e telas partilhadas mobile/desktop (paridade aprovada):
+   Mesa, Notas, Buscar, Biblioteca e Ajustes são os mesmos nos dois;
+   no telemóvel em barra inferior, no desktop em coluna larga. Criar com
+   toque/toque longo, temas em 5 famílias x claro/escuro e vidro em 3 modos.
    Persistência: campos mtheme/mmode/mglass dentro de UI (ln:ui), junto
    das preferências antigas, que não são apagadas. */
 (function(){
@@ -73,6 +74,13 @@
   if(ls)ls.textContent=T('Pastas, tags e coleções num lugar só','Folders, tags and collections in one place');
   if(lq)lq.placeholder=T('Buscar pastas e tags','Search folders and tags');
   const sh=$q('#msrch h1'),ss=$q('#msrch .msub'),mqEl=$q('#mq');
+  const bs=$q('#navbrand-sub');
+  if(bs&&typeof S!=='undefined'&&S.notes)bs.textContent=S.notes.length+' '+
+   T('notas, guardadas neste aparelho','notes, stored on this device');
+  const cb=$q('#mcreate-btn');
+  if(cb){cb.dataset.label=T('Criar','Create');
+   cb.title=T('Clique: nova nota · Segurar ou botão direito: mais opções',
+    'Click: new note · Hold or right-click: more options')}
   if(sh)sh.textContent=labs.buscar;
   if(ss)ss.textContent=T('Em títulos, texto, tags e pastas','In titles, text, tags and folders');
   if(mqEl)mqEl.placeholder=T('Buscar nas suas notas','Search your notes');
@@ -119,10 +127,10 @@
     T('Sistema segue o claro/escuro do aparelho.','System follows the device light/dark setting.'),
     seg('mmode',UI.mmode,[['system',T('Sistema','System')],['light',T('Claro','Light')],
      ['dark',T('Escuro','Dark')]]))+
-   (mobile()?stRow(T('Vidro das barras','Bar glass'),
+   stRow(T('Vidro das barras','Bar glass'),
     T('Só nas barras flutuantes e folhas, para não custar fluidez. Frostglass é o padrão calmo; Liquid Glass é o transparente forte, tipo Apple/Honor.',
       'Only on floating bars and sheets, so it never costs fluidity. Frostglass is the calm default; Liquid Glass is the strong transparent one, like Apple/Honor.'),
-    seg('mglass',UI.mglass,[['normal',T('Normal','Normal')],['liquid','Liquid Glass'],['frost','Frostglass']])):'');
+    seg('mglass',UI.mglass,[['normal',T('Normal','Normal')],['liquid','Liquid Glass'],['frost','Frostglass']]));
   h=h.replace(/<h2>[\s\S]*?<\/h2>/,m=>m+rows);
   const dom=document.createElement('div');dom.innerHTML=h;
   /* rótulos restantes no idioma escolhido */
@@ -155,14 +163,17 @@
  function moveInd(){
   if(!tb||!ind)return;
   const b=tb.querySelector('.navbtn.on')||navBtns()[0];if(!b)return;
-  ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px';
+  if(innerWidth>760){ind.style.left='';ind.style.width='';
+   ind.style.top=b.offsetTop+'px';ind.style.height=b.offsetHeight+'px'}
+  else{ind.style.top='';ind.style.height='';
+   ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}
  }
  function reflect(name){
   curNav=name;
   navBtns().forEach(b=>{const on=b.dataset.nav===name;
    b.classList.toggle('on',on);
    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  requestAnimationFrame(moveInd);setTimeout(moveInd,60);
+  localizeChrome();requestAnimationFrame(moveInd);setTimeout(moveInd,60);
  }
  function closeSettings(){const m=$q('#stm');if(m)m.hidden=true;B.classList.remove('mset')}
  function clearScreens(){B.classList.remove('msrch','mlib','mhome')}
@@ -171,13 +182,12 @@
  function saveLast(){
   if(!window.__startApplied)return;
   try{localStorage.setItem('ln:last',JSON.stringify(
-   {nav:innerWidth>760?(B.dataset.dview==='mesa'?'mesa':'notas'):curNav,
+   {nav:curNav,
     view:typeof view!=='undefined'?view:{t:'all'},
     curId:typeof curId!=='undefined'?curId:null}))}catch(e){}
  }
  window.__saveLast=saveLast;
  function activate(name){
-  if(!mobile())return;
   if(name!=='ajustes')B.classList.remove('mfoc','mfmt');
   if(name==='mesa'){clearScreens();closeSettings();
    /* Mesa é tela principal: por baixo fica a lista, não o editor do boot,
@@ -200,6 +210,7 @@
    stOpen('apar');watchSettings()}
   saveLast();
  }
+ window.__activateNav=activate;
  /* clique (teclado/leitor de tela) e arrastar o indicador (toque) */
  let suppressClickUntil=0;
  tb.addEventListener('click',e=>{
@@ -209,31 +220,36 @@
   activate(b.dataset.nav);
  },true);
  (function(){
-  let pid=null,startX=0,moved=false,pressed=null;
-  const nearest=x=>{let best=null,bd=1e9;
-   navBtns().forEach(b=>{const r=b.getBoundingClientRect(),c=r.left+r.width/2,d=Math.abs(x-c);
+  let pid=null,startX=0,startY=0,moved=false,pressed=null;
+  const nearest=(x,y)=>{let best=null,bd=1e9;
+   navBtns().forEach(b=>{const r=b.getBoundingClientRect();
+    const d=innerWidth>760?Math.abs(y-(r.top+r.height/2)):Math.abs(x-(r.left+r.width/2));
     if(d<bd){bd=d;best=b}});return best};
   tb.addEventListener('pointerdown',e=>{
    const b=e.target.closest('.navbtn');if(!b||e.button>0)return;
-   pid=e.pointerId;startX=e.clientX;moved=false;pressed=b;
+   pid=e.pointerId;startX=e.clientX;startY=e.clientY;moved=false;pressed=b;
    try{tb.setPointerCapture(pid)}catch(_){}});
   tb.addEventListener('pointermove',e=>{
    if(pid!==e.pointerId)return;
-   if(Math.abs(e.clientX-startX)>7)moved=true;
+   if(Math.hypot(e.clientX-startX,e.clientY-startY)>7)moved=true;
    if(!moved)return;
    tb.classList.add('dragging');
-   const near=nearest(e.clientX);if(!near)return;
+   const near=nearest(e.clientX,e.clientY);if(!near)return;
    navBtns().forEach(b=>b.classList.toggle('on',b===near));
-   const tr=tb.getBoundingClientRect(),w=near.offsetWidth;
-   const last=navBtns()[navBtns().length-1];
-   const maxLeft=last.offsetLeft+last.offsetWidth-w;
-   ind.style.width=w+'px';
-   ind.style.left=Math.max(6,Math.min(maxLeft,e.clientX-tr.left-w/2))+'px';
+   const tr=tb.getBoundingClientRect(),last=navBtns()[navBtns().length-1];
+   if(innerWidth>760){const h=near.offsetHeight;
+    const maxTop=last.offsetTop+last.offsetHeight-h;
+    ind.style.height=h+'px';
+    ind.style.top=Math.max(near.offsetTop,Math.min(maxTop,e.clientY-tr.top-h/2))+'px'}
+   else{const w=near.offsetWidth;
+    const maxLeft=last.offsetLeft+last.offsetWidth-w;
+    ind.style.width=w+'px';
+    ind.style.left=Math.max(6,Math.min(maxLeft,e.clientX-tr.left-w/2))+'px'}
   });
   const end=e=>{
    if(pid!==e.pointerId)return;pid=null;tb.classList.remove('dragging');
    suppressClickUntil=Date.now()+350;
-   const target=moved?nearest(e.clientX):pressed;
+   const target=moved?nearest(e.clientX,e.clientY):pressed;
    moved=false;pressed=null;
    if(target)activate(target.dataset.nav);else reflect(curNav);
   };
@@ -262,9 +278,7 @@
  const _go=go;
  go=function(v){const r=_go.apply(this,arguments);
   if(v&&['all','f','s','q','d','tr'].includes(v.t))lastList=v;
-  if(mobile()){B.classList.remove('mlib','mhome');
-   if(v&&v.t==='n'){B.classList.remove('msrch');reflect('notas')}
-   else if(curNav==='biblioteca')reflect('notas')}
+  clearScreens();closeSettings();reflect('notas');
   saveLast();
   setTimeout(moveInd,30);return r};
  const mtb=$q('#mtb');
@@ -288,15 +302,15 @@
  }
  const _stOpen=stOpen;
  stOpen=function(){const r=_stOpen.apply(this,arguments);
-  if(mobile()){if(curNav!=='ajustes')navBeforeSettings=curNav;
-   B.classList.add('mset');reflect('ajustes');watchSettings()}
+  if(curNav!=='ajustes')navBeforeSettings=curNav;
+  clearScreens();B.classList.add('mset');reflect('ajustes');watchSettings();
   return r};
 
  /* ---------- criar: toque rápido e toque longo ---------- */
  const createBtn=$q('#mcreate-btn'),createSheet=$q('#mcreate');
  function folderNow(){return view&&view.t==='f'?view.f:undefined}
  function startCreate(kind){
-  clearScreens();closeSettings();
+  clearScreens();closeSettings();reflect('notas');
   if(kind==='pdf'){
    if(typeof pdfImport==='function'){pdfImport();return}
    newNote(folderNow());setTimeout(()=>{const a=$q('#at');if(a)a.click()},350);return}
@@ -322,7 +336,8 @@
    if(Date.now()-downAt>=500)return;
    startCreate('nota');
   },true);
-  createBtn.addEventListener('contextmenu',e=>e.preventDefault());
+  createBtn.addEventListener('contextmenu',e=>{e.preventDefault();
+   if(innerWidth>760&&createSheet)createSheet.hidden=false});
  }
  if(createSheet)createSheet.addEventListener('click',e=>{
   if(e.target===createSheet||e.target.closest('[data-mcx]')){createSheet.hidden=true;return}
@@ -693,6 +708,7 @@
     T('Nenhuma pasta ou tag com esse nome.','No folder or tag with that name.')+'</div>';
   libBody.innerHTML=h;
  }
+ window.__renderLibrary=renderLibrary;window.__renderSearch=renderSearch;
  if(libQ)libQ.addEventListener('input',renderLibrary);
  if(libBody)libBody.addEventListener('click',e=>{
   const leave=()=>{B.classList.remove('mlib');reflect('notas')};
@@ -899,7 +915,6 @@
  }
  let mesaSig='';
  function renderMesaHome(){
-  if(!mobile())return;
   const home=$q('#mhome');if(!home)return;
   const html=mesaHTML();
   if(mesaSig===html&&home.innerHTML)return;
@@ -952,13 +967,12 @@
     passar por cima da Mesa. Por isso espera-se o boot assentar
     (notas carregadas e data-v definido) e só então se navega. */
  function applyStart(){
-  if(!mobile())return;
   const sp=UI.startPage;
   if(sp==='notas'||sp==='biblioteca'){activate(sp);return}
   if(sp==='last'){
    let last=null;try{last=JSON.parse(localStorage.getItem('ln:last')||'null')}catch(e){}
    if(last){
-    if(last.nav==='mesa'||last.nav==='biblioteca'||last.nav==='buscar'){
+    if(['mesa','biblioteca','buscar','ajustes'].includes(last.nav)){
      activate(last.nav);return}
     const v=last.view||{};
     if(v.t==='n'&&last.curId&&S.notes.some(n=>n.id===last.curId)){
@@ -970,15 +984,15 @@
   activate('mesa');
  }
  applyUI();
- reflect(mobile()?(UI.startPage==='notas'?'notas'
-   :UI.startPage==='biblioteca'?'biblioteca':'mesa'):'notas');
+ reflect(UI.startPage==='notas'?'notas'
+   :UI.startPage==='biblioteca'?'biblioteca':'mesa');
  let startTries=0;
  const startWait=setInterval(()=>{
   startTries++;
   const booted=typeof S!=='undefined'&&S.notes&&S.notes.length&&B.dataset.v;
   if(booted||startTries>100){
    clearInterval(startWait);
-   if(mobile())applyStart();
+   applyStart();
    window.__startApplied=true;saveLast();moveInd();
   }
  },100);

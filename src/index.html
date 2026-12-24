@@ -1295,6 +1295,7 @@ html[data-mglass=liquid]{--glass-bg:color-mix(in srgb,var(--bg) 32%,transparent)
  #mlb{display:none!important}
  body.mlay #fab{display:none!important}
  body.mlay #tbr{display:none}
+ .navbrand{display:none}
  /* barra visível nas telas principais mesmo com o editor ativo por baixo
     (arranque a frio: boot abre a 1.ª nota e a Mesa entra por cima) */
  body.mlay:not([data-v=n]) #tbr,body.mlay:is(.mhome,.msrch,.mlib,.mset) #tbr{display:flex;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;height:64px;max-height:64px;box-sizing:border-box;border-radius:999px;padding:6px;align-items:stretch;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1672,192 +1673,359 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
 }
 
 /* >>> web/styles/07-desktop-redesign.css */
-/* ===== Redesign desktop/Windows aprovado (22/12/2026) =====
-   Mesa (inicial) + Folha (nota) + índice flutuante + modo foco.
-   Janela quadrada por fora, arredondado só por dentro.
-   Só acima de 760px; o mobile aprovado não é tocado. */
+/* ===== Desktop igual ao mobile (paridade aprovada 24/12/2026) =====
+   Mesma navegação, Mesa, Buscar, Biblioteca, Criar e Ajustes do
+   telemóvel (DOM e lógica partilhados em 14-mobile-redesign.js).
+   No desktop os cinco destinos viram coluna larga e as telas ocupam
+   o resto da janela. Só o índice ao lado e o modo foco são
+   aproveitamento da largura. Janela quadrada por fora. */
+/* elementos só da Folha desktop nunca aparecem no mobile */
+#dbar,#dcover,#dprops,#didx,.dfocuscol{display:none}
 @media(min-width:761px){
- body.dlay{background:var(--bg)}
- body.dlay #app{grid-template-columns:276px minmax(0,1fr);gap:0;padding:0;height:100%}
- body.dlay.sbc #app{grid-template-columns:0 minmax(0,1fr)}
- body.dlay #sb,body.dlay #mn{border-radius:0;border:0;box-shadow:none;background:var(--bg)}
- body.dlay #sb{background:var(--sf);border-right:1px solid var(--ln);padding:0;overflow:hidden}
- body.dlay #sb>*:not(#dsb){display:none!important}
- body.dlay #tbr,body.dlay #lvm,body.dlay #mlt,body.dlay #mlb,body.dlay #mtb,body.dlay #mbb{display:none!important}
- /* ---------- sidebar ---------- */
- #dsb{display:flex;flex-direction:column;height:100%;overflow:auto;padding:22px 16px 18px;scrollbar-width:thin}
- .dbrand{font:700 23px var(--disp,var(--ui));letter-spacing:-.01em;padding:0 4px}
- .dbrand b{color:var(--ac)}
- .dsub{color:var(--mu);font-size:13px;padding:2px 4px 14px}
- .dsearch{display:flex;align-items:center;gap:8px;background:var(--chip);border-radius:999px;padding:0 14px;color:var(--mu);margin-bottom:14px}
- .dsearch svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;flex:none}
- .dsearch input{flex:1;min-width:0;border:0;background:none;padding:10px 0;outline:none;color:var(--ink);font-size:13.5px}
- .dnav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;font-size:14.5px;cursor:pointer;color:var(--ink);background:none;border:0;width:100%;text-align:left}
- .dnav:hover{background:var(--chip)}
- .dnav.on{background:var(--acs);color:var(--ac);font-weight:700}
- .dnav .n{margin-left:auto;color:var(--faint,var(--mu));font-size:12.5px;font-weight:700}
- .dnav .ic{width:20px;text-align:center;flex:none}
- .dsec{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--faint,var(--mu));margin:20px 4px 8px;display:flex;justify-content:space-between;align-items:center}
- .dsec button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:15px;padding:0 4px}
- .dkids{margin-left:21px;padding-left:11px;border-left:2px solid var(--ln)}
- .ddot{width:9px;height:9px;border-radius:50%;flex:none}
- .dchev{color:var(--faint,var(--mu));font-size:11px;width:14px;text-align:center;flex:none;background:none;border:0;cursor:pointer;padding:2px 0}
- .dfx{margin-left:auto;background:none;border:0;color:var(--mu);cursor:pointer;padding:2px 6px;border-radius:8px;opacity:0}
- .dnav:hover .dfx{opacity:1}
- .dnav .n+.dfx{margin-left:2px}
- .dcal{background:var(--chip);border-radius:16px;padding:14px;margin-top:4px}
- .dcal h4{margin:0 0 10px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;text-transform:capitalize}
- .dcal h4 button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:15px;padding:0 6px}
- .dcal .dow,.dcal .days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px}
- .dcal .dow{color:var(--faint,var(--mu));font-weight:700;margin-bottom:5px}
- .dcal .days button{padding:5px 0;border-radius:8px;cursor:pointer;background:none;border:0;color:var(--ink);font-size:12px}
- .dcal .days button:hover{background:var(--sf)}
- .dcal .days .today{background:var(--ac);color:var(--on-ac,#fff);font-weight:800}
- .dcal .days .has{box-shadow:inset 0 -3px 0 var(--ac)}
- .dcal .days .sel{outline:2px solid var(--ac);outline-offset:-2px}
- .dcal .days .dim{color:var(--faint,var(--mu));opacity:.45}
- /* ---------- Mesa ---------- */
- #dmesa{display:none;flex:1;overflow:auto;padding:42px 56px 60px;position:relative}
- body.dlay[data-dview=mesa] #dmesa{display:block}
- body.dlay[data-dview=mesa] :is(#bar,#ft,#ew,#lv,#cv,#pr,#dbar,#dprops,#dcover){display:none!important}
- .dwrap{max-width:920px;margin:0 auto;position:relative}
- .dhero{font:700 42px/1.12 var(--disp,var(--ui));margin:0 0 6px;letter-spacing:-.01em}
- .dmeta{color:var(--mu);font-size:13.5px;margin-bottom:20px}
- .dquick{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
- .dquick button{border:0;border-radius:999px;padding:11px 18px;background:var(--chip);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
- .dquick button:first-child{background:var(--ac);color:var(--on-ac,#fff)}
- .dquick button:hover{filter:brightness(1.06)}
- .dsect{font:700 26px var(--disp,var(--ui));margin:36px 0 14px}
- .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
- .dcard{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:20px;cursor:pointer;text-align:left;color:var(--ink);width:100%}
- .dcard:hover{outline:2px solid var(--ac);outline-offset:-2px}
- .dcard h3{margin:0 0 6px;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .dcard p{margin:0;color:var(--mu);font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
- .dcard .dmeta{margin:14px 0 0}
- .dthumb{height:82px;border-radius:14px;position:relative;margin-bottom:14px;
-  background:repeating-linear-gradient(var(--chip) 0 15px,var(--ln) 15px 16px)}
- .dthumb::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:2px;background:var(--ac);opacity:.7}
- .dtgroup{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:16px 20px 10px;margin:0 0 14px}
- .dtgroup-t{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;background:none;border:0;padding:0 0 6px;cursor:pointer;color:var(--ink);font:700 17px var(--disp,var(--ui))}
- .dtgroup-t:hover{color:var(--ac)}
- .dtgroup-t small{color:var(--mu);font:600 12.5px var(--ui)}
- .ddue{display:inline-block;background:var(--chip);color:var(--mu);border-radius:999px;padding:3px 10px;font-weight:600;font-size:12.5px;margin-left:4px;vertical-align:2px}
- .ddue b{color:var(--ac)}
- .ddue.today{background:var(--acs)}
- .ddue.over{background:var(--acs);opacity:.92}
- .dtask{display:flex;gap:12px;align-items:flex-start;margin:11px 0;font-size:16px;line-height:1.6}
- .dtask small{display:block;color:var(--mu);font-size:13px;cursor:pointer}
- .dtask small:hover{color:var(--ac)}
- .dbox{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--faint,var(--mu));margin-top:2px;display:grid;place-items:center;color:#fff;font-size:14px;cursor:pointer;background:none;padding:0}
- .dbox.done{background:var(--ac);border-color:var(--ac)}
- .ddone{color:var(--mu);text-decoration:line-through}
- .dmore{border:0;border-radius:999px;padding:9px 18px;background:var(--chip);color:var(--ink);font-weight:600;cursor:pointer;margin-top:8px}
- .dempty{color:var(--mu);font-size:14.5px}
- /* ---------- Folha ---------- */
- body.dlay #mn{position:relative}
- #dbar{display:none}
- body.dlay[data-dview=folha] #dbar,body.dlay[data-dview=foco] #dbar{
-  display:flex;gap:10px;align-items:center;padding:16px 28px 4px;flex-wrap:wrap;position:relative;z-index:6}
- .dcrumb{color:var(--mu);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
- .dcrumb b{color:var(--ink)}
- .dtbtn{border:0;border-radius:999px;padding:10px 18px;background:var(--chip);color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}
- .dtbtn.on{background:var(--ac);color:var(--on-ac,#fff)}
- #dcover{display:none}
- body.dlay[data-dview=folha] #dcover,body.dlay[data-dview=foco] #dcover{
-  display:flex;align-items:center;height:54px;border-radius:16px;background:var(--acs);
-  margin:14px auto 4px;width:min(860px,calc(100% - 56px));padding:0 18px;position:relative;z-index:1}
- #dcover span{font:700 22px var(--disp,Georgia,serif);color:var(--ac);line-height:1}
- body.dlay #cv{margin:14px auto 0;width:min(860px,calc(100% - 56px));border-radius:22px;overflow:hidden;position:relative;z-index:1}
- body.dlay #bar{border-bottom:0;padding:10px 28px 2px;width:min(916px,100%);margin:0 auto;position:relative;z-index:1}
- body.dlay #ti{font:700 31px/1.14 var(--disp,var(--ui));letter-spacing:-.01em;resize:none;overflow:hidden}
- html[data-mfont=nothing] body.dlay #ti{font-size:29px;font-weight:400;letter-spacing:.5px}
- body.dlay #bar .sub{margin-top:6px}
- #dprops{display:none}
- body.dlay[data-dview=folha] #dprops,body.dlay[data-dview=foco] #dprops{
-  display:flex;gap:10px;flex-wrap:wrap;width:min(860px,calc(100% - 56px));margin:12px auto 2px;position:relative;z-index:1}
- .dtag{background:var(--chip);color:var(--mu);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;border:0}
- .dtag b{color:var(--ac)}
- body.dlay #pr{width:min(860px,calc(100% - 56px));margin:6px auto 0;position:relative;z-index:1}
- body.dlay #ft{width:min(916px,100%);margin:8px auto 0;border-bottom:0;background:transparent;position:relative;z-index:1;padding:6px 28px}
- body.dlay #ew{position:relative;z-index:1}
- body.dlay #pv{padding-top:18px}
- body.dlay #pv>*{max-width:860px}
- body.dlay .cm-editor .cm-content{max-width:860px;margin:0 auto}
- /* lista (Notas/pasta/dia) com a mesma língua visual */
+ body.dlay{--dnavw:280px;background:var(--bg)}
+ body.dlay #app{grid-template-columns:minmax(0,1fr);gap:0;padding:0;height:100%}
+ body.dlay #sb,body.dlay #lvm,body.dlay #mlt,body.dlay #mlb,
+ body.dlay #mtb,body.dlay #mbb,body.dlay #fab,body.dlay #tabs{display:none!important}
+ body.dlay #mn{border-radius:0;border:0;box-shadow:none;background:var(--bg);
+  margin-left:var(--dnavw);position:relative;min-width:0}
+ body.dlay[data-dview=foco] #mn{margin-left:284px}
+
+ /* ---------- navegação: os cinco destinos em coluna ---------- */
+ body.dlay #tbr{display:flex;position:fixed;left:0;top:0;bottom:0;width:var(--dnavw);
+  z-index:90;flex-direction:column;align-items:stretch;gap:4px;
+  padding:22px 16px 18px;box-sizing:border-box;overflow-y:auto;scrollbar-width:thin;
+  background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);border-right:1px solid var(--ln);
+  touch-action:none;user-select:none;-webkit-user-select:none}
+ html[data-mglass=normal] body.dlay #tbr{background:var(--sf)}
+ body.dlay[data-dview=foco] #tbr{display:none!important}
+ body.dlay .navbrand{display:block;padding:0 4px 16px}
+ body.dlay .navbrand b{display:block;font:700 23px var(--disp,var(--ui));letter-spacing:-.01em;color:var(--ink)}
+ body.dlay .navbrand b span{color:var(--ac)}
+ body.dlay .navbrand small{display:block;color:var(--mu);font-size:13px;margin-top:3px}
+ body.dlay #tbr .nav-ind{position:absolute;left:16px;right:16px;top:0;height:48px;
+  border-radius:999px;background:var(--ac);pointer-events:none;
+  transition:top .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1)}
+ html[data-mtheme=ink] body.dlay #tbr .nav-ind{background:var(--ink)}
+ body.dlay #tbr.dragging .nav-ind{transition:none}
+ body.dlay #tbr .navbtn{position:relative;z-index:1;display:flex;align-items:center;
+  gap:12px;width:100%;min-height:48px;padding:11px 14px;border:0;border-radius:999px;
+  background:none;color:var(--ink);font-size:15px;font-weight:600;text-align:left;
+  cursor:pointer;white-space:nowrap;transition:color .25s}
+ body.dlay #tbr .navbtn svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ body.dlay #tbr .navbtn:hover{color:var(--ac)}
+ body.dlay #tbr .navbtn.on{color:var(--on-ac);font-weight:700}
+ html[data-mtheme=ink] body.dlay #tbr .navbtn.on{color:var(--bg)}
+ body.dlay #tbr #mcreate-btn{position:relative;z-index:1;display:flex;align-items:center;
+  justify-content:center;gap:9px;width:100%;min-height:52px;margin-top:18px;border:0;
+  border-radius:999px;background:var(--ac);color:var(--on-ac);font-size:15.5px;
+  font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 32%,transparent)}
+ body.dlay #tbr #mcreate-btn::after{content:attr(data-label)}
+ body.dlay #tbr #mcreate-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;
+  stroke-width:2.4;stroke-linecap:round}
+ body.dlay #tbr #mcreate-btn .ring{position:absolute;inset:-4px;border-radius:999px;
+  border:3px solid var(--ac);opacity:0;transform:scale(.98);pointer-events:none}
+ body.dlay #tbr #mcreate-btn.pressing .ring{opacity:.9;transform:scale(1);
+  transition:transform .5s linear,opacity .15s}
+ html[data-mtheme=ink] body.dlay #tbr #mcreate-btn{background:var(--ink);color:var(--bg);box-shadow:none}
+
+ /* ---------- telas partilhadas ocupam o resto da janela ---------- */
+ body.dlay:is(.mhome,.msrch,.mlib) :is(#bar,#ft,#ew,#lv,#cv,#pr,#dbar,#dprops,#dcover){display:none!important}
+ body.dlay #mhome,body.dlay #msrch,body.dlay #mlib{display:none}
+ body.dlay.mhome #mhome{display:block;position:fixed;left:var(--dnavw);right:0;top:0;bottom:0;
+  z-index:65;background:var(--bg);overflow-y:auto;padding:34px 42px 60px}
+ body.dlay .mhome-in{max-width:920px;margin:0 auto}
+ body.dlay .mhome-date{color:var(--mu);font-size:13px;font-weight:700;
+  text-transform:capitalize;margin:8px 4px 2px}
+ body.dlay .mhome-h{font-family:var(--disp);font-size:42px;margin:0 4px 16px;letter-spacing:-.02em}
+ body.dlay .mhome-quick{display:flex;gap:8px;margin-bottom:8px}
+ body.dlay .mhome-quick input{flex:1;min-width:0;border:1px solid var(--bd);background:var(--sf);
+  color:var(--ink);border-radius:16px;padding:14px 16px;font-size:16px}
+ body.dlay .mhome-quick button{flex:none;width:52px;border:0;border-radius:16px;
+  background:var(--ac);color:var(--on-ac);font-size:26px;cursor:pointer}
+ body.dlay .mhome-rec{display:block;width:100%;text-align:left;border:0;background:none;
+  color:var(--ink);padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+ body.dlay .mhome-rec:last-child{border-bottom:0}
+ body.dlay .mhome-rec b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.dlay .mhome-rec small{color:var(--mu)}
+ body.dlay .mhome-newtask{float:right;border:0;background:var(--acs);color:var(--ac);
+  border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
+ body.dlay .mhome-empty{padding:18px 16px;color:var(--mu)}
+ body.dlay .mmesa-sub{font-size:17px;font-weight:650;margin:24px 8px 10px;color:var(--ink)}
+ body.dlay .mmesa-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--mrad);
+  box-shadow:0 2px 10px rgba(0,0,0,.05);padding:6px 16px;margin-bottom:12px}
+ body.dlay .mmesa-ev{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd)}
+ body.dlay .mmesa-ev:last-child{border-bottom:0}
+ body.dlay .mmesa-when{flex:none;width:72px;color:var(--ac);font-weight:800;font-size:13px;line-height:1.35}
+ body.dlay .mmesa-when small{display:block;color:var(--mu);font-weight:600}
+ body.dlay .mmesa-evtx{flex:1;min-width:0;border:0;background:none;text-align:left;
+  color:var(--ink);padding:4px 0;cursor:pointer}
+ body.dlay .mmesa-evtx b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.dlay .mmesa-evtx small{color:var(--mu);font-size:13px}
+ body.dlay .mmesa-group{padding-top:14px;padding-bottom:8px}
+ body.dlay .mmesa-gt{display:block;width:100%;border:0;background:none;text-align:left;
+  color:var(--ink);padding:0 0 6px;cursor:pointer}
+ body.dlay .mmesa-gt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.dlay .mmesa-gt small{color:var(--faint);font-size:12.5px}
+ body.dlay .mmesa-task{display:flex;gap:11px;align-items:flex-start;padding:11px 0;
+  border-top:1px solid var(--bd);font-size:15px;line-height:1.5}
+ body.dlay .mmesa-task>span:first-of-type{flex:1;min-width:0}
+ body.dlay .mmesa-box{flex:none;width:26px;height:26px;border-radius:8px;
+  border:2px solid var(--faint);background:none;margin-top:1px;cursor:pointer;padding:0}
+ body.dlay .mmesa-due{flex:none;background:var(--acs);color:var(--ac);border-radius:999px;
+  padding:5px 11px;font-weight:700;font-size:12px;white-space:nowrap}
+ body.dlay .mmesa-due.today{background:var(--ac);color:var(--on-ac)}
+ body.dlay .mmesa-due.over{background:var(--chip);color:var(--mu)}
+ body.dlay .mmesa-more{display:block;margin:2px auto 6px;border:0;background:var(--chip);
+  color:var(--mu);border-radius:999px;padding:11px 20px;font-size:13.5px;font-weight:700;
+  min-height:44px;cursor:pointer}
+ body.dlay .mbell{flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;
+  width:38px;height:38px;opacity:.8;cursor:pointer;font-size:16px}
+ body.dlay .mbell.on{background:var(--ac);color:var(--on-ac);opacity:1}
+
+ /* ---------- Buscar: mesma tela, largura aproveitada ---------- */
+ body.dlay.msrch #msrch{display:flex;flex-direction:column;position:fixed;
+  left:var(--dnavw);right:0;top:0;bottom:0;z-index:65;background:var(--bg);
+  padding:34px 42px 40px}
+ body.dlay #msrch>*{width:min(920px,100%);margin-left:auto;margin-right:auto}
+ body.dlay #msrch h1{font-family:var(--disp);font-size:38px;margin:8px auto 4px;letter-spacing:-.02em}
+ body.dlay #msrch .msub{color:var(--mu);font-size:14.5px;margin:0 auto 16px}
+ body.dlay #msrch .mfield{display:flex;align-items:center;gap:10px;background:var(--sf);
+  border:1px solid transparent;border-radius:999px;padding:0 18px;height:56px;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:12px}
+ body.dlay #msrch .mfield svg{width:21px;height:21px;stroke:var(--mu);fill:none;
+  stroke-width:2.2;stroke-linecap:round;flex:none}
+ body.dlay #msrch .mfield input{border:0;outline:0;background:none;font-size:16.5px;
+  width:100%;color:var(--ink)}
+ body.dlay #msrch .mres{flex:1;overflow-y:auto;padding-bottom:8px}
+ body.dlay #msrch .mres .mc{display:block;width:100%;text-align:left;border:1px solid var(--bd);
+  background:var(--sf);border-radius:var(--mrad);padding:15px 16px;margin:0 0 10px;
+  color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer}
+ body.dlay #msrch .mres .mc b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.dlay #msrch .mres .mc p{margin:5px 0 0;color:var(--mu);font-size:14.5px;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ body.dlay #msrch .mres mark{background:var(--acs);color:var(--ac);border-radius:4px;padding:0 2px}
+ body.dlay #msrch .msec{font-size:12px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--mu);margin:16px 2px 10px}
+ body.dlay .mchips{display:flex;gap:8px;flex-wrap:wrap;padding:2px 0 6px}
+ body.dlay .mchip{flex:none;white-space:nowrap;border:1px solid transparent;background:var(--chip);
+  color:var(--mu);border-radius:999px;padding:10px 15px;font-size:13.5px;font-weight:600;
+  min-height:44px;cursor:pointer}
+ body.dlay .mchip.on{background:var(--ac);color:var(--on-ac)}
+
+ /* ---------- Biblioteca: mesma árvore, tags, ferramentas, calendário, lixeira ---------- */
+ body.dlay.mlib #mlib{display:flex;flex-direction:column;position:fixed;
+  left:var(--dnavw);right:0;top:0;bottom:0;z-index:65;background:var(--bg);
+  padding:34px 42px 40px}
+ body.dlay #mlib>*{width:min(920px,100%);margin-left:auto;margin-right:auto}
+ body.dlay #mlib h1{font-family:var(--disp);font-size:38px;margin:8px auto 4px;
+  letter-spacing:-.02em;color:var(--ink)}
+ body.dlay #mlib .msub{color:var(--mu);font-size:14.5px;margin:0 auto 16px}
+ body.dlay #mlib .mfield{display:flex;align-items:center;gap:10px;background:var(--sf);
+  border:1px solid transparent;border-radius:999px;padding:0 18px;height:56px;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:8px}
+ body.dlay #mlib .mfield svg{width:21px;height:21px;stroke:var(--mu);fill:none;
+  stroke-width:2.2;stroke-linecap:round;flex:none}
+ body.dlay #mlib .mfield input{border:0;outline:0;background:none;font-size:16.5px;
+  width:100%;color:var(--ink)}
+ body.dlay .mlib-scroll{flex:1;overflow-y:auto;padding-bottom:8px}
+ body.dlay #mlib .msec{font-size:12px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--mu);margin:20px 2px 10px}
+ body.dlay .mlib-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+  border:1px solid var(--bd);background:var(--sf);border-radius:var(--mrad);
+  padding:12px 14px;margin:0 0 9px;color:var(--ink);min-height:60px;
+  box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer}
+ body.dlay .mlib-ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--acs);
+  display:grid;place-items:center}
+ body.dlay .mlib-ic svg{width:22px;height:22px;stroke:var(--ac);fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+ body.dlay .mlib-tx{flex:1;min-width:0}
+ body.dlay .mlib-tx b{display:block;font-size:16.5px;font-weight:650;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+ body.dlay .mlib-tx small{display:block;color:var(--mu);font-size:13px;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.dlay .mlib-ct{flex:none;color:var(--mu);font-size:14px;font-weight:650}
+ body.dlay .mlib-ch{flex:none;color:var(--mu);font-size:20px;line-height:1}
+ body.dlay .mlib-new{display:flex;gap:8px;margin:2px 0 4px}
+ body.dlay .mlib-new input{flex:1;min-width:0;border:1px solid transparent;background:var(--sf);
+  border-radius:999px;padding:0 16px;height:50px;font-size:16px;color:var(--ink);outline:0}
+ body.dlay .mlib-new button{flex:none;border:0;background:var(--ac);color:var(--on-ac);
+  border-radius:999px;padding:0 20px;min-height:50px;font-weight:700;font-size:15px;cursor:pointer}
+ body.dlay .mlib-tags{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+ body.dlay .mlib-frow{display:flex;gap:8px;align-items:stretch;margin:0 0 9px}
+ body.dlay .mlib-frow .mlib-main{flex:1;min-width:0;margin:0}
+ body.dlay .mlib-fact{flex:none;width:48px;min-height:60px;border:1px solid var(--bd);
+  background:var(--sf);color:var(--mu);border-radius:var(--mrad);font-size:20px;
+  font-weight:800;letter-spacing:1px;box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer}
+ body.dlay .mlib-add{border-style:dashed}
+ body.dlay .mlib-cal{border:1px solid var(--bd);background:var(--sf);border-radius:var(--mrad);
+  padding:14px;margin:0 0 9px;box-shadow:0 2px 10px rgba(0,0,0,.05);max-width:430px}
+ body.dlay .mlib-chd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+ body.dlay .mlib-chd b{font-size:16px;text-transform:capitalize}
+ body.dlay .mlib-chd button{width:44px;height:44px;border:0;background:var(--chip);
+  color:var(--ink);border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+ body.dlay .mlib-cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+ body.dlay .mlib-cw{color:var(--mu);font-size:12px;font-weight:700;padding:4px 0;text-transform:uppercase}
+ body.dlay .mlib-cd{border:0;background:none;color:var(--ink);border-radius:50%;aspect-ratio:1;
+  min-height:40px;font-size:14.5px;position:relative;cursor:pointer}
+ body.dlay .mlib-cd.has{font-weight:800}
+ body.dlay .mlib-cd.has::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;
+  height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ac)}
+ body.dlay .mlib-cd.today{background:var(--ac);color:var(--on-ac)}
+ body.dlay .mlib-cd.today::after{background:var(--on-ac)}
+ body.dlay #mlib .mlib-fhead{display:flex;align-items:center;justify-content:space-between}
+ body.dlay .mlib-expandall{border:0;background:var(--chip);color:var(--mu);border-radius:999px;
+  padding:0 14px;min-height:44px;font-size:13px;font-weight:650;letter-spacing:0;
+  text-transform:none;cursor:pointer}
+ body.dlay .mlib-trow{margin-left:calc(var(--d,0)*26px);position:relative;align-items:center}
+ body.dlay .mlib-trow.child::before{content:"";position:absolute;left:-14px;top:-18px;bottom:-9px;
+  width:2px;background:var(--ln);border-radius:2px}
+ body.dlay .mlib-trow.child::after{content:"";position:absolute;left:-14px;top:50%;width:12px;
+  height:2px;background:var(--ln);border-radius:2px}
+ body.dlay .mlib-tog{flex:none;width:38px;height:38px;border-radius:50%;border:0;
+  background:var(--chip);color:var(--mu);display:grid;place-items:center;cursor:pointer;padding:0}
+ body.dlay .mlib-tog svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .22s}
+ body.dlay .mlib-tog.open svg{transform:rotate(90deg)}
+ body.dlay .mlib-tog.leaf{background:none;visibility:hidden}
+ body.dlay .mlib-trow .mlib-row{min-height:58px;gap:10px;padding:11px 12px}
+ body.dlay .mlib-trow.child .mlib-row{background:color-mix(in srgb,var(--sf) 82%,var(--bg));box-shadow:none}
+ body.dlay .mlib-trow .mlib-ic{width:38px;height:38px;border-radius:11px}
+ body.dlay .mlib-trow .mlib-fact{width:44px}
+ body.dlay .mlib-trow .mlib-tx b{font-size:15.5px}
+ #mlib-act{z-index:96}
+ #mlib-act .mdb{max-height:86dvh;overflow-y:auto}
+ .mlib-actpath{color:var(--mu);font-size:13.5px;margin:0 2px 12px;word-break:break-all}
+ .mlib-acts{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+ .mlib-acts button{border:0;background:var(--cd);color:var(--ink);border-radius:14px;
+  padding:0 16px;min-height:52px;text-align:left;font-size:15.5px;font-weight:600;cursor:pointer}
+ .mlib-acts button.dng{color:#d64545}
+ .mlib-actcols{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 14px;
+  color:var(--mu);font-size:13.5px;font-weight:650}
+ .mlib-sw{width:40px;height:40px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
+ .mlib-sw.on{border-color:var(--ink)}
+ .mlib-sw.none{background:var(--chip);color:var(--mu)}
+
+ /* ---------- Criar: mesma folha Nota/Áudio/Desenho/PDF ---------- */
+ body.dlay #mcreate{z-index:95}
+ body.dlay #mcreate .mdb{width:min(560px,calc(100vw - 48px))}
+ body.dlay #mcreate .create-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 2px 8px}
+ body.dlay #mcreate .create-opt{border:1px solid transparent;background:var(--cd);color:var(--ink);
+  border-radius:18px;padding:16px 14px;text-align:left;min-height:104px;cursor:pointer}
+ body.dlay #mcreate .create-opt svg{width:26px;height:26px;stroke:var(--ac);fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:10px}
+ body.dlay #mcreate .create-opt strong{display:block;font-size:15.5px;margin-bottom:3px}
+ body.dlay #mcreate .create-opt small{color:var(--mu);font-size:12.5px;line-height:1.35;display:block}
+
+ /* ---------- Ajustes iguais, sem tapar a navegação ---------- */
+ body.dlay .stmod{left:var(--dnavw);z-index:80;padding:24px;background:var(--bg)}
+ body.dlay[data-dview=foco] .stmod{left:0}
+
+ /* ---------- Notas / lista ---------- */
  body.dlay #lv{padding:38px 56px 60px;position:relative}
  body.dlay .lh h2{font:700 36px var(--disp,var(--ui))}
  body.dlay .gr{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
  body.dlay .cd{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:20px}
  body.dlay .cd b{font-size:17px}
- /* ---------- índice flutuante ---------- */
- #didx{position:absolute;right:26px;top:282px;width:292px;max-height:calc(100% - 312px);overflow:auto;
-  background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:18px;
-  box-shadow:0 24px 60px rgba(0,0,0,.28);z-index:30;display:none}
+
+ /* ---------- Folha: editor calmo igual ao mobile ---------- */
+ #dbar{display:none}
+ body.dlay[data-dview=folha] #dbar,body.dlay[data-dview=foco] #dbar{
+  display:flex;gap:10px;align-items:center;padding:16px 28px 4px;flex-wrap:wrap;
+  position:relative;z-index:6}
+ .dcrumb{color:var(--mu);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;max-width:46%}
+ .dcrumb b{color:var(--ink)}
+ .dtbtn{border:0;border-radius:999px;padding:10px 18px;background:var(--chip);
+  color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}
+ .dtbtn.on{background:var(--ac);color:var(--on-ac,#fff)}
+ #dcover{display:none}
+ body.dlay[data-dview=folha] #dcover,body.dlay[data-dview=foco] #dcover{
+  display:flex;align-items:center;height:54px;border-radius:16px;background:var(--acs);
+  margin:14px auto 4px;width:min(860px,calc(100% - 56px));padding:0 18px;
+  position:relative;z-index:1}
+ #dcover span{font:700 22px var(--disp,Georgia,serif);color:var(--ac);line-height:1}
+ body.dlay #cv{margin:14px auto 0;width:min(860px,calc(100% - 56px));border-radius:22px;
+  overflow:hidden;position:relative;z-index:1}
+ body.dlay #bar{border-bottom:0;padding:10px 28px 2px;width:min(916px,100%);
+  margin:0 auto;position:relative;z-index:1;flex-direction:column;align-items:stretch;gap:4px}
+ body.dlay #bar .tt{width:100%}
+ body.dlay #bar .grp{align-self:stretch;width:100%;display:flex;align-items:center;
+  gap:8px;flex-wrap:nowrap;margin-top:8px}
+ body.dlay #bar .grp>*{flex:none}
+ body.dlay #bar .grp .ib{display:inline-flex;align-items:center;justify-content:center;
+  width:auto;min-width:40px;height:40px;padding:0 12px;border-radius:999px;
+  background:var(--chip);color:var(--ink);font-weight:600;font-size:13.5px;white-space:nowrap}
+ body.dlay #bar .grp [data-pop="im"]::after{content:attr(title);margin-left:6px}
+ body.dlay #bar .grp #rc{padding:0 16px}
+ body.dlay #ti{font:700 31px/1.14 var(--disp,var(--ui));letter-spacing:-.01em;
+  resize:none;overflow:hidden}
+ html[data-mfont=nothing] body.dlay #ti{font-size:29px;font-weight:400;letter-spacing:.5px}
+ body.dlay #bar .sub{margin-top:6px}
+ #dprops{display:none}
+ body.dlay[data-dview=folha] #dprops,body.dlay[data-dview=foco] #dprops{
+  display:flex;gap:10px;flex-wrap:wrap;width:min(860px,calc(100% - 56px));
+  margin:12px auto 2px;position:relative;z-index:1}
+ .dtag{background:var(--chip);color:var(--mu);border-radius:999px;padding:7px 14px;
+  font-weight:600;font-size:13px;border:0}
+ .dtag b{color:var(--ac)}
+ body.dlay #pr{width:min(860px,calc(100% - 56px));margin:6px auto 0;position:relative;z-index:1}
+ body.dlay #ft{width:min(916px,100%);margin:8px auto 0;border-bottom:0;background:transparent;
+  position:relative;z-index:1;padding:6px 28px}
+ body.dlay #ew{position:relative;z-index:1;justify-content:center}
+ body.dlay #cmw{flex:none!important;width:min(916px,100%)!important;margin:0 auto!important}
+ body.dlay #ed{width:min(916px,100%);margin:0 auto}
+ body.dlay .cm-content{box-sizing:border-box}
+ body.dlay .cm-editor .cm-content{max-width:860px;margin:0 auto;padding-left:28px;padding-right:28px}
+ body.dlay #pv{padding-top:18px}
+ body.dlay #pv>*{max-width:860px}
+ body.dlay #tocb,body.dlay #blb,body.dlay #tdw{display:none!important}
+ body.dlay.didxopen #ft{padding-right:346px}
+ body.dlay #pv>h1.duph1{display:none}
+
+ /* ---------- índice ao lado ---------- */
+ #didx{position:absolute;right:26px;top:282px;width:292px;max-height:calc(100% - 312px);
+  overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:20px;
+  padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.28);z-index:30;display:none}
  body.dlay[data-dview=folha] #didx.open{display:block}
- #didx h3,.dfocuscol h3{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint,var(--mu));margin:16px 0 9px}
+ #didx h3,.dfocuscol h3{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--faint,var(--mu));margin:16px 0 9px}
  #didx h3:first-child{margin-top:0}
- #didx input,.dfocuscol input{width:100%;border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:10px 15px;font-size:13.5px;outline:none;margin-bottom:8px}
- .dlink{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;background:var(--chip);margin-bottom:8px;font-size:13.5px;cursor:pointer;border:0;color:var(--ink)}
- .dlink small{display:block;color:var(--mu);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #didx input,.dfocuscol input{width:100%;border:0;background:var(--chip);color:var(--ink);
+  border-radius:999px;padding:10px 15px;font-size:13.5px;outline:none;margin-bottom:8px}
+ .dlink{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;
+  background:var(--chip);margin-bottom:8px;font-size:13.5px;cursor:pointer;border:0;color:var(--ink)}
+ .dlink small{display:block;color:var(--mu);margin-top:2px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
  .dlink:hover{outline:1px solid var(--ac)}
  .dlink.lv2{margin-left:14px;width:calc(100% - 14px)}
  .dlink.lv3{margin-left:28px;width:calc(100% - 28px)}
- /* ---------- modo foco ---------- */
+ .dempty{color:var(--mu);font-size:14.5px}
+
+ /* ---------- modo foco mantido: coluna do índice, sem duplicar botão ---------- */
  .dfocuscol{display:none}
- body.dlay[data-dview=foco] #app{grid-template-columns:284px minmax(0,1fr)}
- body.dlay[data-dview=foco] #sb{display:none}
- body.dlay[data-dview=foco] .dfocuscol{display:block;grid-column:1;grid-row:1;
-  padding:26px 22px;border-right:1px solid var(--ln);background:var(--sf);overflow:auto}
- body.dlay[data-dview=foco] #mn{grid-column:2;grid-row:1}
+ body.dlay[data-dview=foco] .dfocuscol{display:block;position:fixed;left:0;top:0;bottom:0;
+  width:284px;z-index:70;padding:26px 22px;border-right:1px solid var(--ln);
+  background:var(--sf);overflow:auto}
  body.dlay[data-dview=foco] #bar,body.dlay[data-dview=foco] #ft{width:min(776px,100%)}
- body.dlay[data-dview=foco] #dprops,body.dlay[data-dview=foco] #dcover,body.dlay[data-dview=foco] #pr{width:min(720px,calc(100% - 56px))}
+ body.dlay[data-dview=foco] #dprops,body.dlay[data-dview=foco] #dcover,
+ body.dlay[data-dview=foco] #pr{width:min(720px,calc(100% - 56px))}
  body.dlay[data-dview=foco] #pv>*{max-width:720px}
  body.dlay[data-dview=foco] .cm-editor .cm-content{max-width:720px}
- .dfocuscol .dnote{color:var(--mu);font-size:13px;line-height:1.55;margin:0 0 6px}
- /* status discreto embaixo */
- #dstatus{display:none}
- body.dlay #dstatus{display:flex;gap:18px;padding:9px 22px;background:var(--sf);border-top:1px solid var(--ln);
-  color:var(--mu);font-size:12.5px;grid-column:1/-1}
- body.dlay #app{grid-template-rows:minmax(0,1fr) auto}
- body.dlay #sb,body.dlay #mn,body.dlay .dfocuscol{grid-row:1}
-}
-@media(min-width:761px){
- body.dlay #tabs{display:none!important}
- body.dlay #bar{flex-direction:column;align-items:stretch;gap:4px}
- body.dlay #bar .tt{width:100%}
- body.dlay #bar .grp{align-self:stretch;width:100%;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:8px}
- body.dlay #bar .grp>*{flex:none}
- body.dlay #bar .grp .ib{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:40px;height:40px;padding:0 12px;border-radius:999px;background:var(--chip);color:var(--ink);font-weight:600;font-size:13.5px;white-space:nowrap}
- body.dlay #bar .grp [data-pop="im"]::after{content:attr(title);margin-left:6px}
- body.dlay #bar .grp #rc{padding:0 16px}
- body.dlay #ew{justify-content:center}
- body.dlay #cmw{width:min(916px,100%);margin:0 auto}
- body.dlay .cm-editor .cm-content{padding-left:28px;padding-right:28px}
- body.dlay #ed{width:min(916px,100%);margin:0 auto}
-}
-@media(min-width:761px){
- body.dlay #cmw{flex:none!important;width:min(916px,100%)!important;margin:0 auto!important}
  body.dlay[data-dview=foco] #cmw{width:min(776px,100%)!important}
- body.dlay .cm-content{box-sizing:border-box}
+ .dfocuscol .dnote{color:var(--mu);font-size:13px;line-height:1.55;margin:0 0 6px}
 }
-@media(min-width:761px){
- /* limpeza de legado no desktop: duplicados do editor antigo saem.
-    Sumário antigo duplica o índice flutuante; backlinks duplicam as
-    notas ligadas do índice; botão Tarefa duplica as tarefas da Mesa. */
- body.dlay #tocb,body.dlay #blb,body.dlay #tdw{display:none!important}
- /* com o índice aberto, os controlos do topo não ficam por baixo dele */
- body.dlay.didxopen #ft{padding-right:346px}
- /* título do corpo igual ao título da nota não repete na leitura */
- body.dlay #pv>h1.duph1{display:none}
-}
-@media(min-width:761px){.dbell{margin-left:auto;flex:none;border:0;background:var(--chip);color:var(--mu);border-radius:999px;width:36px;height:36px;cursor:pointer;opacity:.8;font-size:15px}
-.dbell.on{background:var(--ac);color:var(--on-ac,#fff);opacity:1}}
-@media(min-width:761px){.dnewtask{float:right;border:0;background:var(--acs);color:var(--ac);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}}
-
 @media(min-width:761px) and (max-width:1100px){
+ body.dlay{--dnavw:248px}
+ body.dlay[data-dview=foco] #mn{margin-left:248px}
+ body.dlay[data-dview=foco] .dfocuscol{width:248px}
  body.dlay #bar .grp{gap:6px}
  body.dlay #bar .grp .ib{min-width:36px;height:38px;padding:0 9px}
  body.dlay #bar .grp #rc{padding:0 12px}
+ body.dlay #mhome,body.dlay.msrch #msrch,body.dlay.mlib #mlib{padding:28px 30px 44px}
+ body.dlay #lv{padding:30px 34px 50px}
 }
 @media(min-width:761px) and (max-width:900px){
  body.dlay #bar .grp [data-pop="im"]::after{content:none}
@@ -1880,27 +2048,27 @@ html[data-mtheme=ink][data-mmode=dark][data-inkred="1"]{--acs:#2a1214}
 html[data-mtheme=ink][data-inkgrain="1"][data-mmode=dark] body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.028;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* dot-matrix onde o olho bate de relance */
-html[data-mtheme=ink][data-inkdot="1"] :is(.mhome-h,.mhome-date,#msrch h1,#mlib-t,.dhero,.dbrand,.lh h2,.dsect,#ti,.mmesa-sub,.mmesa-when,.mmesa-due,.ddue,.dnav .n,.dcal .days button,.dcal h4,.mlv .mf,.msec,.dsec,.brand){
+html[data-mtheme=ink][data-inkdot="1"] :is(.mhome-h,.mhome-date,#msrch h1,#mlib-t,.navbrand b,.lh h2,#ti,.mmesa-sub,.mmesa-when,.mmesa-due,.mlv .mf,.msec,.brand){
  font-family:'DotGothic16',monospace;font-weight:400;letter-spacing:1px}
-html[data-mtheme=ink][data-inkdot="1"] :is(.mhome-h,.dhero,#msrch h1,#mlib-t,.lh h2){text-transform:uppercase;line-height:1.18}
+html[data-mtheme=ink][data-inkdot="1"] :is(.mhome-h,#msrch h1,#mlib-t,.lh h2){text-transform:uppercase;line-height:1.18}
 html[data-mtheme=ink][data-inkdot="1"] .mhome-date{text-transform:uppercase;letter-spacing:2px;font-size:12px;color:var(--faint)}
 html[data-mtheme=ink][data-inkdot="1"] body.dlay #ti{font-weight:400}
 
 /* recado em fonte normal, sublinhado reto (manuscrita removida 24/12) */
 .ink-hand{display:none}
 html[data-mtheme=ink] .ink-hand{display:block;font-family:var(--ui);font-size:15px;color:var(--mu);margin:2px 4px 14px}
-html[data-mtheme=ink] .mhome-h,html[data-mtheme=ink] .dhero{
+html[data-mtheme=ink] .mhome-h{
  text-decoration:underline;text-decoration-style:solid;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:color-mix(in srgb,var(--ink) 55%,transparent)}
 
 /* bordas menos marcadas, separação por tom e espaço, cantos retos */
-html[data-mtheme=ink] :is(.mlv .mc,.mmesa-card,#msrch .mres .mc,.mhome-quick input,.dcard,.dtgroup,body.dlay .cd,#didx,.dcal){
+html[data-mtheme=ink] :is(.mlv .mc,.mmesa-card,#msrch .mres .mc,.mhome-quick input,body.dlay .cd,#didx){
  border-color:transparent!important;box-shadow:none!important;border-radius:14px}
 html[data-mtheme=ink] :is(.mmesa-ev,.mmesa-task){border-color:transparent}
 html[data-mtheme=ink] body.dlay #sb{border-right-color:transparent}
 html[data-mtheme=ink] .dkids{border-left-color:color-mix(in srgb,var(--ink) 14%,transparent)}
 html[data-mtheme=ink] .stbox :is(.str,nav>button){border-color:transparent!important}
-html[data-mtheme=ink] :is(.mchip,.mtag,.mseg button,.dquick button,.dtbtn,.dtag,.dlink){border-radius:9px}
-html[data-mtheme=ink] :is(.mmesa-due,.ddue,.mmesa-more,.dmore){border-radius:8px}
+html[data-mtheme=ink] :is(.mchip,.mtag,.mseg button,.dtbtn,.dtag,.dlink){border-radius:9px}
+html[data-mtheme=ink] :is(.mmesa-due,.mmesa-more){border-radius:8px}
 html[data-mtheme=ink] :is(.mmesa-box,.dbox){border-radius:6px;border-color:color-mix(in srgb,var(--ink) 55%,transparent)}
 html[data-mtheme=ink] .mbell,html[data-mtheme=ink] .dbell{border-radius:10px}
 html[data-mtheme=ink] .mbell.on,html[data-mtheme=ink] .dbell.on{background:var(--ink);color:var(--bg)}
@@ -1921,21 +2089,14 @@ html[data-mtheme=ink] .mbell.on,html[data-mtheme=ink] .dbell.on{background:var(-
  html[data-mtheme=ink] .mlv .thumb::after{width:1px;background:var(--ink);opacity:.42}
 }
 @media(min-width:761px){
- html[data-mtheme=ink] .dthumb{border-radius:10px;background:repeating-linear-gradient(var(--cd) 0 15px,color-mix(in srgb,var(--ink) 5%,transparent) 15px 16px)}
- html[data-mtheme=ink] .dthumb::before{width:1px;background:var(--ink);opacity:.42}
  html[data-mtheme=ink] body.dlay #dcover{border-radius:14px;background:var(--sf)}
  html[data-mtheme=ink] #dcover span{color:var(--ink)}
- html[data-mtheme=ink] .dsearch,html[data-mtheme=ink] #didx input,html[data-mtheme=ink] .dfocuscol input{border-radius:12px}
- html[data-mtheme=ink] .dnav{border-radius:10px}
- html[data-mtheme=ink] .dnav.on{background:var(--ink);color:var(--bg)}
- html[data-mtheme=ink] .dcal .days .today{background:var(--ink);color:var(--bg)}
  html[data-mtheme=ink] body.dlay .dfocuscol{border-right-color:transparent}
- html[data-mtheme=ink] body.dlay #dstatus{border-top-color:transparent}
 }
 
 html[data-mtheme=ink] .mseg button.on{color:var(--bg)!important}
 html[data-mtheme=ink] .mchip.on{color:var(--bg)}
-html[data-mtheme=ink] :is(.dquick button:first-child,.mhome-quick button,.mempty button,.dcal .days .today){color:var(--bg)!important}
+html[data-mtheme=ink] :is(.mhome-quick button,.mempty button){color:var(--bg)!important}
 
 /* >>> web/styles/09-fonts-and-glass.css */
 /* ===== Fontes embutidas + vidro corrigido (protótipo aprovado 24/12/2026) =====
@@ -1957,10 +2118,10 @@ html[data-mfont=mono]{--font-sel:'JetBrains Mono',ui-monospace,monospace}
 html[data-mfont=nunito]{--font-sel:'Nunito',system-ui,sans-serif}
 html[data-mfont][data-mtheme]{--disp:var(--font-sel)}
 html[data-mfont][data-mfontall="1"]{--ui:var(--font-sel);--edf:var(--font-sel)}
-html[data-mfont] :is(h1,h2,h3,.mhome-h,.mmesa-sub,.msec,.dsec,.dsect,#ti,.brand,.lh h2,.dhero,.dbrand,#msrch h1,#mlib-t,.stbox h2,.stbox h3,.stcap){font-family:var(--disp)}
+html[data-mfont] :is(h1,h2,h3,.mhome-h,.mmesa-sub,.msec,#ti,.brand,.lh h2,.navbrand b,#msrch h1,#mlib-t,.stbox h2,.stbox h3,.stcap){font-family:var(--disp)}
 /* fonte escolhida vence o dot-matrix automático do Ink */
-html[data-mfont]:not([data-mfont=nothing]) :is(.mhome-h,.mhome-date,#msrch h1,#mlib-t,.dhero,.dbrand,.lh h2,.dsect,#ti,.mmesa-sub,.mmesa-when,.mmesa-due,.ddue,.dnav .n,.dcal .days button,.dcal h4,.mlv .mf,.msec,.dsec,.brand){font-family:var(--disp)!important;letter-spacing:inherit;text-transform:none}
-html[data-mfont=nothing] :is(.mhome-h,#msrch h1,#mlib-t,.dhero,.lh h2,.stbox h2){text-transform:uppercase;font-weight:400;letter-spacing:1px}
+html[data-mfont]:not([data-mfont=nothing]) :is(.mhome-h,.mhome-date,#msrch h1,#mlib-t,.navbrand b,.lh h2,#ti,.mmesa-sub,.mmesa-when,.mmesa-due,.mlv .mf,.msec,.brand){font-family:var(--disp)!important;letter-spacing:inherit;text-transform:none}
+html[data-mfont=nothing] :is(.mhome-h,#msrch h1,#mlib-t,.lh h2,.stbox h2){text-transform:uppercase;font-weight:400;letter-spacing:1px}
 /* Ajustes na mesma fonte do resto, sem tela com outra cara */
 .stbox,.stbox :is(button,input,select,textarea){font-family:var(--ui)}
 body,input,button,select,textarea{font-family:var(--ui)}
@@ -2000,11 +2161,9 @@ html[data-mglassfb="1"][data-mmode=light][data-mglass=liquid]{--glass-bg:rgba(25
 .seg button.on,.dt button.on,.ctl button.on{background:var(--ac);color:var(--on-ac)}
 .seg.themes button.on{background:var(--sf);color:var(--ink)}
 #ft button.fon,.mseg button.on,.mchip.on,
-.dtbtn.on,.dbell.on,.mbell.on,.dquick button:first-child,
-.dcal .days .today,.mlib-cd.today,.mmesa-due.today{background:var(--ac);color:var(--on-ac)}
+.dtbtn.on,.dbell.on,.mbell.on:first-child,
+.mlib-cd.today,.mmesa-due.today{background:var(--ac);color:var(--on-ac)}
 #ft button.fon svg{stroke:currentColor}
-.dnav.on{background:var(--acs);color:var(--ac)}
-html[data-mtheme=ink] .dnav.on{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body data-m="view" data-v="n">
@@ -2022,7 +2181,7 @@ html[data-mtheme=ink] .dnav.on{background:var(--ink);color:var(--bg)}
  <button id="qn" class="qn">Nota rápida de hoje</button>
  <div class="it" id="trk" style="margin-top:8px"><span>Lixeira</span><small id="trc"></small></div>
 </aside>
-<button id="lvm" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav id="tbr" aria-label="Navegação principal"><span class="nav-ind" id="nav-ind"></span><button class="navbtn" data-nav="mesa"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg><span class="mnavlab">Mesa</span></button><button class="navbtn on" data-nav="notas"><svg viewBox="0 0 24 24"><path d="M6 3.5h9L19 7v13.5H6Z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span class="mnavlab">Notas</span></button><button class="navbtn" data-nav="buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="mnavlab">Buscar</span></button><button class="navbtn" data-nav="biblioteca"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="mnavlab">Biblioteca</span></button><button class="navbtn" data-nav="ajustes"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg><span class="mnavlab">Ajustes</span></button><button id="mcreate-btn" aria-label="Nova nota. Segurar para mais opções" title="Toque: nova nota · Segurar: mais opções"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav><button id="fab" aria-label="Nova nota" hidden>+</button>
+<button id="lvm" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav id="tbr" aria-label="Navegação principal"><div class="navbrand"><b><span>§</span> marginália</b><small id="navbrand-sub"></small></div><span class="nav-ind" id="nav-ind"></span><button class="navbtn" data-nav="mesa"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg><span class="mnavlab">Mesa</span></button><button class="navbtn on" data-nav="notas"><svg viewBox="0 0 24 24"><path d="M6 3.5h9L19 7v13.5H6Z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span class="mnavlab">Notas</span></button><button class="navbtn" data-nav="buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="mnavlab">Buscar</span></button><button class="navbtn" data-nav="biblioteca"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="mnavlab">Biblioteca</span></button><button class="navbtn" data-nav="ajustes"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg><span class="mnavlab">Ajustes</span></button><button id="mcreate-btn" aria-label="Nova nota. Segurar para mais opções" title="Toque: nova nota · Segurar: mais opções"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav><button id="fab" aria-label="Nova nota" hidden>+</button>
 <section id="mhome" aria-label="Mesa"></section>
 <section id="msrch" aria-label="Buscar"><h1>Buscar</h1><p class="msub">Em títulos, texto, tags e pastas</p><label class="mfield"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mq" type="search" placeholder="Buscar nas suas notas" autocomplete="off"></label><div class="mchips" id="mqchips"></div><div class="mres" id="mres"></div></section>
 <section id="mlib" aria-label="Biblioteca"><h1 id="mlib-t">Biblioteca</h1><p class="msub" id="mlib-sub">Pastas, tags e coleções num lugar só</p><label class="mfield"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mlib-q" type="search" placeholder="Buscar pastas e tags" autocomplete="off"></label><div class="mlib-scroll" id="mlib-body"></div></section>
@@ -7678,9 +7837,10 @@ boot();
 })();
 
 /* >>> web/js/14-mobile-redesign.js */
-/* Redesign mobile aprovado (22/12/2026): navegação inferior única com
-   indicador arrastável, criar com toque longo, busca própria, Biblioteca
-   como tela, temas em 4 famílias x claro/escuro e vidro em 3 modos.
+/* Navegação e telas partilhadas mobile/desktop (paridade aprovada):
+   Mesa, Notas, Buscar, Biblioteca e Ajustes são os mesmos nos dois;
+   no telemóvel em barra inferior, no desktop em coluna larga. Criar com
+   toque/toque longo, temas em 5 famílias x claro/escuro e vidro em 3 modos.
    Persistência: campos mtheme/mmode/mglass dentro de UI (ln:ui), junto
    das preferências antigas, que não são apagadas. */
 (function(){
@@ -7753,6 +7913,13 @@ boot();
   if(ls)ls.textContent=T('Pastas, tags e coleções num lugar só','Folders, tags and collections in one place');
   if(lq)lq.placeholder=T('Buscar pastas e tags','Search folders and tags');
   const sh=$q('#msrch h1'),ss=$q('#msrch .msub'),mqEl=$q('#mq');
+  const bs=$q('#navbrand-sub');
+  if(bs&&typeof S!=='undefined'&&S.notes)bs.textContent=S.notes.length+' '+
+   T('notas, guardadas neste aparelho','notes, stored on this device');
+  const cb=$q('#mcreate-btn');
+  if(cb){cb.dataset.label=T('Criar','Create');
+   cb.title=T('Clique: nova nota · Segurar ou botão direito: mais opções',
+    'Click: new note · Hold or right-click: more options')}
   if(sh)sh.textContent=labs.buscar;
   if(ss)ss.textContent=T('Em títulos, texto, tags e pastas','In titles, text, tags and folders');
   if(mqEl)mqEl.placeholder=T('Buscar nas suas notas','Search your notes');
@@ -7799,10 +7966,10 @@ boot();
     T('Sistema segue o claro/escuro do aparelho.','System follows the device light/dark setting.'),
     seg('mmode',UI.mmode,[['system',T('Sistema','System')],['light',T('Claro','Light')],
      ['dark',T('Escuro','Dark')]]))+
-   (mobile()?stRow(T('Vidro das barras','Bar glass'),
+   stRow(T('Vidro das barras','Bar glass'),
     T('Só nas barras flutuantes e folhas, para não custar fluidez. Frostglass é o padrão calmo; Liquid Glass é o transparente forte, tipo Apple/Honor.',
       'Only on floating bars and sheets, so it never costs fluidity. Frostglass is the calm default; Liquid Glass is the strong transparent one, like Apple/Honor.'),
-    seg('mglass',UI.mglass,[['normal',T('Normal','Normal')],['liquid','Liquid Glass'],['frost','Frostglass']])):'');
+    seg('mglass',UI.mglass,[['normal',T('Normal','Normal')],['liquid','Liquid Glass'],['frost','Frostglass']]));
   h=h.replace(/<h2>[\s\S]*?<\/h2>/,m=>m+rows);
   const dom=document.createElement('div');dom.innerHTML=h;
   /* rótulos restantes no idioma escolhido */
@@ -7835,14 +8002,17 @@ boot();
  function moveInd(){
   if(!tb||!ind)return;
   const b=tb.querySelector('.navbtn.on')||navBtns()[0];if(!b)return;
-  ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px';
+  if(innerWidth>760){ind.style.left='';ind.style.width='';
+   ind.style.top=b.offsetTop+'px';ind.style.height=b.offsetHeight+'px'}
+  else{ind.style.top='';ind.style.height='';
+   ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}
  }
  function reflect(name){
   curNav=name;
   navBtns().forEach(b=>{const on=b.dataset.nav===name;
    b.classList.toggle('on',on);
    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  requestAnimationFrame(moveInd);setTimeout(moveInd,60);
+  localizeChrome();requestAnimationFrame(moveInd);setTimeout(moveInd,60);
  }
  function closeSettings(){const m=$q('#stm');if(m)m.hidden=true;B.classList.remove('mset')}
  function clearScreens(){B.classList.remove('msrch','mlib','mhome')}
@@ -7851,13 +8021,12 @@ boot();
  function saveLast(){
   if(!window.__startApplied)return;
   try{localStorage.setItem('ln:last',JSON.stringify(
-   {nav:innerWidth>760?(B.dataset.dview==='mesa'?'mesa':'notas'):curNav,
+   {nav:curNav,
     view:typeof view!=='undefined'?view:{t:'all'},
     curId:typeof curId!=='undefined'?curId:null}))}catch(e){}
  }
  window.__saveLast=saveLast;
  function activate(name){
-  if(!mobile())return;
   if(name!=='ajustes')B.classList.remove('mfoc','mfmt');
   if(name==='mesa'){clearScreens();closeSettings();
    /* Mesa é tela principal: por baixo fica a lista, não o editor do boot,
@@ -7880,6 +8049,7 @@ boot();
    stOpen('apar');watchSettings()}
   saveLast();
  }
+ window.__activateNav=activate;
  /* clique (teclado/leitor de tela) e arrastar o indicador (toque) */
  let suppressClickUntil=0;
  tb.addEventListener('click',e=>{
@@ -7889,31 +8059,36 @@ boot();
   activate(b.dataset.nav);
  },true);
  (function(){
-  let pid=null,startX=0,moved=false,pressed=null;
-  const nearest=x=>{let best=null,bd=1e9;
-   navBtns().forEach(b=>{const r=b.getBoundingClientRect(),c=r.left+r.width/2,d=Math.abs(x-c);
+  let pid=null,startX=0,startY=0,moved=false,pressed=null;
+  const nearest=(x,y)=>{let best=null,bd=1e9;
+   navBtns().forEach(b=>{const r=b.getBoundingClientRect();
+    const d=innerWidth>760?Math.abs(y-(r.top+r.height/2)):Math.abs(x-(r.left+r.width/2));
     if(d<bd){bd=d;best=b}});return best};
   tb.addEventListener('pointerdown',e=>{
    const b=e.target.closest('.navbtn');if(!b||e.button>0)return;
-   pid=e.pointerId;startX=e.clientX;moved=false;pressed=b;
+   pid=e.pointerId;startX=e.clientX;startY=e.clientY;moved=false;pressed=b;
    try{tb.setPointerCapture(pid)}catch(_){}});
   tb.addEventListener('pointermove',e=>{
    if(pid!==e.pointerId)return;
-   if(Math.abs(e.clientX-startX)>7)moved=true;
+   if(Math.hypot(e.clientX-startX,e.clientY-startY)>7)moved=true;
    if(!moved)return;
    tb.classList.add('dragging');
-   const near=nearest(e.clientX);if(!near)return;
+   const near=nearest(e.clientX,e.clientY);if(!near)return;
    navBtns().forEach(b=>b.classList.toggle('on',b===near));
-   const tr=tb.getBoundingClientRect(),w=near.offsetWidth;
-   const last=navBtns()[navBtns().length-1];
-   const maxLeft=last.offsetLeft+last.offsetWidth-w;
-   ind.style.width=w+'px';
-   ind.style.left=Math.max(6,Math.min(maxLeft,e.clientX-tr.left-w/2))+'px';
+   const tr=tb.getBoundingClientRect(),last=navBtns()[navBtns().length-1];
+   if(innerWidth>760){const h=near.offsetHeight;
+    const maxTop=last.offsetTop+last.offsetHeight-h;
+    ind.style.height=h+'px';
+    ind.style.top=Math.max(near.offsetTop,Math.min(maxTop,e.clientY-tr.top-h/2))+'px'}
+   else{const w=near.offsetWidth;
+    const maxLeft=last.offsetLeft+last.offsetWidth-w;
+    ind.style.width=w+'px';
+    ind.style.left=Math.max(6,Math.min(maxLeft,e.clientX-tr.left-w/2))+'px'}
   });
   const end=e=>{
    if(pid!==e.pointerId)return;pid=null;tb.classList.remove('dragging');
    suppressClickUntil=Date.now()+350;
-   const target=moved?nearest(e.clientX):pressed;
+   const target=moved?nearest(e.clientX,e.clientY):pressed;
    moved=false;pressed=null;
    if(target)activate(target.dataset.nav);else reflect(curNav);
   };
@@ -7942,9 +8117,7 @@ boot();
  const _go=go;
  go=function(v){const r=_go.apply(this,arguments);
   if(v&&['all','f','s','q','d','tr'].includes(v.t))lastList=v;
-  if(mobile()){B.classList.remove('mlib','mhome');
-   if(v&&v.t==='n'){B.classList.remove('msrch');reflect('notas')}
-   else if(curNav==='biblioteca')reflect('notas')}
+  clearScreens();closeSettings();reflect('notas');
   saveLast();
   setTimeout(moveInd,30);return r};
  const mtb=$q('#mtb');
@@ -7968,15 +8141,15 @@ boot();
  }
  const _stOpen=stOpen;
  stOpen=function(){const r=_stOpen.apply(this,arguments);
-  if(mobile()){if(curNav!=='ajustes')navBeforeSettings=curNav;
-   B.classList.add('mset');reflect('ajustes');watchSettings()}
+  if(curNav!=='ajustes')navBeforeSettings=curNav;
+  clearScreens();B.classList.add('mset');reflect('ajustes');watchSettings();
   return r};
 
  /* ---------- criar: toque rápido e toque longo ---------- */
  const createBtn=$q('#mcreate-btn'),createSheet=$q('#mcreate');
  function folderNow(){return view&&view.t==='f'?view.f:undefined}
  function startCreate(kind){
-  clearScreens();closeSettings();
+  clearScreens();closeSettings();reflect('notas');
   if(kind==='pdf'){
    if(typeof pdfImport==='function'){pdfImport();return}
    newNote(folderNow());setTimeout(()=>{const a=$q('#at');if(a)a.click()},350);return}
@@ -8002,7 +8175,8 @@ boot();
    if(Date.now()-downAt>=500)return;
    startCreate('nota');
   },true);
-  createBtn.addEventListener('contextmenu',e=>e.preventDefault());
+  createBtn.addEventListener('contextmenu',e=>{e.preventDefault();
+   if(innerWidth>760&&createSheet)createSheet.hidden=false});
  }
  if(createSheet)createSheet.addEventListener('click',e=>{
   if(e.target===createSheet||e.target.closest('[data-mcx]')){createSheet.hidden=true;return}
@@ -8373,6 +8547,7 @@ boot();
     T('Nenhuma pasta ou tag com esse nome.','No folder or tag with that name.')+'</div>';
   libBody.innerHTML=h;
  }
+ window.__renderLibrary=renderLibrary;window.__renderSearch=renderSearch;
  if(libQ)libQ.addEventListener('input',renderLibrary);
  if(libBody)libBody.addEventListener('click',e=>{
   const leave=()=>{B.classList.remove('mlib');reflect('notas')};
@@ -8579,7 +8754,6 @@ boot();
  }
  let mesaSig='';
  function renderMesaHome(){
-  if(!mobile())return;
   const home=$q('#mhome');if(!home)return;
   const html=mesaHTML();
   if(mesaSig===html&&home.innerHTML)return;
@@ -8632,13 +8806,12 @@ boot();
     passar por cima da Mesa. Por isso espera-se o boot assentar
     (notas carregadas e data-v definido) e só então se navega. */
  function applyStart(){
-  if(!mobile())return;
   const sp=UI.startPage;
   if(sp==='notas'||sp==='biblioteca'){activate(sp);return}
   if(sp==='last'){
    let last=null;try{last=JSON.parse(localStorage.getItem('ln:last')||'null')}catch(e){}
    if(last){
-    if(last.nav==='mesa'||last.nav==='biblioteca'||last.nav==='buscar'){
+    if(['mesa','biblioteca','buscar','ajustes'].includes(last.nav)){
      activate(last.nav);return}
     const v=last.view||{};
     if(v.t==='n'&&last.curId&&S.notes.some(n=>n.id===last.curId)){
@@ -8650,15 +8823,15 @@ boot();
   activate('mesa');
  }
  applyUI();
- reflect(mobile()?(UI.startPage==='notas'?'notas'
-   :UI.startPage==='biblioteca'?'biblioteca':'mesa'):'notas');
+ reflect(UI.startPage==='notas'?'notas'
+   :UI.startPage==='biblioteca'?'biblioteca':'mesa');
  let startTries=0;
  const startWait=setInterval(()=>{
   startTries++;
   const booted=typeof S!=='undefined'&&S.notes&&S.notes.length&&B.dataset.v;
   if(booted||startTries>100){
    clearInterval(startWait);
-   if(mobile())applyStart();
+   applyStart();
    window.__startApplied=true;saveLast();moveInd();
   }
  },100);
@@ -8915,59 +9088,34 @@ try{
 })();
 
 /* >>> web/js/16-desktop-redesign.js */
-/* Redesign desktop/Windows aprovado (22/12/2026): Mesa como tela
-   inicial, Folha ao abrir nota, sidebar com árvore/ferramentas/
-   calendário, índice em cartão flutuante pesquisável, modo foco.
-   Só acima de 760px (body.dlay); o mobile aprovado não é tocado.
-   Reusa editor, criação, ferramentas e telas existentes. */
+/* Desktop igual ao mobile (paridade aprovada 24/12/2026).
+   Navegação, Mesa, Buscar, Biblioteca, Criar e Ajustes vivem em
+   14-mobile-redesign.js e são partilhados; no desktop só muda a
+   geometria (coluna larga em 07-desktop-redesign.css).
+   Aqui fica apenas o aproveitamento da largura: Folha da nota,
+   índice pesquisável ao lado e modo foco (mantido a pedido do Rafa).
+   Sem sidebar própria, sem Mesa duplicada, sem modos antigos. */
 (function(){
- const B=document.body,R=document.documentElement;
+ const B=document.body;
  const $q=s=>document.querySelector(s);
  const desk=()=>innerWidth>760;
  const en=()=>typeof UI!=='undefined'&&UI.lang==='en';
  const T=(pt,enTxt)=>en()?enTxt:pt;
  const loc=()=>en()?'en-US':'pt-BR';
- let dview='mesa',idxOpen=true,tasksAll=false,calOff=0,calSel='';
+ let dview='lista',idxOpen=true;
  try{idxOpen=localStorage.getItem('ln:didx')!=='0'}catch(e){}
- const collapsed=new Set();
- try{(JSON.parse(localStorage.getItem('ln:dcollapsed')||'[]')).forEach(f=>collapsed.add(f))}catch(e){}
- const saveCollapsed=()=>{try{localStorage.setItem('ln:dcollapsed',JSON.stringify([...collapsed]))}catch(e){}};
- const FOLDER_COLORS=['#e0655a','#5a8fe0','#9a6ee0','#e05a8f','#8a8f98','#3f9e7a','#d98a3c'];
- const folderColor=f=>{let h=0;for(const c of f)h=(h*31+c.charCodeAt(0))>>>0;return FOLDER_COLORS[h%FOLDER_COLORS.length]};
- const openTasksOf=n=>{const out=[];String(n.body||'').split('\n').forEach((l,i)=>{
-   const m=l.match(/^\s*[-*]\s\[ \]\s*(.+)$/);if(!m)return;
-   const dm=m[1].match(/(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/);
-   const txt=(typeof plain==='function'?plain(m[1]):m[1])
-     .replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'').replace(/🔔\s*$/,'').replace(/\s+/g,' ').trim();
-   out.push({n,i,txt,date:dm?dm[1]:'',time:dm?(dm[2]||''):''})});return out};
- const validDate=iso=>{const d=new Date(iso+'T12:00:00');
-   return !isNaN(d)&&d.toISOString().slice(0,10)===iso};
- /* Próximas tarefas da Mesa: só checklist aberto COM data válida.
-    Bullet comum e checklist sem data não são próxima tarefa. */
- const datedTasksOf=n=>openTasksOf(n).filter(t=>t.date&&validDate(t.date));
- const eventsOf=()=>{const out=[];
-   S.notes.forEach(n=>String(n.body||'').split('\n').forEach((l,i)=>{
-     const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
-     if(m)out.push({n,i,date:m[1],time:m[2]||'',end:m[3]||'',
-       txt:(typeof plain==='function'?plain(m[4]):m[4]).replace(/🔔\s*$/,'').trim()})}));
-   return out.sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1)};
- const fmtDateBR=iso=>{const d=new Date(iso+'T12:00:00');
-   return isNaN(d)?iso:d.toLocaleDateString(loc(),{day:'numeric',month:'short'})};
- const taskCounts=n=>{const L=String(n.body||'').split('\n');
-   const done=L.filter(l=>/^\s*[-*]\s\[[xX]\]/.test(l)).length;
-   const open=L.filter(l=>/^\s*[-*]\s\[ \]/.test(l)).length;return{done,total:done+open}};
  const relDate=n=>{const d=new Date(n.updated||n.created),t=new Date();
    const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());
    const diff=Math.round((day(t)-day(d))/864e5);
    if(diff<=0)return T('hoje','today');if(diff===1)return T('ontem','yesterday');
    return d.toLocaleDateString(loc(),{day:'numeric',month:'short'})};
+ const taskCounts=n=>{const L=String(n.body||'').split('\n');
+   const done=L.filter(l=>/^\s*[-*]\s\[[xX]\]/.test(l)).length;
+   const open=L.filter(l=>/^\s*[-*]\s\[ \]/.test(l)).length;return{done,total:done+open}};
 
- /* ---------- estrutura injetada ---------- */
- const sb=$q('#sb'),mn=$q('#mn'),app=$q('#app');
- if(!sb||!mn||!app)return;
- const dsb=document.createElement('div');dsb.id='dsb';sb.prepend(dsb);
- const dmesa=document.createElement('section');dmesa.id='dmesa';
- dmesa.setAttribute('aria-label',T('Mesa','Home'));mn.prepend(dmesa);
+ /* ---------- estrutura injetada: só Folha/índice/foco ---------- */
+ const mn=$q('#mn'),app=$q('#app');
+ if(!mn||!app)return;
  const dbar=document.createElement('div');dbar.id='dbar';mn.prepend(dbar);
  const dcover=document.createElement('div');dcover.id='dcover';dcover.innerHTML='<span>§</span>';
  const bar=$q('#bar');mn.insertBefore(dcover,bar);
@@ -8975,175 +9123,14 @@ try{
  mn.insertBefore(dprops,bar.nextSibling);
  const didx=document.createElement('aside');didx.id='didx';mn.appendChild(didx);
  const dfocus=document.createElement('aside');dfocus.className='dfocuscol';app.appendChild(dfocus);
- const dstatus=document.createElement('div');dstatus.id='dstatus';app.appendChild(dstatus);
 
  function setView(v){
   dview=v;B.dataset.dview=v;B.classList.toggle('didxopen',idxOpen&&v==='folha');
   mn.classList.toggle('dfolha',v==='folha'||v==='foco');
-  renderSidebar();renderBar();
-  if(v==='mesa')renderMesa();
+  renderBar();
   if(v==='folha'||v==='foco'){renderProps();renderIndex()}
-  if(window.__saveLast)window.__saveLast();
  }
  window.__dsetView=setView;
-
- /* ---------- sidebar ---------- */
- function treeHTML(parent){
-  const kids=[...new Set(S.folders.filter(f=>{
-    const p=f.includes('/')?f.slice(0,f.lastIndexOf('/')):'';
-    return p===parent}))].sort();
-  return kids.map(f=>{
-   const hasKids=S.folders.some(x=>x.startsWith(f+'/'));
-   const col=collapsed.has(f);
-   const cnt=S.notes.filter(n=>inF(n,f)).length;
-   const on=view&&view.t==='f'&&view.f===f;
-   return '<div><div class="dnav'+(on?' on':'')+'" data-dfolder="'+esc(f)+'">'
-    +(hasKids?'<button class="dchev" data-dchev="'+esc(f)+'" aria-label="'+T('Expandir ou recolher','Expand or collapse')+'">'+(col?'▸':'▾')+'</button>':'<span class="dchev"></span>')
-    +'<span class="ddot" style="background:'+folderColor(f)+'"></span>'
-    +'<span>'+esc(f.split('/').pop())+'</span><span class="n">'+cnt+'</span>'
-    +'<button class="dfx fx" data-fx="'+esc(f)+'" aria-label="'+T('Opções da pasta','Folder options')+'">⋯</button></div>'
-    +(hasKids&&!col?'<div class="dkids">'+treeHTML(f)+'</div>':'')+'</div>'}).join('');
- }
- function calHTML(){
-  const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+calOff);
-  const y=base.getFullYear(),m=base.getMonth();
-  const first=new Date(y,m,1),startDow=first.getDay();
-  const daysIn=new Date(y,m+1,0).getDate(),prevIn=new Date(y,m,0).getDate();
-  const cnt={};S.notes.forEach(n=>(typeof noteDates==='function'?noteDates(n):[]).forEach(d=>cnt[d]=(cnt[d]||0)+1));
-  const isoD=d=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-  const todayIso=new Date().toISOString().slice(0,10);
-  let cells='';
-  for(let i=startDow-1;i>=0;i--)cells+='<button class="dim" data-dcalprev="1">'+(prevIn-i)+'</button>';
-  for(let d=1;d<=daysIn;d++){const iso=isoD(d);
-   cells+='<button data-dday="'+iso+'" class="'+(iso===todayIso?'today ':'')+(cnt[iso]?'has ':'')+(iso===calSel?'sel':'')
-    +'" title="'+d+' · '+(cnt[iso]||0)+' '+T('notas','notes')+'">'+d+'</button>'}
-  const dow=(en()?['S','M','T','W','T','F','S']:['D','S','T','Q','Q','S','S'])
-   .map(x=>'<span>'+x+'</span>').join('');
-  return '<div class="dcal"><h4><button data-dcal="-1" aria-label="'+T('Mês anterior','Previous month')+'">‹</button>'
-   +'<span>'+base.toLocaleDateString(loc(),{month:'long',year:'numeric'})+'</span>'
-   +'<button data-dcal="1" aria-label="'+T('Próximo mês','Next month')+'">›</button></h4>'
-   +'<div class="dow">'+dow+'</div><div class="days">'+cells+'</div></div>';
- }
- function renderSidebar(){
-  if(!desk())return;
-  const favs=S.notes.filter(n=>typeof isFav==='function'&&isFav(n)).length;
-  const openT=S.notes.reduce((a,n)=>a+datedTasksOf(n).length,0);
-  const todayIso=new Date().toISOString().slice(0,10);
-  const todayN=S.notes.filter(n=>typeof noteDates==='function'&&noteDates(n).includes(todayIso)).length;
-  const nav=(k,ic,label,n)=>'<button class="dnav'+(dview===k||(k==='notas'&&dview==='lista'&&view&&view.t==='all')?' on':'')
-   +'" data-dnav="'+k+'"><span class="ic">'+ic+'</span><span>'+label+'</span>'
-   +(n!=null?'<span class="n">'+n+'</span>':'')+'</button>';
-  const tool=(k,ic,label)=>'<button class="dnav" data-dtool="'+k+'"><span class="ic">'+ic+'</span><span>'+label+'</span></button>';
-  dsb.innerHTML=
-   '<div class="dbrand"><b>§</b> marginália</div>'
-   +'<div class="dsub">'+S.notes.length+' '+T('notas · guardadas neste aparelho','notes · stored on this device')+'</div>'
-   +'<label class="dsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
-   +'<input id="dq" type="search" placeholder="'+T('Buscar notas, pastas e tags · Ctrl K','Search notes, folders and tags · Ctrl K')+'" autocomplete="off"></label>'
-   +nav('mesa','⌂',T('Mesa','Home'))
-   +nav('notas','▤',T('Notas','Notes'),S.notes.length)
-   +nav('hoje','◷',T('Hoje','Today'),todayN)
-   +nav('fav','☆',T('Favoritas','Favorites'),favs)
-   +nav('tarefas','✓',T('Tarefas','Tasks'),openT)
-   +'<div class="dsec"><span>'+T('Pastas','Folders')+'</span><button data-dnewfolder title="'+T('Nova pasta','New folder')+'" aria-label="'+T('Nova pasta','New folder')+'">+</button></div>'
-   +treeHTML('')
-   +'<div class="dsec"><span>'+T('Ferramentas','Tools')+'</span></div>'
-   +tool('grafo','◉',T('Grafo de ligações','Link graph'))
-   +tool('kanban','▦',T('Quadro Kanban','Kanban board'))
-   +tool('canvas','✎',T('Quadro livre','Free board'))
-   +tool('db','▤',T('Bancos de dados','Databases'))
-   +tool('flash','↻','Flashcards')
-   +tool('sync','⇅',T('Sincronização','Sync'))
-   +tool('lixeira','🗑',T('Lixeira','Trash'))
-   +tool('ajustes','⚙',T('Ajustes','Settings'))
-   +'<div class="dsec"><span>'+T('Calendário','Calendar')+'</span></div>'
-   +calHTML();
-  const dq=$q('#dq');
-  if(dq)dq.addEventListener('keydown',e=>{
-   if(e.key==='Enter'){const q=dq.value.trim();if(q){setView('lista');go({t:'q',q})}}});
-  dstatus.innerHTML='<span>'+S.notes.length+' '+T('notas · guardadas neste aparelho','notes · stored on this device')+'</span>'
-   +'<span>'+T('Abre na Mesa · nota abre na Folha','Opens on Home · notes open as sheets')+'</span>'
-   +'<span style="margin-left:auto">Ctrl K '+T('buscar','search')+' · Ctrl N '+T('nova nota','new note')+' · Ctrl . '+T('índice','outline')+'</span>';
- }
-
- /* ---------- Mesa ---------- */
- function renderMesa(){
-  if(!desk())return;
-  const h=new Date().getHours();
-  const greet=h<6?T('Boa madrugada','Good night'):h<12?T('Bom dia','Good morning')
-   :h<19?T('Boa tarde','Good afternoon'):T('Boa noite','Good evening');
-  const dateStr0=new Date().toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
-  const dateStr=dateStr0.charAt(0).toUpperCase()+dateStr0.slice(1);
-  const todayIso=new Date().toISOString().slice(0,10);
-  const mexidas=S.notes.filter(n=>(n.updated||'').slice(0,10)===todayIso).length;
-  const recents=[...S.notes].sort((a,b)=>a.updated<b.updated?1:-1).slice(0,6);
-  const tomorrowIso=new Date(Date.now()+864e5).toISOString().slice(0,10);
-  const byWhen=(a,b)=>(a.date+' '+(a.time||'99:99'))<(b.date+' '+(b.time||'99:99'))?-1:1;
-  const seenTask=new Set();
-  const dated=S.notes.map(n=>({n,tasks:datedTasksOf(n).sort(byWhen).filter(t=>{
-      const k=(n.title||'')+'|'+t.txt+'|'+t.date+'|'+t.time;
-      if(seenTask.has(k))return false;seenTask.add(k);return true})}))
-    .filter(g=>g.tasks.length)
-    .sort((a,b)=>byWhen(a.tasks[0],b.tasks[0]));
-  const totalDated=dated.reduce((a,g)=>a+g.tasks.length,0);
-  let budget=tasksAll?Infinity:8;
-  const shownGroups=dated.map(g=>{const take=Math.max(0,Math.min(budget,g.tasks.length));
-    budget-=take;return{n:g.n,tasks:g.tasks.slice(0,take)}}).filter(g=>g.tasks.length);
-  const shownCount=shownGroups.reduce((a,g)=>a+g.tasks.length,0);
-  const card=n=>'<button class="dcard" data-dopen="'+n.id+'"><div class="dthumb"></div>'
-   +'<h3>'+esc(n.title||T('Sem título','Untitled'))+'</h3><p>'+esc(typeof snip==='function'?snip(n):'')+'</p>'
-   +'<div class="dmeta">'+esc(n.folder||T('Sem pasta','No folder'))+' · '+relDate(n)+'</div></button>';
-  const dueTag=t=>{
-   const rel=t.date<todayIso?T('atrasada','overdue')
-     :t.date===todayIso?T('hoje','today')
-     :t.date===tomorrowIso?T('amanhã','tomorrow'):'';
-   const cls=t.date<todayIso?' over':t.date===todayIso?' today':t.date===tomorrowIso?' tomorrow':'';
-   return ' <span class="ddue'+cls+'">📅 <b>'+(rel?rel+' · ':'')
-     +fmtDateBR(t.date)+(t.time?' '+t.time:'')+'</b></span>'};
-  const task=t=>'<div class="dtask"><button class="dbox" data-dtask="'+t.n.id+'" data-dline="'+t.i
-   +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button><span>'+esc(t.txt)
-   +dueTag(t)+'</span><button class="dbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>';
-  const taskGroups=shownGroups.map(g=>'<section class="dtgroup">'
-   +'<button class="dtgroup-t" data-dopen="'+g.n.id+'">'+esc(g.n.title||T('Sem título','Untitled'))
-   +'<small>'+esc(g.n.folder||T('Sem pasta','No folder'))+'</small></button>'
-   +g.tasks.map(task).join('')+'</section>').join('');
-  const tomorrow=tomorrowIso;
-  const seenEv=new Set();
-  const agenda=eventsOf().filter(ev=>ev.date===todayIso||ev.date===tomorrow)
-    .filter(ev=>{const k=(ev.n.title||'')+'|'+ev.txt+'|'+ev.date+'|'+ev.time;
-     if(seenEv.has(k))return false;seenEv.add(k);return true});
-  const agendaHTML=agenda.length
-   ?'<h2 class="dsect">'+T('Agenda','Schedule')+'</h2>'+agenda.map(ev=>
-     '<div class="dtask"><span class="dbox" style="border-color:var(--ac);color:var(--ac);cursor:default">📅</span><span>'
-     +esc(ev.txt)+' <span class="dtag" style="padding:3px 10px"><b>'
-     +(ev.date===todayIso?T('hoje','today'):T('amanhã','tomorrow'))
-     +(ev.time?' '+ev.time+(ev.end?'–'+ev.end:''):'')+'</b></span>'
-     +'<small data-dopen="'+ev.n.id+'">'+T('da nota','from')+' '+esc(ev.n.title)+'</small></span>'
-     +'<button class="dbell" data-tbell="'+ev.n.id+'|'+ev.i+'|'+ev.date+'|'+(ev.time||'')
-     +'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>').join('')
-   :'';
-  dmesa.innerHTML='<div class="dwrap">'
-   +'<h1 class="dhero">'+greet+', Rafa</h1>'
-   +'<div class="dmeta">'+esc(dateStr)+' · '+mexidas+' '
-   +T('notas mexidas hoje','notes touched today')+'</div>'
-   +'<div class="dquick">'
-   +'<button data-dcreate="nota">+ '+T('Nova nota','New note')+'</button>'
-   +'<button data-dcreate="audio">🎙 '+T('Nota de áudio','Audio note')+'</button>'
-   +'<button data-dcreate="desenho">✎ '+T('Desenho','Drawing')+'</button>'
-   +'<button data-dcreate="pdf">▤ '+T('Abrir PDF','Open PDF')+'</button>'
-   +'<button data-dcreate="hoje">◷ '+T('Nota de hoje','Today’s note')+'</button></div>'
-   +'<h2 class="dsect">'+T('Continuar de onde parou','Continue where you left off')+'</h2>'
-   +(recents.length?'<div class="dgrid">'+recents.map(card).join('')+'</div>'
-     :'<p class="dempty">'+T('Nenhuma nota ainda. Crie a primeira acima.','No notes yet. Create the first one above.')+'</p>')
-   +agendaHTML
-   +'<h2 class="dsect" id="dtasks-sect">'+T('O que você tem para fazer','What you have to do')+' <button class="dnewtask" data-newtask="1">'+T('+ Nova tarefa','+ New task')+'</button></h2>'
-   +(totalDated?taskGroups
-     +(totalDated>shownCount||(tasksAll&&totalDated>8)?'<button class="dmore" data-dtasksall="1">'
-       +(tasksAll?T('Ver menos','Show less'):T('Ver todas as ','See all ')+totalDated+T(' tarefas com data',' dated tasks'))
-       +'</button>':'')
-     :'<p class="dempty">'+T('Nenhuma tarefa com data por aqui. Só tarefas datadas aparecem nesta lista: ponha 📅 e a data no item da nota, por exemplo - [ ] Imprimir extratos 📅 2026-12-26, ou peça à Inde no chat e toque no link que ela mandar.','No dated tasks here. Only dated tasks appear in this list: add 📅 and a date to the item in your note, for example - [ ] Print statements 📅 2026-12-26, or ask Inde in chat and tap the link she sends.')+'</p>')
-   +'</div>';
-  if(window.taskBellPaint)setTimeout(window.taskBellPaint,30);
- }
 
  /* ---------- Folha: barra, propriedades, índice, foco ---------- */
  function headingsOf(n){
@@ -9179,9 +9166,10 @@ try{
    +'<p class="dempty" style="font-size:12.5px;margin:12px 2px 0">'
    +T('Cartão flutuante: o botão Índice abre e fecha, e o app lembra.','Floating card: the Outline button opens and closes it, and the app remembers.')+'</p>';
   didx.classList.toggle('open',idxOpen);
+  /* um só botão Modo foco: no foco ele vive nesta coluna, sem duplicar no topo */
   dfocus.innerHTML='<div style="margin-bottom:6px"><button class="dtbtn on" data-dfocus="1">◎ '
    +T('Modo foco','Focus mode')+'</button></div>'
-   +'<p class="dnote">'+T('Pastas escondidas. Clica em Modo foco de novo para voltar.','Folders hidden. Click Focus mode again to go back.')+'</p>'
+   +'<p class="dnote">'+T('Navegação escondida. Clica em Modo foco de novo para voltar.','Navigation hidden. Click Focus mode again to go back.')+'</p>'
    +indexHTML(n,'focus');
  }
  function renderBar(){
@@ -9190,16 +9178,14 @@ try{
   dbar.innerHTML='<span class="dcrumb">'+esc(n.folder?n.folder.replace(/\//g,' / ')+' / ':'')
    +'<b>'+esc(n.title||T('Sem título','Untitled'))+'</b></span><span style="flex:1"></span>'
    +(dview==='folha'?'<button class="dtbtn'+(idxOpen?' on':'')+'" data-didxbtn="1">☰ '+T('Índice','Outline')+'</button>'
-     +'<button class="dtbtn" data-dfocus="1">◎ '+T('Modo foco','Focus mode')+'</button>':'')
-   +'<button class="dtbtn" data-dcreate="nota">＋ '+T('Nova nota','New note')+'</button>';
+     +'<button class="dtbtn" data-dfocus="1">◎ '+T('Modo foco','Focus mode')+'</button>':'');
  }
  function renderProps(){
   const n=typeof cur==='function'?cur():null;if(!n){dprops.innerHTML='';return}
   const tc=taskCounts(n),tags=typeof tagsOf==='function'?tagsOf(n):[];
   const prazo=(n.props&&(n.props.prazo||n.props.deadline||n.props.date))||'';
   dprops.innerHTML=
-   ''
-   +(tags.length?'<span class="dtag">Tags <b>'+tags.map(t=>'#'+esc(t)).join(' ')+'</b></span>':'')
+   (tags.length?'<span class="dtag">Tags <b>'+tags.map(t=>'#'+esc(t)).join(' ')+'</b></span>':'')
    +(tc.total?'<span class="dtag">'+T('Tarefas','Tasks')+' <b>'+tc.done+' '+T('de','of')+' '+tc.total+'</b></span>':'')
    +(prazo?'<span class="dtag">'+T('Prazo','Due')+' <b>'+esc(String(prazo).slice(0,10))+'</b></span>':'')
    +'<span class="dtag">'+T('Atualizada','Updated')+' <b>'+relDate(n)+'</b></span>';
@@ -9214,27 +9200,26 @@ try{
   dcover.style.display=hasCover?'none':'';
  }
 
- /* ---------- navegação: intercepta go/openId no desktop ---------- */
+ /* ---------- navegação: nota abre na Folha, resto é partilhado ---------- */
  const _go=go;
  go=function(v){
   const r=_go.apply(this,arguments);
-  if(desk()){
-   if(v&&v.t==='n')setView(dview==='foco'?'foco':'folha');
-   else setView('lista');
-   renderSidebar();
-  }
+  if(desk())setView(v&&v.t==='n'?(dview==='foco'?'foco':'folha'):'lista');
   return r;
  };
  const _openId=openId;
  openId=function(id){const r=_openId.apply(this,arguments);
   if(desk())setView(dview==='foco'?'foco':'folha');return r};
- /* Sidebar legada (#sb>*:not(#dsb)) está escondida no desktop:
-    não renderizar a árvore/calendário antigos a cada renderSB.
+ /* Sidebar legada (#sb) está escondida nos dois layouts novos:
+    não renderizar árvore/calendário antigos a cada renderSB no desktop.
     Ao voltar para largura mobile, syncLayout chama o legado. */
  let legacySB=null;
  if(typeof renderSB==='function'){const _rsb=renderSB;legacySB=_rsb;
   renderSB=function(){
-   if(desk()){renderSidebar();if(dview==='mesa')renderMesa();
+   if(desk()){
+    if(B.classList.contains('mhome')&&typeof renderMesaHome==='function')renderMesaHome();
+    else if(B.classList.contains('mlib')&&window.__renderLibrary)window.__renderLibrary();
+    else if(B.classList.contains('msrch')&&window.__renderSearch)window.__renderSearch();
     if(dview==='folha'||dview==='foco'){renderBar();renderProps();renderIndex()}
     return}
    return _rsb.apply(this,arguments)}}
@@ -9243,75 +9228,11 @@ try{
    if(desk()&&(dview==='folha'||dview==='foco')){renderBar();renderProps();renderIndex()}
    return r}}
 
- /* ---------- ações ---------- */
- function create(kind){
-  if(kind==='nota'){newNote(view&&view.t==='f'?view.f:undefined);return}
-  if(kind==='hoje'){if(typeof quickNote==='function')quickNote();else{const b=$q('#qn');b&&b.click()}return}
-  newNote(view&&view.t==='f'?view.f:undefined);
-  setTimeout(()=>{
-   if(kind==='audio'){const b=$q('#rc');b&&b.click()}
-   else if(kind==='desenho'){const b=$q('#ad');b&&b.click()}
-   else if(kind==='pdf'){const b=$q('#at');b&&b.click()}
-  },380);
- }
- function tool(k){
-  if(k==='grafo')go({t:'g'});
-  else if(k==='kanban'){if(typeof kbNew==='function')kbNew()}
-  else if(k==='canvas'){if(typeof cnvNew==='function')cnvNew()}
-  else if(k==='db'){if(typeof dbTplPick==='function')dbTplPick();
-    else if(typeof toast==='function')toast(T('Bancos de dados nas ferramentas da nota.','Databases live in the note tools.'))}
-  else if(k==='flash'){if(typeof fcStart==='function')fcStart('all')}
-  else if(k==='sync'){if(typeof stOpen==='function')stOpen('sync');
-    else if(typeof syncNow==='function')syncNow(true)}
-  else if(k==='lixeira'){const b=$q('#trk');if(b)b.click()}
-  else if(k==='ajustes'){if(typeof stOpen==='function')stOpen()}
- }
+ /* ---------- ações da Folha ---------- */
  document.addEventListener('click',e=>{
   if(!desk()||!e.target.closest)return;
-  const t=e.target;
-  let a;
-  if(a=t.closest('[data-dcreate]')){create(a.dataset.dcreate);return}
-  if(a=t.closest('[data-dtool]')){tool(a.dataset.dtool);return}
-  if(a=t.closest('[data-dnav]')){
-   const k=a.dataset.dnav;
-   if(k==='mesa')setView('mesa');
-   else if(k==='notas'){setView('lista');go({t:'all'})}
-   else if(k==='hoje'){setView('lista');go({t:'d',d:new Date().toISOString().slice(0,10)})}
-   else if(k==='fav'){setView('lista');
-     const ids=new Set(S.notes.filter(n=>typeof isFav==='function'&&isFav(n)).map(n=>n.id));
-     go({t:'q',q:''});const lv=$q('#lv');
-     if(lv){const ns=S.notes.filter(n=>ids.has(n.id));
-      lv.innerHTML='<div class="lh"><h2>'+T('Favoritas','Favorites')+'</h2></div><div class="gr">'
-       +(ns.length?ns.map(n=>card(n)).join(''):'<p class="mu">'+T('Nenhuma favorita ainda.','No favorites yet.')+'</p>')+'</div>'}}
-   else if(k==='tarefas'){setView('mesa');tasksAll=true;renderMesa();
-     setTimeout(()=>{const el=dmesa.querySelector('#dtasks-sect');
-       el&&el.scrollIntoView({behavior:'smooth'})},60)}
-   renderSidebar();return}
-  if(a=t.closest('[data-dchev]')){e.stopPropagation();
-   const f=a.dataset.dchev;collapsed.has(f)?collapsed.delete(f):collapsed.add(f);
-   saveCollapsed();renderSidebar();return}
-  if((a=t.closest('[data-dfolder]'))&&!t.closest('[data-fx]')){
-   setView('lista');go({t:'f',f:a.dataset.dfolder});renderSidebar();return}
-  if(a=t.closest('[data-dcal]')){calOff+=+a.dataset.dcal;renderSidebar();return}
-  if(t.closest('[data-dcalprev]')){calOff-=1;renderSidebar();return}
-  if(a=t.closest('[data-dday]')){calSel=a.dataset.dday;
-   setView('lista');go({t:'d',d:calSel});renderSidebar();return}
-  if(t.closest('[data-dnewfolder]')){
-   const name=prompt(T('Nome da pasta (ex.: Estudo/Tech)','Folder name (e.g. Study/Tech)'));
-   if(name&&name.trim()){const f=name.trim().replace(/^\/+|\/+$/g,'');
-     if(!S.folders.includes(f)){S.folders.push(f);save();renderSB()}}
-   return}
+  const t=e.target;let a;
   if(a=t.closest('[data-dopen]')){openId(a.dataset.dopen);return}
-  if(a=t.closest('[data-dtask]')){
-   const n=S.notes.find(x=>x.id===a.dataset.dtask);if(!n)return;
-   const L=String(n.body||'').split('\n'),i=+a.dataset.dline;
-   if(L[i]&&/\[ \]/.test(L[i])){L[i]=L[i].replace('[ ]','[x]');n.body=L.join('\n');
-     n.updated=now();if(typeof persistNew==='function')persistNew(n);save();
-     if(curId===n.id&&typeof show==='function')show();
-     renderMesa();renderSidebar();
-     if(typeof toast==='function')toast(T('Tarefa concluída','Task done'))}
-   return}
-  if(t.closest('[data-dtasksall]')){tasksAll=!tasksAll;renderMesa();return}
   if(t.closest('[data-didxbtn]')){idxOpen=!idxOpen;
    try{localStorage.setItem('ln:didx',idxOpen?'1':'0')}catch(x){}
    didx.classList.toggle('open',idxOpen);B.classList.toggle('didxopen',idxOpen&&dview==='folha');renderBar();return}
@@ -9340,9 +9261,14 @@ try{
  document.addEventListener('keydown',e=>{
   if(!desk())return;
   const mod=e.ctrlKey||e.metaKey;
+  const tag=(e.target.tagName||'').toLowerCase();
   if(mod&&e.key.toLowerCase()==='n'&&!e.shiftKey){
-   const tag=(e.target.tagName||'').toLowerCase();
-   if(tag!=='input'&&tag!=='textarea'){e.preventDefault();create('nota')}}
+   if(tag!=='input'&&tag!=='textarea'){e.preventDefault();
+    newNote(typeof view!=='undefined'&&view&&view.t==='f'?view.f:undefined)}}
+  else if(mod&&e.key.toLowerCase()==='k'){
+   e.preventDefault();
+   if(dview==='foco')setView('folha');
+   if(window.__activateNav)window.__activateNav('buscar')}
   else if(mod&&e.key==='.'){e.preventDefault();
    if(dview==='folha'){idxOpen=!idxOpen;
      try{localStorage.setItem('ln:didx',idxOpen?'1':'0')}catch(x){}
@@ -9350,49 +9276,24 @@ try{
   else if(e.key==='Escape'&&dview==='foco'){setView('folha')}
  });
 
- /* ---------- ligar/desligar conforme largura ---------- */
+ /* ---------- ligar/desligar conforme largura ----------
+    Página inicial e telas são aplicadas pelo código partilhado (14);
+    aqui só a geometria desktop e a Folha quando há nota aberta. */
  function syncLayout(){
   const on=desk();
   if(on&&B.dataset.m==='split'&&window.setEditorMode)setEditorMode('view');
   B.classList.toggle('dlay',on);
-  if(on){B.dataset.dview=dview;renderSidebar();
-   if(dview==='mesa')renderMesa();
-   if(dview==='folha'||dview==='foco'){renderBar();renderProps();renderIndex()}}
-  else{B.removeAttribute('data-dview');mn.classList.remove('dfolha');
+  if(on){
+   const noteOpen=typeof view!=='undefined'&&view&&view.t==='n'
+    &&!B.classList.contains('mhome')&&!B.classList.contains('msrch')
+    &&!B.classList.contains('mlib')&&!B.classList.contains('mset');
+   setView(noteOpen?(dview==='foco'?'foco':'folha'):'lista');
+  }else{B.removeAttribute('data-dview');mn.classList.remove('dfolha');
+   B.classList.remove('didxopen');
    if(legacySB)legacySB()}
  }
  let rsz=null;
  addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(syncLayout,120)});
- /* boot desktop respeita a página inicial escolhida (UI.startPage,
-    padrão Mesa); nota aberta por deep link vai para a Folha porque
-    openId/go interceptam. Espera o boot() existente terminar. */
- let tries=0;
- const bootWait=setInterval(()=>{
-  tries++;
-  if(typeof S!=='undefined'&&S.notes&&S.notes.length&&B.dataset.v){
-   clearInterval(bootWait);
-   if(desk()&&view&&view.t==='n'){
-    const sp=(typeof UI!=='undefined'&&UI.startPage)||'mesa';
-    if(sp==='notas'||sp==='biblioteca'){
-     if(sp==='biblioteca'){B.classList.remove('sbc');
-      try{localStorage.setItem('ln:sbc','')}catch(e){}}
-     setView('lista');go({t:'all'});renderSidebar();
-    }else if(sp==='last'){
-     let last=null;try{last=JSON.parse(localStorage.getItem('ln:last')||'null')}catch(e){}
-     if(last&&last.nav==='mesa')setView('mesa');
-     else if(last&&last.view&&last.view.t==='n'&&last.curId
-       &&S.notes.some(n=>n.id===last.curId))openId(last.curId);
-     else if(last&&last.view&&['all','f','s','q','d','tr'].includes(last.view.t)){
-      setView('lista');go(last.view);renderSidebar()}
-     else setView('mesa');
-    }else setView('mesa');
-   }
-   window.__startApplied=true;
-   if(window.__saveLast)window.__saveLast();
-   syncLayout();
-  }else if(tries>100){clearInterval(bootWait);
-   window.__startApplied=true;syncLayout()}
- },100);
  syncLayout();
 })();
 
