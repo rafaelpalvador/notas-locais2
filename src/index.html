@@ -2263,6 +2263,35 @@ body[data-m=read] #ft{display:none!important}
 #mtb .edswitch button.on{background:var(--ac);color:var(--on-ac)}
 html[data-mtheme=ink] #mtb .edswitch button.on{background:var(--ink);color:var(--bg)}
 @media(max-width:760px){body.mlay #bar{padding-top:78px!important}}
+
+/* >>> web/styles/11-pin-mesa.css */
+/* Pin na Mesa (protótipo aprovado 24/12/2026): Fixadas no topo,
+   Recentes abaixo sem duplicar. Estado vazio escondido. */
+.mpin-h small{color:var(--mu);font-weight:550;font-size:13px;margin-left:4px}
+.mpin-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:6px}
+.mpin-card{display:flex;align-items:center;gap:4px;background:var(--sf);
+ border:1px solid var(--bd);border-radius:var(--mrad,18px);
+ box-shadow:0 2px 10px rgba(0,0,0,.05);padding:8px 10px 8px 4px;min-height:64px}
+html[data-mtheme=ink] .mpin-card{border-color:color-mix(in srgb,var(--ink) 14%,transparent)}
+.mpin-open{flex:1;min-width:0;border:0;background:none;text-align:left;color:var(--ink);
+ padding:6px 4px;cursor:pointer;font:inherit}
+.mpin-open b{display:block;font-size:16px;font-weight:680;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis}
+.mpin-open small{display:block;color:var(--mu);font-size:13px;margin-top:2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpin-drag{flex:none;width:40px;height:48px;border:0;background:none;color:var(--mu);
+ font-size:19px;cursor:grab;touch-action:none;border-radius:12px;opacity:.65}
+.mpin-drag:active{cursor:grabbing}
+.mpin-drag:focus-visible,.mpin-btn:focus-visible,.mpin-open:focus-visible{
+ outline:2px solid var(--ac);outline-offset:2px}
+.mpin-btn{flex:none;width:40px;height:40px;border:0;border-radius:50%;
+ background:color-mix(in srgb,var(--ink) 8%,transparent);cursor:pointer;font-size:16px}
+.mpin-card.mpin-dragging{opacity:.72;box-shadow:0 14px 34px rgba(0,0,0,.28);
+ position:relative;z-index:2}
+@media(min-width:761px){
+ body.dlay .mpin-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+ body.dlay .mpin-card{min-height:72px}
+}
 </style>
 </head>
 <body data-m="view" data-v="n">
@@ -3123,7 +3152,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  else if(t.id==='xz')exportAll();else if(t.id==='xi')$('#imi').click();else if(t.id==='xd')$('#imd').click();else if(t.id==='xt')go({t:'tr'});
  else if(t.dataset.tpl)fromTpl(t.dataset.tpl);
  else if(t.dataset.tpd!==undefined){TPLU.splice(+t.dataset.tpd,1);tplSave();renderTpl()}
- else if(t.id==='tps'){const n=cur();if(n){TPLU.push({n:n.title,b:n.body,p:{...(n.props||{})}});delete TPLU[TPLU.length-1].p.favorite;tplSave();toast('Modelo salvo')}}});
+ else if(t.id==='tps'){const n=cur();if(n){TPLU.push({n:n.title,b:n.body,p:{...(n.props||{})}});delete TPLU[TPLU.length-1].p.favorite;delete TPLU[TPLU.length-1].p.fixada;delete TPLU[TPLU.length-1].p.pinord;tplSave();toast('Modelo salvo')}}});
 const renderFolder=renameFolder;
 $('#xm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='xmn'){$('#xm').hidden=true;renameFolder($('#xm').dataset.f,e.target.value)}});
 /* texto no PDF/desenho: várias linhas, rotação, edição */
@@ -5016,7 +5045,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  document.addEventListener('visibilitychange',()=>{if(auto()&&document.visibilityState==='hidden')wdSync(false);if(auto()&&document.visibilityState==='visible'&&Date.now()-WD.last>60000)wdSync(false)})})();
 
 /* ---------- 2) Nota do tipo tarefa (com alarme) ---------- */
-RES.push('todo','fixada','alarme');
+RES.push('todo','fixada','pinord','alarme');
 const isTodo=n=>!!n&&!!(n.props||{}).todo;const todoDone=n=>isTodo(n)&&n.props.todo==='x';
 function todoSet(n,v){n.props=n.props||{};if(v===null){delete n.props.todo;delete n.props.alarme}else n.props.todo=v;n.updated=now();persistNew(n);save();if(n.id===curId)todoHdr();renderSB();if(document.body.dataset.v==='l')go(view)}
 function todoHdr(){const n=cur(),w=$('#tdw');if(!w||!n)return;const t=isTodo(n);w.innerHTML=t?'<label class="tdck"><input type="checkbox" id="tdc"'+(todoDone(n)?' checked':'')+'> Concluída</label><input type="datetime-local" id="tda" title="Alarme" value="'+esc(String((n.props||{}).alarme||'').replace(' ','T'))+'"><button class="cvbtn" id="tdb" title="Voltar a ser nota comum">× Tarefa</button>':'<button class="cvbtn" id="tdb" title="Transformar esta nota numa tarefa com caixa de concluir e alarme">☐ Tarefa</button>'}
@@ -5033,12 +5062,20 @@ setInterval(()=>{const d=new Date(),p=x=>String(x).padStart(2,'0'),nowS=d.getFul
 /* ---------- 8) Ordenação e notas fixadas ---------- */
 let SORT={k:'title',d:1};try{SORT=Object.assign(SORT,JSON.parse(localStorage.getItem('ln:sort')||'{}'))}catch(e){}
 const isPin=n=>!!(n.props||{}).fixada;
+/* ordem manual das fixadas na Mesa: props.pinord no frontmatter, junto
+   de fixada/favorite, por isso sobrevive a reiniciar e sincroniza com
+   a nota. Sem pinord (fixadas antigas), cai para a mais recente. */
+const pinOrd=n=>{const v=parseFloat((n.props||{}).pinord);return isFinite(v)?v:Infinity};
+const pinSort=a=>a.slice().sort((x,y)=>(pinOrd(x)-pinOrd(y))||((y.updated||0)-(x.updated||0))||String(x.id).localeCompare(String(y.id)));
 function sortNotes(a,keepOrder){const k=SORT.k,d=SORT.d,v=n=>k==='title'?(n.title||'').toLowerCase():k==='created'?(n.created||''):(n.updated||'');
  const o=a.slice();if(!keepOrder)o.sort((x,y)=>{const p=v(x),q=v(y);return(k==='title'?p.localeCompare(q,undefined,{numeric:true}):p<q?-1:p>q?1:0)*d});
- return o.filter(isPin).concat(o.filter(n=>!isPin(n)).sort((x,y)=>keepOrder?0:(todoDone(x)-todoDone(y))))}
+ return pinSort(o.filter(isPin)).concat(o.filter(n=>!isPin(n)).sort((x,y)=>keepOrder?0:(todoDone(x)-todoDone(y))))}
 const _listFor14=listFor;listFor=function(){const r=_listFor14.apply(this,arguments);if(r&&Array.isArray(r[1]))r[1]=sortNotes(r[1],view.t==='q'&&!SORT.qs);return r};
 notesIn=f=>sortNotes(S.notes.filter(n=>(n.folder||'')===f));
-function pinSet(ns,v){ns.forEach(n=>{n.props=n.props||{};if(v)n.props.fixada='1';else delete n.props.fixada;n.updated=now();persistNew(n)});save();renderSB();if(document.body.dataset.v==='l')go(view)}
+function pinSet(ns,v){let next=Math.max(0,...S.notes.filter(isPin).map(n=>isFinite(pinOrd(n))?pinOrd(n):0));
+ ns.forEach(n=>{n.props=n.props||{};if(v){if(!isPin(n)||!isFinite(pinOrd(n)))n.props.pinord=String(++next);n.props.fixada='1'}else{delete n.props.fixada;delete n.props.pinord}n.updated=now();persistNew(n)});
+ save();renderSB();if(document.body.dataset.v==='l'&&!document.body.classList.contains('mhome'))go(view);if(window.renderMesaHome)window.renderMesaHome(true)}
+function pinReorder(ids){ids.forEach((id,i)=>{const n=S.notes.find(x=>x.id===id);if(!n||!isPin(n))return;n.props=n.props||{};n.props.pinord=String(i+1);persistNew(n)});save();if(window.renderMesaHome)window.renderMesaHome(true)}
 const _card14=card;card=function(n,q){let h=_card14(n,q);const pre=(isTodo(n)?'<input type="checkbox" class="tdc2" data-tdid="'+n.id+'"'+(todoDone(n)?' checked':'')+'> ':'')+(isPin(n)?'<span class="pin" title="Fixada">📌</span> ':'');
  if(pre)h=h.replace('<b>',pre+'<b>');if(todoDone(n))h=h.replace('class="cd"','class="cd tddone"');return h};
 const _noteRow14=noteRow;noteRow=function(n,dp){let h=_noteRow14(n,dp);if(isTodo(n))h=h.replace(/<svg class="fic"[\s\S]*?<\/svg>|<i class="nic2">[\s\S]*?<\/i>/,'<input type="checkbox" class="tdc2" data-tdid="'+n.id+'"'+(todoDone(n)?' checked':'')+'>');
@@ -5157,7 +5194,7 @@ const ic15=k=>'<svg viewBox="0 0 24 24">'+(IC15[k]||'')+'</svg>';
 const DESK=!/Android|iPhone|iPad/i.test(navigator.userAgent);
 function nmItems(n){const G=[];const it=(k,l,a,c)=>({k,l,a,c});
  G.push([it('tab','Abrir em uma nova aba','tab'),it('side','Abrir ao lado (à direita)','side')]);
- G.push([it('dup','Fazer uma cópia','dup'),it('mv','Mover para…','mv'),it('fav',isFav(n)?'Remover dos favoritos':'Adicionar aos favoritos','fav'),it('pin',isPin(n)?'Desafixar':'Fixar no topo','pin'),it('todo',isTodo(n)?'Voltar a ser nota comum':'Transformar em tarefa','todo'),it('merge','Mesclar a nota inteira com…','merge')]);
+ G.push([it('dup','Fazer uma cópia','dup'),it('mv','Mover para…','mv'),it('fav',isFav(n)?'Remover dos favoritos':'Adicionar aos favoritos','fav'),it('pin',isPin(n)?'Desafixar da Mesa':'Fixar na Mesa','pin'),it('todo',isTodo(n)?'Voltar a ser nota comum':'Transformar em tarefa','todo'),it('merge','Mesclar a nota inteira com…','merge')]);
  G.push([it('link','Copiar link [[…]]','link'),it('copy','Copiar conteúdo (Markdown)','copy')]);
  G.push([it('hist','Abrir o histórico de versões','hist')]);
  const g4=[];if(AT&&DESK){g4.push(it('ext','Abrir com o aplicativo padrão','ext'),it('dir','Mostrar na pasta','dir'))}g4.push(it('dl','Exportar como .md','dl'));G.push(g4);
@@ -5178,7 +5215,7 @@ async function nmDo(a,n){const touch=()=>{n.updated=now();persistNew(n);save();r
  switch(a){
  case'tab':tabOpen(n.id,true);break;
  case'side':sideOpen(n.id);break;
- case'dup':{const c=mk(n.title+' (cópia)',n.folder,n.body);c.props={...(n.props||{})};delete c.props.fixada;S.notes.unshift(c);persistNew(c);save();openId(c.id);toast('Cópia criada');break}
+ case'dup':{const c=mk(n.title+' (cópia)',n.folder,n.body);c.props={...(n.props||{})};delete c.props.fixada;delete c.props.pinord;S.notes.unshift(c);persistNew(c);save();openId(c.id);toast('Cópia criada');break}
  case'mv':nmPick('Mover "'+n.title+'" para…',[['','📥 Raiz (sem pasta)'],...FL().sort().map(f=>[f,'📁 '+f])],f=>{n.folder=f;touch();toast('Movida para '+(f||'a raiz'))});break;
  case'fav':n.props=n.props||{};if(isFav(n))delete n.props.favorite;else n.props.favorite='true';touch();if(n.id===curId)favLabel();break;
  case'pin':pinSet([n],!isPin(n));break;
@@ -5195,9 +5232,9 @@ async function nmDo(a,n){const touch=()=>{n.updated=now();persistNew(n);save();r
  case'sel':SELN.add(n.id);SELA=n.id;selPaint();break;
  case'ren':{const v=(await askText('Novo nome da nota',n.title));if(v&&v.trim()&&v.trim()!==n.title){const old=n.title;n.title=v.trim();if(typeof relink==='function')relink(old,n.title);touch()}break}
  case'del':{if(ST.confirmDel!==false&&!(await askConfirm('Mover "'+n.title+'" para a lixeira?')))break;const id=n.id;trash(n);if(FH)fsDel(id);if(AT)AT.invoke('delete_note',{id}).catch(()=>{});S.notes=S.notes.filter(x=>x.id!==id);save();if(id===curId){curId=S.notes[0]&&S.notes[0].id;go({t:'all'})}else renderSB();toast('Nota na lixeira','Desfazer',()=>{restoreNote(id);save();renderSB()});break}}}
-const NSEL='#sb .it[data-id],#lv .cd[data-id],#tabs [data-id],#bl [data-id]';
+const NSEL='#sb .it[data-id],#lv .cd[data-id],#tabs [data-id],#bl [data-id],#mhome [data-mmesa-open]';
 window.addEventListener('contextmenu',e=>{const el=e.target.closest&&e.target.closest(NSEL);if(!el)return;if(Date.now()-(window.__lastTouch||0)<1500||(e.pointerType==='touch')||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)){e.preventDefault();return}if(typeof SELN!=='undefined'&&SELN.size>1&&SELN.has(el.dataset.id))return;
- if(!S.notes.some(n=>n.id===el.dataset.id))return;e.preventDefault();e.stopImmediatePropagation();nmOpen(el.dataset.id,e.clientX,e.clientY)},true);
+ const nid=el.dataset.id||el.dataset.mmesaOpen;if(!S.notes.some(n=>n.id===nid))return;e.preventDefault();e.stopImmediatePropagation();nmOpen(nid,e.clientX,e.clientY)},true);
 window.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('[data-nmo]');
  if(b){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const el=b.closest('[data-id]'),r=b.getBoundingClientRect();nmOpen(el.dataset.id,r.right-4,r.bottom+2);return}
  const it=t.closest('#nmm [data-nm]');if(it){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const n=S.notes.find(z=>z.id===$('#nmm').dataset.id);const a=it.dataset.nm;if(a!=='mv'&&a!=='merge')nmClose();else $('#nmm').hidden=true;if(n)nmDo(a,n);return}
@@ -8922,7 +8959,9 @@ boot();
   const hr=new Date().getHours();
   const greet=hr<12?T('Bom dia','Good morning'):hr<19?T('Boa tarde','Good afternoon'):T('Boa noite','Good evening');
   const dateStr=new Date().toLocaleDateString(en()?'en-US':'pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  const recents=[...S.notes].filter(n=>!n.trash).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,4);
+  const pinned=(typeof pinSort==='function'?pinSort(S.notes.filter(n=>!n.trash&&typeof isPin==='function'&&isPin(n))):[]);
+  const pinnedIds=new Set(pinned.map(n=>n.id));
+  const recents=[...S.notes].filter(n=>!n.trash&&!pinnedIds.has(n.id)).sort((a,b)=>(Date.parse(b.updated)||0)-(Date.parse(a.updated)||0)).slice(0,4);
   const groups=[];const byNote=new Map();
   rest.forEach(t=>{if(!byNote.has(t.n.id)){const g={n:t.n,tasks:[]};
     byNote.set(t.n.id,g);groups.push(g)}byNote.get(t.n.id).tasks.push(t)});
@@ -8938,7 +8977,19 @@ boot();
    +'<div class="mhome-quick"><input id="mhome-q" type="text" placeholder="'
    +T('Captura rápida…','Quick capture…')+'" aria-label="'+T('Captura rápida','Quick capture')+'">'
    +'<button data-mhome-add aria-label="'+T('Guardar captura','Save capture')+'">+</button></div>'
-   +(recents.length?'<h3 class="mmesa-sub">'+T('Continuar de onde parou','Pick up where you left off')+'</h3>'
+   +(pinned.length?'<h3 class="mmesa-sub mpin-h">📌 '+T('Fixadas','Pinned')
+     +' <small>'+pinned.length+' '+(pinned.length===1?T('nota','note'):T('notas','notes'))+'</small></h3>'
+     +'<div class="mpin-grid" id="mpin-grid">'+pinned.map(n=>
+       '<div class="mpin-card" data-mpin-id="'+n.id+'">'
+       +'<button class="mpin-drag" data-mpin-drag="'+n.id+'" aria-label="'
+       +T('Arrastar para ordenar','Drag to reorder')+'" title="'+T('Arrastar para ordenar','Drag to reorder')+'">⠿</button>'
+       +'<button class="mpin-open" data-mmesa-open="'+n.id+'"><b>'
+       +esc(n.title||T('Sem título','Untitled'))+'</b><small>'+esc(n.folder||T('Sem pasta','No folder'))
+       +'</small></button>'
+       +'<button class="mpin-btn" data-mpin-toggle="'+n.id+'" aria-label="'
+       +T('Desafixar da Mesa','Unpin from Desk')+'" title="'+T('Desafixar da Mesa','Unpin from Desk')+'">📌</button>'
+       +'</div>').join('')+'</div>':'')
+   +(recents.length?'<h3 class="mmesa-sub">'+T('Recentes','Recent')+'</h3>'
      +'<div class="mmesa-card">'+recents.map(n=>'<button class="mhome-rec" data-mmesa-open="'+n.id+'"><b>'
        +esc(n.title||T('Sem título','Untitled'))+'</b><small>'+esc(n.folder||T('Sem pasta','No folder'))
        +'</small></button>').join('')+'</div>':'')
@@ -8981,10 +9032,10 @@ boot();
   return h+'</div>';
  }
  let mesaSig='';
- function renderMesaHome(){
+ function renderMesaHome(force){
   const home=$q('#mhome');if(!home)return;
   const html=mesaHTML();
-  if(mesaSig===html&&home.innerHTML)return;
+  if(!force&&mesaSig===html&&home.innerHTML)return;
   mesaSig=html;home.innerHTML=html;
   if(window.taskBellPaint)window.taskBellPaint();
  }
@@ -9012,10 +9063,90 @@ boot();
      if(typeof toast==='function')toast(T('Tarefa concluída','Task done'));
      mesaSig='';renderMesaHome()}
     return}
+   const pinT=e.target.closest&&e.target.closest('[data-mpin-toggle]');
+   if(pinT){e.preventDefault();e.stopPropagation();
+    const n=S.notes.find(x=>x.id===pinT.dataset.mpinToggle);
+    if(n&&typeof pinSet==='function')pinSet([n],false);return}
    const open=e.target.closest&&e.target.closest('[data-mmesa-open]');
-   if(open){e.preventDefault();e.stopPropagation();openId(open.dataset.mmesaOpen)}
+   if(open){if(window.__mpinEatClick&&Date.now()-window.__mpinEatClick<700)return;
+    e.preventDefault();e.stopPropagation();openId(open.dataset.mmesaOpen)}
   },true);
  }
+
+ /* ---------- pin na Mesa: arrastar para ordenar + toque longo ----------
+    Arrastar pelo punho (mouse e toque) reordena ao vivo e grava a
+    ordem em props.pinord ao largar. Toque longo numa nota da Mesa
+    abre o mesmo menu da nota (fixar/desfixar); no desktop é o botão
+    direito, tratado pelo menu de contexto partilhado. */
+ (function(){
+  let drag=null,lpTimer=null,lpFired=false,lpStart=null;
+  document.addEventListener('pointerdown',e=>{
+   const home=e.target.closest&&e.target.closest('#mhome');if(!home)return;
+   const handle=e.target.closest&&e.target.closest('[data-mpin-drag]');
+   if(handle){
+    const card=handle.closest('[data-mpin-id]');if(!card)return;
+    e.preventDefault();e.stopPropagation();
+    drag={card,grid:card.parentElement,id:e.pointerId,moved:false};
+    card.classList.add('mpin-dragging');
+    try{handle.setPointerCapture(e.pointerId)}catch(_){}
+    return;
+   }
+   if(e.pointerType!=='touch')return;
+   const open=e.target.closest&&e.target.closest('[data-mmesa-open]');
+   if(!open||e.target.closest('[data-mpin-toggle]'))return;
+   lpFired=false;lpStart={x:e.clientX,y:e.clientY};
+   clearTimeout(lpTimer);
+   lpTimer=setTimeout(()=>{
+    lpFired=true;window.__mpinEatClick=Date.now();
+    try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
+    if(typeof nmOpen==='function')nmOpen(open.dataset.mmesaOpen,e.clientX,e.clientY);
+   },520);
+  },true);
+  document.addEventListener('pointermove',e=>{
+   if(lpTimer&&lpStart&&Math.hypot(e.clientX-lpStart.x,e.clientY-lpStart.y)>10){
+    clearTimeout(lpTimer);lpTimer=null}
+   if(!drag||e.pointerId!==drag.id)return;
+   e.preventDefault();drag.moved=true;
+   const cards=[...drag.grid.querySelectorAll('[data-mpin-id]')];
+   for(const c of cards){
+    if(c===drag.card)continue;
+    const r=c.getBoundingClientRect();
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+     const after=(e.clientY-r.top)>(r.height/2)||
+      ((e.clientY-r.top)>r.height*0.25&&(e.clientX-r.left)>(r.width/2));
+     drag.grid.insertBefore(drag.card,after?c.nextSibling:c);
+     break;
+    }
+   }
+  },true);
+  const endDrag=e=>{
+   if(lpTimer){clearTimeout(lpTimer);lpTimer=null}
+   if(!drag||(e.pointerId!==undefined&&e.pointerId!==drag.id))return;
+   const grid=drag.grid;drag.card.classList.remove('mpin-dragging');
+   const wasMoved=drag.moved;drag=null;
+   if(wasMoved){
+    window.__mpinEatClick=Date.now();
+    const ids=[...grid.querySelectorAll('[data-mpin-id]')].map(c=>c.dataset.mpinId);
+    if(typeof pinReorder==='function')pinReorder(ids);
+   }
+  };
+  document.addEventListener('pointerup',endDrag,true);
+  document.addEventListener('pointercancel',endDrag,true);
+  document.addEventListener('keydown',e=>{
+   const handle=e.target.closest&&e.target.closest('[data-mpin-drag]');
+   if(!handle||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+   e.preventDefault();
+   const card=handle.closest('[data-mpin-id]'),grid=card.parentElement;
+   const sib=(e.key==='ArrowUp'||e.key==='ArrowLeft')?card.previousElementSibling:card.nextElementSibling;
+   if(!sib)return;
+   if(e.key==='ArrowUp'||e.key==='ArrowLeft')grid.insertBefore(card,sib);
+   else grid.insertBefore(sib,card);
+   const ids=[...grid.querySelectorAll('[data-mpin-id]')].map(c=>c.dataset.mpinId);
+   if(typeof pinReorder==='function')pinReorder(ids);
+   const again=document.querySelector('[data-mpin-drag="'+card.dataset.mpinId+'"]');
+   if(again)again.focus();
+  },true);
+ })();
 
  document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-mhome-add]');if(!b)return;

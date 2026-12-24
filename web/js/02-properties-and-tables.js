@@ -228,7 +228,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  else if(t.id==='xz')exportAll();else if(t.id==='xi')$('#imi').click();else if(t.id==='xd')$('#imd').click();else if(t.id==='xt')go({t:'tr'});
  else if(t.dataset.tpl)fromTpl(t.dataset.tpl);
  else if(t.dataset.tpd!==undefined){TPLU.splice(+t.dataset.tpd,1);tplSave();renderTpl()}
- else if(t.id==='tps'){const n=cur();if(n){TPLU.push({n:n.title,b:n.body,p:{...(n.props||{})}});delete TPLU[TPLU.length-1].p.favorite;tplSave();toast('Modelo salvo')}}});
+ else if(t.id==='tps'){const n=cur();if(n){TPLU.push({n:n.title,b:n.body,p:{...(n.props||{})}});delete TPLU[TPLU.length-1].p.favorite;delete TPLU[TPLU.length-1].p.fixada;delete TPLU[TPLU.length-1].p.pinord;tplSave();toast('Modelo salvo')}}});
 const renderFolder=renameFolder;
 $('#xm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='xmn'){$('#xm').hidden=true;renameFolder($('#xm').dataset.f,e.target.value)}});
 /* texto no PDF/desenho: várias linhas, rotação, edição */

@@ -1,0 +1,27 @@
+/* Pin na Mesa (protótipo aprovado 24/12/2026): Fixadas no topo,
+   Recentes abaixo sem duplicar. Estado vazio escondido. */
+.mpin-h small{color:var(--mu);font-weight:550;font-size:13px;margin-left:4px}
+.mpin-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:6px}
+.mpin-card{display:flex;align-items:center;gap:4px;background:var(--sf);
+ border:1px solid var(--bd);border-radius:var(--mrad,18px);
+ box-shadow:0 2px 10px rgba(0,0,0,.05);padding:8px 10px 8px 4px;min-height:64px}
+html[data-mtheme=ink] .mpin-card{border-color:color-mix(in srgb,var(--ink) 14%,transparent)}
+.mpin-open{flex:1;min-width:0;border:0;background:none;text-align:left;color:var(--ink);
+ padding:6px 4px;cursor:pointer;font:inherit}
+.mpin-open b{display:block;font-size:16px;font-weight:680;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis}
+.mpin-open small{display:block;color:var(--mu);font-size:13px;margin-top:2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpin-drag{flex:none;width:40px;height:48px;border:0;background:none;color:var(--mu);
+ font-size:19px;cursor:grab;touch-action:none;border-radius:12px;opacity:.65}
+.mpin-drag:active{cursor:grabbing}
+.mpin-drag:focus-visible,.mpin-btn:focus-visible,.mpin-open:focus-visible{
+ outline:2px solid var(--ac);outline-offset:2px}
+.mpin-btn{flex:none;width:40px;height:40px;border:0;border-radius:50%;
+ background:color-mix(in srgb,var(--ink) 8%,transparent);cursor:pointer;font-size:16px}
+.mpin-card.mpin-dragging{opacity:.72;box-shadow:0 14px 34px rgba(0,0,0,.28);
+ position:relative;z-index:2}
+@media(min-width:761px){
+ body.dlay .mpin-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+ body.dlay .mpin-card{min-height:72px}
+}

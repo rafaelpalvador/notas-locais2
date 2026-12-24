@@ -1009,7 +1009,9 @@
   const hr=new Date().getHours();
   const greet=hr<12?T('Bom dia','Good morning'):hr<19?T('Boa tarde','Good afternoon'):T('Boa noite','Good evening');
   const dateStr=new Date().toLocaleDateString(en()?'en-US':'pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  const recents=[...S.notes].filter(n=>!n.trash).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,4);
+  const pinned=(typeof pinSort==='function'?pinSort(S.notes.filter(n=>!n.trash&&typeof isPin==='function'&&isPin(n))):[]);
+  const pinnedIds=new Set(pinned.map(n=>n.id));
+  const recents=[...S.notes].filter(n=>!n.trash&&!pinnedIds.has(n.id)).sort((a,b)=>(Date.parse(b.updated)||0)-(Date.parse(a.updated)||0)).slice(0,4);
   const groups=[];const byNote=new Map();
   rest.forEach(t=>{if(!byNote.has(t.n.id)){const g={n:t.n,tasks:[]};
     byNote.set(t.n.id,g);groups.push(g)}byNote.get(t.n.id).tasks.push(t)});
@@ -1025,7 +1027,19 @@
    +'<div class="mhome-quick"><input id="mhome-q" type="text" placeholder="'
    +T('Captura rápida…','Quick capture…')+'" aria-label="'+T('Captura rápida','Quick capture')+'">'
    +'<button data-mhome-add aria-label="'+T('Guardar captura','Save capture')+'">+</button></div>'
-   +(recents.length?'<h3 class="mmesa-sub">'+T('Continuar de onde parou','Pick up where you left off')+'</h3>'
+   +(pinned.length?'<h3 class="mmesa-sub mpin-h">📌 '+T('Fixadas','Pinned')
+     +' <small>'+pinned.length+' '+(pinned.length===1?T('nota','note'):T('notas','notes'))+'</small></h3>'
+     +'<div class="mpin-grid" id="mpin-grid">'+pinned.map(n=>
+       '<div class="mpin-card" data-mpin-id="'+n.id+'">'
+       +'<button class="mpin-drag" data-mpin-drag="'+n.id+'" aria-label="'
+       +T('Arrastar para ordenar','Drag to reorder')+'" title="'+T('Arrastar para ordenar','Drag to reorder')+'">⠿</button>'
+       +'<button class="mpin-open" data-mmesa-open="'+n.id+'"><b>'
+       +esc(n.title||T('Sem título','Untitled'))+'</b><small>'+esc(n.folder||T('Sem pasta','No folder'))
+       +'</small></button>'
+       +'<button class="mpin-btn" data-mpin-toggle="'+n.id+'" aria-label="'
+       +T('Desafixar da Mesa','Unpin from Desk')+'" title="'+T('Desafixar da Mesa','Unpin from Desk')+'">📌</button>'
+       +'</div>').join('')+'</div>':'')
+   +(recents.length?'<h3 class="mmesa-sub">'+T('Recentes','Recent')+'</h3>'
      +'<div class="mmesa-card">'+recents.map(n=>'<button class="mhome-rec" data-mmesa-open="'+n.id+'"><b>'
        +esc(n.title||T('Sem título','Untitled'))+'</b><small>'+esc(n.folder||T('Sem pasta','No folder'))
        +'</small></button>').join('')+'</div>':'')
@@ -1068,10 +1082,10 @@
   return h+'</div>';
  }
  let mesaSig='';
- function renderMesaHome(){
+ function renderMesaHome(force){
   const home=$q('#mhome');if(!home)return;
   const html=mesaHTML();
-  if(mesaSig===html&&home.innerHTML)return;
+  if(!force&&mesaSig===html&&home.innerHTML)return;
   mesaSig=html;home.innerHTML=html;
   if(window.taskBellPaint)window.taskBellPaint();
  }
@@ -1099,10 +1113,90 @@
      if(typeof toast==='function')toast(T('Tarefa concluída','Task done'));
      mesaSig='';renderMesaHome()}
     return}
+   const pinT=e.target.closest&&e.target.closest('[data-mpin-toggle]');
+   if(pinT){e.preventDefault();e.stopPropagation();
+    const n=S.notes.find(x=>x.id===pinT.dataset.mpinToggle);
+    if(n&&typeof pinSet==='function')pinSet([n],false);return}
    const open=e.target.closest&&e.target.closest('[data-mmesa-open]');
-   if(open){e.preventDefault();e.stopPropagation();openId(open.dataset.mmesaOpen)}
+   if(open){if(window.__mpinEatClick&&Date.now()-window.__mpinEatClick<700)return;
+    e.preventDefault();e.stopPropagation();openId(open.dataset.mmesaOpen)}
   },true);
  }
+
+ /* ---------- pin na Mesa: arrastar para ordenar + toque longo ----------
+    Arrastar pelo punho (mouse e toque) reordena ao vivo e grava a
+    ordem em props.pinord ao largar. Toque longo numa nota da Mesa
+    abre o mesmo menu da nota (fixar/desfixar); no desktop é o botão
+    direito, tratado pelo menu de contexto partilhado. */
+ (function(){
+  let drag=null,lpTimer=null,lpFired=false,lpStart=null;
+  document.addEventListener('pointerdown',e=>{
+   const home=e.target.closest&&e.target.closest('#mhome');if(!home)return;
+   const handle=e.target.closest&&e.target.closest('[data-mpin-drag]');
+   if(handle){
+    const card=handle.closest('[data-mpin-id]');if(!card)return;
+    e.preventDefault();e.stopPropagation();
+    drag={card,grid:card.parentElement,id:e.pointerId,moved:false};
+    card.classList.add('mpin-dragging');
+    try{handle.setPointerCapture(e.pointerId)}catch(_){}
+    return;
+   }
+   if(e.pointerType!=='touch')return;
+   const open=e.target.closest&&e.target.closest('[data-mmesa-open]');
+   if(!open||e.target.closest('[data-mpin-toggle]'))return;
+   lpFired=false;lpStart={x:e.clientX,y:e.clientY};
+   clearTimeout(lpTimer);
+   lpTimer=setTimeout(()=>{
+    lpFired=true;window.__mpinEatClick=Date.now();
+    try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
+    if(typeof nmOpen==='function')nmOpen(open.dataset.mmesaOpen,e.clientX,e.clientY);
+   },520);
+  },true);
+  document.addEventListener('pointermove',e=>{
+   if(lpTimer&&lpStart&&Math.hypot(e.clientX-lpStart.x,e.clientY-lpStart.y)>10){
+    clearTimeout(lpTimer);lpTimer=null}
+   if(!drag||e.pointerId!==drag.id)return;
+   e.preventDefault();drag.moved=true;
+   const cards=[...drag.grid.querySelectorAll('[data-mpin-id]')];
+   for(const c of cards){
+    if(c===drag.card)continue;
+    const r=c.getBoundingClientRect();
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+     const after=(e.clientY-r.top)>(r.height/2)||
+      ((e.clientY-r.top)>r.height*0.25&&(e.clientX-r.left)>(r.width/2));
+     drag.grid.insertBefore(drag.card,after?c.nextSibling:c);
+     break;
+    }
+   }
+  },true);
+  const endDrag=e=>{
+   if(lpTimer){clearTimeout(lpTimer);lpTimer=null}
+   if(!drag||(e.pointerId!==undefined&&e.pointerId!==drag.id))return;
+   const grid=drag.grid;drag.card.classList.remove('mpin-dragging');
+   const wasMoved=drag.moved;drag=null;
+   if(wasMoved){
+    window.__mpinEatClick=Date.now();
+    const ids=[...grid.querySelectorAll('[data-mpin-id]')].map(c=>c.dataset.mpinId);
+    if(typeof pinReorder==='function')pinReorder(ids);
+   }
+  };
+  document.addEventListener('pointerup',endDrag,true);
+  document.addEventListener('pointercancel',endDrag,true);
+  document.addEventListener('keydown',e=>{
+   const handle=e.target.closest&&e.target.closest('[data-mpin-drag]');
+   if(!handle||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+   e.preventDefault();
+   const card=handle.closest('[data-mpin-id]'),grid=card.parentElement;
+   const sib=(e.key==='ArrowUp'||e.key==='ArrowLeft')?card.previousElementSibling:card.nextElementSibling;
+   if(!sib)return;
+   if(e.key==='ArrowUp'||e.key==='ArrowLeft')grid.insertBefore(card,sib);
+   else grid.insertBefore(sib,card);
+   const ids=[...grid.querySelectorAll('[data-mpin-id]')].map(c=>c.dataset.mpinId);
+   if(typeof pinReorder==='function')pinReorder(ids);
+   const again=document.querySelector('[data-mpin-drag="'+card.dataset.mpinId+'"]');
+   if(again)again.focus();
+  },true);
+ })();
 
  document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-mhome-add]');if(!b)return;

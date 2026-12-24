@@ -97,7 +97,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  document.addEventListener('visibilitychange',()=>{if(auto()&&document.visibilityState==='hidden')wdSync(false);if(auto()&&document.visibilityState==='visible'&&Date.now()-WD.last>60000)wdSync(false)})})();
 
 /* ---------- 2) Nota do tipo tarefa (com alarme) ---------- */
-RES.push('todo','fixada','alarme');
+RES.push('todo','fixada','pinord','alarme');
 const isTodo=n=>!!n&&!!(n.props||{}).todo;const todoDone=n=>isTodo(n)&&n.props.todo==='x';
 function todoSet(n,v){n.props=n.props||{};if(v===null){delete n.props.todo;delete n.props.alarme}else n.props.todo=v;n.updated=now();persistNew(n);save();if(n.id===curId)todoHdr();renderSB();if(document.body.dataset.v==='l')go(view)}
 function todoHdr(){const n=cur(),w=$('#tdw');if(!w||!n)return;const t=isTodo(n);w.innerHTML=t?'<label class="tdck"><input type="checkbox" id="tdc"'+(todoDone(n)?' checked':'')+'> Concluída</label><input type="datetime-local" id="tda" title="Alarme" value="'+esc(String((n.props||{}).alarme||'').replace(' ','T'))+'"><button class="cvbtn" id="tdb" title="Voltar a ser nota comum">× Tarefa</button>':'<button class="cvbtn" id="tdb" title="Transformar esta nota numa tarefa com caixa de concluir e alarme">☐ Tarefa</button>'}
@@ -114,12 +114,20 @@ setInterval(()=>{const d=new Date(),p=x=>String(x).padStart(2,'0'),nowS=d.getFul
 /* ---------- 8) Ordenação e notas fixadas ---------- */
 let SORT={k:'title',d:1};try{SORT=Object.assign(SORT,JSON.parse(localStorage.getItem('ln:sort')||'{}'))}catch(e){}
 const isPin=n=>!!(n.props||{}).fixada;
+/* ordem manual das fixadas na Mesa: props.pinord no frontmatter, junto
+   de fixada/favorite, por isso sobrevive a reiniciar e sincroniza com
+   a nota. Sem pinord (fixadas antigas), cai para a mais recente. */
+const pinOrd=n=>{const v=parseFloat((n.props||{}).pinord);return isFinite(v)?v:Infinity};
+const pinSort=a=>a.slice().sort((x,y)=>(pinOrd(x)-pinOrd(y))||((y.updated||0)-(x.updated||0))||String(x.id).localeCompare(String(y.id)));
 function sortNotes(a,keepOrder){const k=SORT.k,d=SORT.d,v=n=>k==='title'?(n.title||'').toLowerCase():k==='created'?(n.created||''):(n.updated||'');
  const o=a.slice();if(!keepOrder)o.sort((x,y)=>{const p=v(x),q=v(y);return(k==='title'?p.localeCompare(q,undefined,{numeric:true}):p<q?-1:p>q?1:0)*d});
- return o.filter(isPin).concat(o.filter(n=>!isPin(n)).sort((x,y)=>keepOrder?0:(todoDone(x)-todoDone(y))))}
+ return pinSort(o.filter(isPin)).concat(o.filter(n=>!isPin(n)).sort((x,y)=>keepOrder?0:(todoDone(x)-todoDone(y))))}
 const _listFor14=listFor;listFor=function(){const r=_listFor14.apply(this,arguments);if(r&&Array.isArray(r[1]))r[1]=sortNotes(r[1],view.t==='q'&&!SORT.qs);return r};
 notesIn=f=>sortNotes(S.notes.filter(n=>(n.folder||'')===f));
-function pinSet(ns,v){ns.forEach(n=>{n.props=n.props||{};if(v)n.props.fixada='1';else delete n.props.fixada;n.updated=now();persistNew(n)});save();renderSB();if(document.body.dataset.v==='l')go(view)}
+function pinSet(ns,v){let next=Math.max(0,...S.notes.filter(isPin).map(n=>isFinite(pinOrd(n))?pinOrd(n):0));
+ ns.forEach(n=>{n.props=n.props||{};if(v){if(!isPin(n)||!isFinite(pinOrd(n)))n.props.pinord=String(++next);n.props.fixada='1'}else{delete n.props.fixada;delete n.props.pinord}n.updated=now();persistNew(n)});
+ save();renderSB();if(document.body.dataset.v==='l'&&!document.body.classList.contains('mhome'))go(view);if(window.renderMesaHome)window.renderMesaHome(true)}
+function pinReorder(ids){ids.forEach((id,i)=>{const n=S.notes.find(x=>x.id===id);if(!n||!isPin(n))return;n.props=n.props||{};n.props.pinord=String(i+1);persistNew(n)});save();if(window.renderMesaHome)window.renderMesaHome(true)}
 const _card14=card;card=function(n,q){let h=_card14(n,q);const pre=(isTodo(n)?'<input type="checkbox" class="tdc2" data-tdid="'+n.id+'"'+(todoDone(n)?' checked':'')+'> ':'')+(isPin(n)?'<span class="pin" title="Fixada">📌</span> ':'');
  if(pre)h=h.replace('<b>',pre+'<b>');if(todoDone(n))h=h.replace('class="cd"','class="cd tddone"');return h};
 const _noteRow14=noteRow;noteRow=function(n,dp){let h=_noteRow14(n,dp);if(isTodo(n))h=h.replace(/<svg class="fic"[\s\S]*?<\/svg>|<i class="nic2">[\s\S]*?<\/i>/,'<input type="checkbox" class="tdc2" data-tdid="'+n.id+'"'+(todoDone(n)?' checked':'')+'>');
@@ -238,7 +246,7 @@ const ic15=k=>'<svg viewBox="0 0 24 24">'+(IC15[k]||'')+'</svg>';
 const DESK=!/Android|iPhone|iPad/i.test(navigator.userAgent);
 function nmItems(n){const G=[];const it=(k,l,a,c)=>({k,l,a,c});
  G.push([it('tab','Abrir em uma nova aba','tab'),it('side','Abrir ao lado (à direita)','side')]);
- G.push([it('dup','Fazer uma cópia','dup'),it('mv','Mover para…','mv'),it('fav',isFav(n)?'Remover dos favoritos':'Adicionar aos favoritos','fav'),it('pin',isPin(n)?'Desafixar':'Fixar no topo','pin'),it('todo',isTodo(n)?'Voltar a ser nota comum':'Transformar em tarefa','todo'),it('merge','Mesclar a nota inteira com…','merge')]);
+ G.push([it('dup','Fazer uma cópia','dup'),it('mv','Mover para…','mv'),it('fav',isFav(n)?'Remover dos favoritos':'Adicionar aos favoritos','fav'),it('pin',isPin(n)?'Desafixar da Mesa':'Fixar na Mesa','pin'),it('todo',isTodo(n)?'Voltar a ser nota comum':'Transformar em tarefa','todo'),it('merge','Mesclar a nota inteira com…','merge')]);
  G.push([it('link','Copiar link [[…]]','link'),it('copy','Copiar conteúdo (Markdown)','copy')]);
  G.push([it('hist','Abrir o histórico de versões','hist')]);
  const g4=[];if(AT&&DESK){g4.push(it('ext','Abrir com o aplicativo padrão','ext'),it('dir','Mostrar na pasta','dir'))}g4.push(it('dl','Exportar como .md','dl'));G.push(g4);
@@ -259,7 +267,7 @@ async function nmDo(a,n){const touch=()=>{n.updated=now();persistNew(n);save();r
  switch(a){
  case'tab':tabOpen(n.id,true);break;
  case'side':sideOpen(n.id);break;
- case'dup':{const c=mk(n.title+' (cópia)',n.folder,n.body);c.props={...(n.props||{})};delete c.props.fixada;S.notes.unshift(c);persistNew(c);save();openId(c.id);toast('Cópia criada');break}
+ case'dup':{const c=mk(n.title+' (cópia)',n.folder,n.body);c.props={...(n.props||{})};delete c.props.fixada;delete c.props.pinord;S.notes.unshift(c);persistNew(c);save();openId(c.id);toast('Cópia criada');break}
  case'mv':nmPick('Mover "'+n.title+'" para…',[['','📥 Raiz (sem pasta)'],...FL().sort().map(f=>[f,'📁 '+f])],f=>{n.folder=f;touch();toast('Movida para '+(f||'a raiz'))});break;
  case'fav':n.props=n.props||{};if(isFav(n))delete n.props.favorite;else n.props.favorite='true';touch();if(n.id===curId)favLabel();break;
  case'pin':pinSet([n],!isPin(n));break;
@@ -276,9 +284,9 @@ async function nmDo(a,n){const touch=()=>{n.updated=now();persistNew(n);save();r
  case'sel':SELN.add(n.id);SELA=n.id;selPaint();break;
  case'ren':{const v=(await askText('Novo nome da nota',n.title));if(v&&v.trim()&&v.trim()!==n.title){const old=n.title;n.title=v.trim();if(typeof relink==='function')relink(old,n.title);touch()}break}
  case'del':{if(ST.confirmDel!==false&&!(await askConfirm('Mover "'+n.title+'" para a lixeira?')))break;const id=n.id;trash(n);if(FH)fsDel(id);if(AT)AT.invoke('delete_note',{id}).catch(()=>{});S.notes=S.notes.filter(x=>x.id!==id);save();if(id===curId){curId=S.notes[0]&&S.notes[0].id;go({t:'all'})}else renderSB();toast('Nota na lixeira','Desfazer',()=>{restoreNote(id);save();renderSB()});break}}}
-const NSEL='#sb .it[data-id],#lv .cd[data-id],#tabs [data-id],#bl [data-id]';
+const NSEL='#sb .it[data-id],#lv .cd[data-id],#tabs [data-id],#bl [data-id],#mhome [data-mmesa-open]';
 window.addEventListener('contextmenu',e=>{const el=e.target.closest&&e.target.closest(NSEL);if(!el)return;if(Date.now()-(window.__lastTouch||0)<1500||(e.pointerType==='touch')||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)){e.preventDefault();return}if(typeof SELN!=='undefined'&&SELN.size>1&&SELN.has(el.dataset.id))return;
- if(!S.notes.some(n=>n.id===el.dataset.id))return;e.preventDefault();e.stopImmediatePropagation();nmOpen(el.dataset.id,e.clientX,e.clientY)},true);
+ const nid=el.dataset.id||el.dataset.mmesaOpen;if(!S.notes.some(n=>n.id===nid))return;e.preventDefault();e.stopImmediatePropagation();nmOpen(nid,e.clientX,e.clientY)},true);
 window.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('[data-nmo]');
  if(b){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const el=b.closest('[data-id]'),r=b.getBoundingClientRect();nmOpen(el.dataset.id,r.right-4,r.bottom+2);return}
  const it=t.closest('#nmm [data-nm]');if(it){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const n=S.notes.find(z=>z.id===$('#nmm').dataset.id);const a=it.dataset.nm;if(a!=='mv'&&a!=='merge')nmClose();else $('#nmm').hidden=true;if(n)nmDo(a,n);return}
