@@ -34,6 +34,7 @@
   "web/js/15-deep-link.js",
   "web/js/16-desktop-redesign.js",
   "web/js/17-task-notifications.js",
-  "web/js/18-editor-header.js"
+  "web/js/18-editor-header.js",
+  "web/js/19-back-stack.js"
  ]
 }
