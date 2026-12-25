@@ -37,3 +37,5 @@ print('android icons ok')
 # widgets de tarefas e notas: injetados aqui porque o workflow já chama
 # este script depois do tauri android init, sem mudar o workflow
 exec(compile(open('scripts/android_widgets.py',encoding='utf-8').read(),'android_widgets.py','exec'),{'__name__':'__main__'})
+# gesto voltar: callback nativo na MainActivity gerada, idempotente
+exec(compile(open('scripts/android_back.py',encoding='utf-8').read(),'android_back.py','exec'),{'__name__':'__main__'})

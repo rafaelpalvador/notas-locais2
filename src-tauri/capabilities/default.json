@@ -9,6 +9,7 @@
     "notification:default",
     "opener:default",
     "share-file:default",
-    "deep-link:default"
+    "deep-link:default",
+    "core:app:allow-exit"
   ]
 }

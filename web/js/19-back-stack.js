@@ -1,9 +1,14 @@
 /* Gesto/botão voltar do Android (e voltar do navegador): pilha de voltar.
-   O WebView do Tauri entrega o voltar como navegação no histórico quando
-   há entrada para onde voltar; sem entrada, a activity fecha e o app sai
-   de qualquer tela. Por isso mantemos uma entrada-guarda no histórico:
-   cada voltar dispara popstate, tratamos um nível da pilha e rearmamos a
-   guarda. Só na Mesa, sem nada aberto, o voltar sai/minimiza.
+   No Android, quem entrega o gesto é o callback nativo injetado por
+   scripts/android_back.py na MainActivity gerada (OnBackPressedCallback),
+   que chama window.__marginaliaNativeBack; como reserva, registamos
+   também o onBackButtonPress oficial do Tauri 2.9+. A guarda popstate
+   anterior falhou no Honor porque a activity do Tauri não traduz o
+   gesto em navegação no histórico do WebView (handleBackNavigation
+   desligado por padrão): sem callback nativo, o Android fechava a
+   activity sem o JS alguma vez ser chamado. A guarda no histórico fica
+   só para navegador web. Só na Mesa, sem nada aberto, o voltar
+   minimiza/sai.
    Níveis, do topo para baixo:
    1. folha/modal/menu/popover/Detalhes/estilos/busca na nota/seleção;
    2. modo foco;
@@ -14,6 +19,7 @@
    Esc do desktop não é tocado: isto só ouve popstate/backbutton. */
 (function(){
  const B=document.body;
+ const androidTauri=/Android/i.test(navigator.userAgent||'')&&!!window.__TAURI__;
  const $q=s=>document.querySelector(s);
  const vis=el=>!!el&&!el.hidden&&el.getClientRects().length>0;
  const navNow=()=>{const b=$q('#tbr .navbtn.on');return b?b.dataset.nav:null};
@@ -76,9 +82,15 @@
  let exiting=false;
  function exitApp(){
   if(exiting)return;exiting=true;
-  const android=/Android/i.test(navigator.userAgent||'');
   const T=window.__TAURI__;
-  if(android&&T&&T.window&&T.window.getCurrentWindow){
+  if(androidTauri&&T&&T.app&&T.app.exit){
+   /* reserva: só alcançado se o onBackButtonPress oficial disparar em
+      vez do callback Kotlin (que minimiza com moveTaskToBack) */
+   Promise.resolve().then(()=>T.app.exit(0))
+    .catch(()=>{exiting=false});
+   return;
+  }
+  if(androidTauri&&T&&T.window&&T.window.getCurrentWindow){
    /* minimiza como o voltar do Android na raiz; se a janela não
       suportar, fecha. A guarda é rearmada para o regresso ao app. */
    arm();
@@ -154,7 +166,7 @@
  /* ---------- guarda no histórico ---------- */
  let armed=false,suppressPop=false;
  function arm(){
-  if(armed)return;
+  if(armed||androidTauri)return; /* Android: callback nativo, sem guarda */
   try{history.pushState({mback:1},'');armed=true}catch(e){}
  }
  addEventListener('popstate',()=>{
@@ -167,6 +179,7 @@
  });
  /* alguns WebViews entregam também o evento clássico */
  document.addEventListener('backbutton',e=>{
+  if(androidTauri)return; /* evitar dupla entrega com o callback nativo */
   e.preventDefault();
   let consumed=false;
   try{consumed=handleBack()}catch(err){consumed=false}
@@ -174,4 +187,24 @@
  },false);
  arm();
  window.__handleBack=handleBack;
+ /* entrada do callback Kotlin: true = nível consumido, fica no app;
+    false = Mesa raiz, o Kotlin minimiza com moveTaskToBack */
+ window.__marginaliaNativeBack=()=>{
+  try{return !!handleBack()}catch(e){return false}};
+ /* reserva oficial Tauri 2.9+: registar assume o comportamento padrão.
+    Com o callback Kotlin no topo do dispatcher isto não dispara em
+    duplicado; se a injeção nativa falhar num template futuro, isto
+    ainda impede o gesto de fechar o app de qualquer tela. */
+ if(androidTauri){
+  try{
+   const app=window.__TAURI__.app;
+   if(app&&app.onBackButtonPress){
+    Promise.resolve(app.onBackButtonPress(()=>{
+     let consumed=false;
+     try{consumed=handleBack()}catch(e){consumed=false}
+     if(!consumed)exitApp();
+    })).catch(()=>{});
+   }
+  }catch(e){}
+ }
 })();
