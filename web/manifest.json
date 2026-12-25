@@ -13,7 +13,8 @@
   "web/styles/09-fonts-and-glass.css",
   "web/styles/10-reading-library-settings.css",
   "web/styles/11-pin-mesa.css",
-  "web/styles/12-editor-header.css"
+  "web/styles/12-editor-header.css",
+  "web/styles/13-option-a-reading.css"
  ],
  "scripts": [
   "web/js/00-bus.js",

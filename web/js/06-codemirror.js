@@ -61,14 +61,27 @@ function inlineDecos(view){const st=view.state,doc=st.doc,b=new C.RangeSetBuilde
  for(const{from,to}of view.visibleRanges){
   let ln=doc.lineAt(from);
   while(true){const tx=ln.text,act=lineActive(st,ln);let m;
-   if(m=tx.match(/^(#{1,6})\s/)){const dupT=lp&&ln.number<=3&&m[1].length===1&&typeof cur==='function'&&cur()&&tx.slice(m[0].length).trim().toLowerCase()===(cur().title||'').trim().toLowerCase();if(dupT&&!act)add(ln.from,ln.to,C.Decoration.replace({}));else{add(ln.from,ln.from,C.Decoration.line({class:'cm-line-h cm-h'+m[1].length}));if(lp&&!act)hide(ln.from,ln.from+m[0].length)}}
+   if(m=tx.match(/^(#{1,6})\s/)){const dupT=lp&&ln.number<=3&&m[1].length===1&&typeof cur==='function'&&cur()&&tx.slice(m[0].length).trim().toLowerCase()===(cur().title||'').trim().toLowerCase();if(dupT&&!act)add(ln.from,ln.to,C.Decoration.replace({}));else{const pvTx=ln.number>1?doc.line(ln.number-1).text:null,nxTx=ln.number<doc.lines?doc.line(ln.number+1).text:null;add(ln.from,ln.from,C.Decoration.line({class:'cm-line-h cm-h'+m[1].length+(ln.number===1?' cm-first':'')+(pvTx!==null&&!pvTx.trim()?' cm-after-blank':'')+(nxTx!==null&&!nxTx.trim()?' cm-before-blank':'')}));if(lp&&!act)hide(ln.from,ln.from+m[0].length)}}
    if(m=tx.match(/^>\s?\[!(\w+)((?:\|[^\]\n]*)?)\]([+-]?)\s*(.*)$/)){const ty=m[1].toLowerCase(),cmeta=coMeta(m[2]),cst=coStyle(cmeta);let k=ln.number+1;while(k<=doc.lines&&/^>/.test(doc.line(k).text))k++;const one=k===ln.number+1;add(ln.from,ln.from,C.Decoration.line({class:'cm-co cm-co-h cm-co-'+ty+(one?' cm-co-z':''),attributes:cst?{style:cst}:{}}));if(lp&&!act){add(ln.from,ln.from+tx.indexOf(']')+1+m[3].length,C.Decoration.replace({widget:new InlW('<i class="cm-coi">'+esc(cmeta.icon||CALLI[ty]||'✎')+'</i>'+(m[4]?'':'<span class="cm-con">'+esc(coName(ty))+'</span>'),'co'+ty+m[2]+(m[4]?1:0))}))}add(ln.to,ln.to,C.Decoration.widget({widget:new CoMenuW(),side:1}));
     k=ln.number+1;while(k<=doc.lines&&/^>/.test(doc.line(k).text)){const l2=doc.line(k);const last=!(k+1<=doc.lines&&/^>/.test(doc.line(k+1).text));add(l2.from,l2.from,C.Decoration.line({class:'cm-co cm-co-b cm-co-'+ty+(last?' cm-co-z':''),attributes:cst?{style:cst}:{}}));if(lp&&!lineActive(st,l2))hide(l2.from,l2.from+(l2.text.match(/^>\s?/)[0].length));k++}}
    else if(/^>/.test(tx)&&!(ln.number>1&&/^>/.test(doc.line(ln.number-1).text)&&cmCallStart(doc,ln.number))){add(ln.from,ln.from,C.Decoration.line({class:'cm-bq'}));if(lp&&!act)hide(ln.from,ln.from+(tx.match(/^>\s?/)[0].length))}
    if(/^\[\^[^\]\s]+\]:/.test(tx))add(ln.from,ln.from,C.Decoration.line({class:'cm-fnd'}));
    if(/^:\s+\S/.test(tx)){add(ln.from,ln.from,C.Decoration.line({class:'cm-dd'}));if(lp&&!act)hide(ln.from,ln.from+tx.match(/^:\s+/)[0].length)}
+   /* opção A: respiro por tipo de linha, também com o cursor nela */
+   {const nxTx=ln.number<doc.lines?doc.line(ln.number+1).text:null;
+    const nxBlank=nxTx!==null&&!nxTx.trim(),nxHead=nxTx!==null&&/^#{1,6}\s/.test(nxTx);
+    const nxList=nxTx!==null&&/^\s*(?:[-*+]|\d+[.)])\s/.test(nxTx);
+    const taskM=tx.match(/^\s*(?:[-*+]|\d+[.)])\s\[( |x|X)\]\s/);
+    const listM=!taskM&&/^\s*(?:[-*+]|\d+[.)])\s/.test(tx);
+    if(!tx.trim())add(ln.from,ln.from,C.Decoration.line({class:'cm-blank'}));
+    else if(taskM||listM){let cls=taskM?'cm-task':'cm-list';
+     if(taskM&&taskM[1]!==' ')cls+=' cm-done';
+     if(!nxList)cls+=nxBlank?' cm-list-end-blank':nxHead||nxTx===null?' cm-list-end-heading':' cm-list-end-para';
+     add(ln.from,ln.from,C.Decoration.line({class:cls}))}
+    else if(!/^#{1,6}\s/.test(tx)&&!/^>/.test(tx)&&!/^\s*(?:```|~~~|\||---|\*\*\*|___)/.test(tx))
+     add(ln.from,ln.from,C.Decoration.line({class:'cm-para'+(nxList?' cm-para-before-list':'')}));}
    if(lp&&!act){
-    if(m=tx.match(/^(\s*)([-*+])\s\[( |x|X)\]\s/)){const p=ln.from+m[1].length;add(p,p+m[0].length-m[1].length,C.Decoration.replace({widget:new CkW(m[3]!==' ',p+m[2].length+2)}));add(ln.from,ln.from,C.Decoration.line({class:'cm-task'+(m[3]!==' '?' cm-done':'')}))}
+    if(m=tx.match(/^(\s*)([-*+])\s\[( |x|X)\]\s/)){const p=ln.from+m[1].length;add(p,p+m[0].length-m[1].length,C.Decoration.replace({widget:new CkW(m[3]!==' ',p+m[2].length+2)}))}
     else if(m=tx.match(/^(\s*)([-*+])\s/))add(ln.from+m[1].length,ln.from+m[1].length+1,C.Decoration.replace({widget:new BulW('•')}));
     if(/^(\s*)(---|\*\*\*|___)\s*$/.test(tx))add(ln.from,ln.to,C.Decoration.replace({widget:new InlW('<hr>','hr','cm-iw-hr')}));
    }

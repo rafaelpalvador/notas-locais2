@@ -49,7 +49,10 @@
  details.id='edetails';details.hidden=true;
  details.setAttribute('aria-label',T('Detalhes da nota','Note details'));
  details.innerHTML=
-  '<div class="edetails-grid">'
+  '<div class="edetails-head"><strong>'+T('Detalhes','Details')+'</strong>'
+  +'<button type="button" class="edetails-close" data-ehdr-close-details="1">'
+  +T('Fechar','Close')+'</button></div>'
+  +'<div class="edetails-grid">'
   +'<div class="edetail-block"><h3>'+T('Nota','Note')+'</h3>'
   +'<div id="edetail-meta"></div><div id="edetail-sub"></div><div id="edetail-props"></div></div>'
   +'<div class="edetail-block"><h3>'+T('Ações','Actions')+'</h3>'
@@ -88,6 +91,7 @@
   const h=$q('#hmm');if(h)h.hidden=true;
  }
  function closeDetails(){
+  B.classList.remove('edetails-open');
   if(details.hidden)return;
   details.hidden=true;
   const b=$q('#edetails-btn');if(b)b.setAttribute('aria-expanded','false');
@@ -95,6 +99,7 @@
  function openDetails(){
   closeStyleMenus();closePops();
   details.hidden=false;
+  B.classList.add('edetails-open');
   const b=$q('#edetails-btn');if(b)b.setAttribute('aria-expanded','true');
   paintMeta();
  }
@@ -116,6 +121,10 @@
   const n=note();const tx=$q('#emeta-tx'),meta=$q('#edetail-meta');
   const btn=$q('#edetails-btn');
   if(btn)btn.textContent=T('Detalhes','Details');
+  const head=details.querySelector('.edetails-head strong');
+  if(head)head.textContent=T('Detalhes','Details');
+  const closeBtn=details.querySelector('.edetails-close');
+  if(closeBtn)closeBtn.textContent=T('Fechar','Close');
   if(!n){if(tx)tx.textContent='';if(meta)meta.innerHTML='';return}
   const st=$q('#st');
   let saved=st&&st.textContent.trim()?st.textContent.trim():'';
@@ -205,6 +214,9 @@
   if(t.closest('[data-ehdr-toggle]')){
    e.preventDefault();e.stopPropagation();
    setManual(!collapsed());return}
+  if(t.closest('[data-ehdr-close-details]')){
+   e.preventDefault();e.stopPropagation();
+   closeDetails();return}
   if(t.closest('#edetails-btn')){
    e.preventDefault();e.stopPropagation();
    details.hidden?openDetails():closeDetails();return}
