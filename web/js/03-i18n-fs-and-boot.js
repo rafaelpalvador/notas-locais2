@@ -29,7 +29,10 @@ const hdb=()=>new Promise((ok,no)=>{const r=indexedDB.open('ln-fs',1);r.onupgrad
 const hput=async h=>{const d=await hdb();await new Promise((ok,no)=>{const t=d.transaction('h','readwrite');t.objectStore('h').put(h,'root');t.oncomplete=ok;t.onerror=()=>no(t.error)})};
 const hget=async()=>{try{const d=await hdb();return await new Promise(ok=>{const r=d.transaction('h').objectStore('h').get('root');r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}};
 const hdel=async()=>{try{const d=await hdb();await new Promise(ok=>{const t=d.transaction('h','readwrite');t.objectStore('h').delete('root');t.oncomplete=ok;t.onerror=ok})}catch(e){}};
-const fsafe=x=>x.replace(/[\\/:*?"<>|]/g,'-').trim().replace(/^\.+|\.+$/g,'')||'Sem título';
+const fsafe=x=>String(x??'').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g,'-').trim().replace(/^\.+|\.+$/g,'')||'Sem título';
+/* Título completo fica no frontmatter; só o nome do arquivo é limitado
+   em bytes UTF-8 para nunca passar do limite do sistema de arquivos. */
+const fsafeTitle=x=>{let s=fsafe(x);const enc=new TextEncoder();while(enc.encode(s).length>160)s=s.slice(0,-1);return s.trim().replace(/\.+$/,'')||'Sem título'};
 const fmMd=n=>'---\nid: "'+yq(n.id)+'"\ntitle: "'+yq(n.title)+'"\ncreated: '+yq(n.created)+'\nupdated: '+yq(n.updated)+'\ntags: ['+tagsOf(n).join(', ')+']'+pyaml(n)+'\n---\n\n'+n.body;
 function parseMd(t,folder,stem){t=String(t??'').replace(/\r\n?/g,'\n');const n={id:'',title:stem,folder,created:'',updated:'',body:t};
  if(t.startsWith('---\n')){const k=t.indexOf('\n---',4);if(k>0){t.slice(4,k).split('\n').forEach(l=>{const i=l.indexOf(':');if(i<0)return;const key=l.slice(0,i).trim(),v=l.slice(i+1).trim().replace(/^"|"$/g,'').replace(/\\"/g,'"');if(['id','title','created','updated'].includes(key))n[key]=v;else if(key!=='tags'&&key!=='folder')(n.props=n.props||{})[key]=v});n.body=t.slice(k+4).replace(/^\n+/,'')}}return n}
@@ -37,8 +40,8 @@ async function fsDir(path,root){let d=root||FH;for(const p of path)d=await d.get
 async function fsWalk(dir,path,out,fo){for await(const[name,h]of dir.entries()){
  if(h.kind==='directory'){if(name==='assets'||name[0]==='.')continue;const p=[...path,name];fo.push(p.join('/'));await fsWalk(h,p,out,fo)}
  else if(name.endsWith('.md')){const n=parseMd(await(await h.getFile()).text(),path.join('/'),name.slice(0,-3));n._f=name;out.push(n)}}}
-async function fsSaveNow(n){const path=n.folder.split('/').filter(Boolean).map(fsafe),key=path.join('/'),dir=await fsDir(path),o=FSM.get(n.id);let name=fsafe(n.title)+'.md';
- if([...FSM].some(([id,m])=>id!==n.id&&m.file===name&&m.dir.join('/')===key))name=fsafe(n.title)+' ('+n.id.slice(0,4)+').md';
+async function fsSaveNow(n){const path=n.folder.split('/').filter(Boolean).map(fsafe),key=path.join('/'),dir=await fsDir(path),o=FSM.get(n.id);let name=fsafeTitle(n.title)+'.md';
+ if([...FSM].some(([id,m])=>id!==n.id&&m.file===name&&m.dir.join('/')===key))name=fsafeTitle(n.title)+' ('+n.id.slice(0,4)+').md';
  const w=await(await dir.getFileHandle(name,{create:true})).createWritable();await w.write(fmMd(n));await w.close();
  if(o&&(o.file!==name||o.dir.join('/')!==key)){try{await(await fsDir(o.dir)).removeEntry(o.file)}catch(e){}}FSM.set(n.id,{dir:path,file:name})}
 const fsErr=()=>{$('#st').textContent='Erro ao gravar na pasta'};

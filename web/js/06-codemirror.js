@@ -200,7 +200,7 @@ window.cmRefresh=()=>{if(!V)return;V.dispatch({effects:lpComp.reconfigure(lpExt(
 /* renderPV: no modo Escrita o editor é a própria visualização */
 const _renderPV10=renderPV;renderPV=function(){const n=cur();if(V&&n){if(NOTE!==n.id||V.state.doc.toString()!==n.body){MUTE++;try{VD.set.call(ED,n.body)}finally{MUTE--}fromEd()}}
  if(isLPm()&&!isLk(n)){document.body.classList.remove('lkd');if(V)V.requestMeasure();try{roApply()}catch(e){}return}_renderPV10.apply(this,arguments)};
-const _modeChanged=modeChanged;modeChanged=function(){cmRefresh();_modeChanged.apply(this,arguments);if(isLPm()&&V){V.requestMeasure();setTimeout(()=>V.focus(),0)}};
+const _modeChanged=modeChanged;modeChanged=function(){cmRefresh();_modeChanged.apply(this,arguments);if(isLPm()&&V){V.requestMeasure();setTimeout(()=>{const a=document.activeElement;if(!a||(a.id!=='ti'&&!(a.closest&&a.closest('.ehdr-title'))))V.focus()},0)}};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#bar [data-m]');if(t)setTimeout(()=>{cmRefresh();if(V)V.requestMeasure()},0)});
 /* realce de código na Leitura (mesmas cores do editor) */
 window.hlCode=function(root){(root||document).querySelectorAll('.cb pre code:not(.hl), pre>code:not(.hl)').forEach(el=>{const cls=(el.className.match(/lang(?:uage)?-([\w+#-]+)/)||[])[1]||(el.closest('.cb')&&(el.closest('.cb').dataset.lang||''))||'';

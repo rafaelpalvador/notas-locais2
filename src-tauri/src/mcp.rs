@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 use std::{fs, io::{BufRead, Write}, path::{Path, PathBuf}};
 
-use crate::{expand_path, find, render, safe, walk, write_atomic, Note};
+use crate::{expand_path, find, render, safe, safe_title_stem, walk, write_atomic, Note};
 
 const APP_ID: &str = "app.notaslocais";
 
@@ -120,8 +120,9 @@ fn save(root: &Path, note: &Note) -> Result<(), String> {
     for s in note.folder.split('/').filter(|s| !s.is_empty() && *s != "..") { dir.push(safe(s)); }
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let old = find(root, &note.id);
-    let mut path = dir.join(format!("{}.md", safe(&note.title)));
-    if path.exists() && old.as_ref() != Some(&path) { let short: String = note.id.chars().take(4).collect(); path = dir.join(format!("{} ({}).md", safe(&note.title), short)); }
+    let stem = safe_title_stem(&note.title);
+    let mut path = dir.join(format!("{stem}.md"));
+    if path.exists() && old.as_ref() != Some(&path) { let short: String = note.id.chars().take(4).collect(); path = dir.join(format!("{stem} ({short}).md")); }
     write_atomic(&path, render(note).as_bytes())?;
     if let Some(o) = old { if o != path { let _ = fs::remove_file(o); } }
     Ok(())

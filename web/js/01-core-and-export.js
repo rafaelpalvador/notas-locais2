@@ -142,7 +142,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'
 $('#ed').addEventListener('input',e=>{const ed=e.target,n=cur();if(!n)return;
  if(e.data==='='){const p=ed.selectionStart,ls=ed.value.lastIndexOf('\n',p-1)+1,r=calc(ed.value.slice(ls,p-1).replace(/^\s*[-*]\s+/,''));if(r!==null)ed.setRangeText(' '+fmt(r),p,p,'end')}
  n.body=ed.value;n.updated=now();save();renderPV()});
-$('#ti').addEventListener('input',e=>{const n=cur();if(!n)return;n.title=e.target.value.trim()?e.target.value:(UI.lang==='en'?'Untitled':'Sem título');n.updated=now();save();renderSB()});
+$('#ti').addEventListener('input',e=>{const n=cur();if(!n)return;const t=e.target;if(/[\r\n\t]/.test(t.value)){const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.replace(/[\r\n\t]/g,' ');try{t.setSelectionRange(a,b)}catch(_){}}n.title=t.value.trim()?t.value:(UI.lang==='en'?'Untitled':'Sem título');n.updated=now();save();renderSB()});
 $('#fs').addEventListener('change',e=>{const n=cur();if(!n)return;n.folder=e.target.value;n.updated=now();save();renderSB();renderPV()});
 $('#q').addEventListener('input',e=>{const v=e.target.value.trim();v?go({t:'q',q:v}):go({t:'all'})});
 $('#nf').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const f=e.target.value.trim().replace(/^\/|\/$/g,'');if(!f)return;

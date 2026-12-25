@@ -2459,6 +2459,21 @@ body.ehdr-collapsed #ft{display:none!important}
 @media(min-width:761px){
  body.dlay:has(#edetails:not([hidden])) #didx{display:none!important}
 }
+
+/* ---------- título longo: quebra, cresce e rola dentro do campo ---------- */
+#ti{flex:none!important;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain;
+ touch-action:pan-y;scrollbar-width:thin;
+ max-height:min(44dvh,420px);scroll-margin-top:64px}
+.ehdr-title{cursor:text}
+.ehdr-title:focus-visible{outline:2px solid var(--ac);outline-offset:3px;
+ border-radius:6px}
+@media(max-width:760px){
+ body.mlay #ti{max-height:min(44dvh,380px)}
+}
+/* teto legado de 320px cortava o clique na parte baixa do título longo */
+#bar{max-height:none}
 </style>
 </head>
 <body data-m="view" data-v="n">
@@ -2715,7 +2730,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'
 $('#ed').addEventListener('input',e=>{const ed=e.target,n=cur();if(!n)return;
  if(e.data==='='){const p=ed.selectionStart,ls=ed.value.lastIndexOf('\n',p-1)+1,r=calc(ed.value.slice(ls,p-1).replace(/^\s*[-*]\s+/,''));if(r!==null)ed.setRangeText(' '+fmt(r),p,p,'end')}
  n.body=ed.value;n.updated=now();save();renderPV()});
-$('#ti').addEventListener('input',e=>{const n=cur();if(!n)return;n.title=e.target.value.trim()?e.target.value:(UI.lang==='en'?'Untitled':'Sem título');n.updated=now();save();renderSB()});
+$('#ti').addEventListener('input',e=>{const n=cur();if(!n)return;const t=e.target;if(/[\r\n\t]/.test(t.value)){const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.replace(/[\r\n\t]/g,' ');try{t.setSelectionRange(a,b)}catch(_){}}n.title=t.value.trim()?t.value:(UI.lang==='en'?'Untitled':'Sem título');n.updated=now();save();renderSB()});
 $('#fs').addEventListener('change',e=>{const n=cur();if(!n)return;n.folder=e.target.value;n.updated=now();save();renderSB();renderPV()});
 $('#q').addEventListener('input',e=>{const v=e.target.value.trim();v?go({t:'q',q:v}):go({t:'all'})});
 $('#nf').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const f=e.target.value.trim().replace(/^\/|\/$/g,'');if(!f)return;
@@ -3262,7 +3277,7 @@ document.addEventListener('drop',e=>{const t=dzT(e);document.querySelectorAll('.
 /* renomear nota: atualizar links */
 let OLDT='';$('#ti').addEventListener('focus',()=>{const n=cur();OLDT=n?n.title:''});
 function relink(a,b){const re=new RegExp('(@\\[|\\[\\[)'+rxe(a)+'(?=\\]|\\|)','gi');let c=0;S.notes.forEach(n=>{const t=n.body.replace(re,(_,p)=>p+b);if(t!==n.body){n.body=t;n.updated=now();persistNew(n);c++}});if(c){save();const n=cur();if(n)$('#ed').value=n.body;renderPV();toast(c+' links atualizados')}}
-$('#ti').addEventListener('change',()=>{const n=cur();if(n&&OLDT&&OLDT!==n.title)relink(OLDT,n.title);OLDT=n?n.title:''});
+$('#ti').addEventListener('change',e=>{const n=cur();if(n){const clean=n.title.replace(/\s+/g,' ').trim()||(UI.lang==='en'?'Untitled':'Sem título');if(clean!==n.title){n.title=clean;e.target.value=isUntitled(clean)?'':clean;n.updated=now();save();renderSB()}if(OLDT&&OLDT!==n.title)relink(OLDT,n.title)}OLDT=n?n.title:''});
 /* backup e importação */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
 function zipMake(files){const enc=new TextEncoder(),parts=[],cen=[],u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];let off=0;
@@ -3276,7 +3291,7 @@ async function zipRead(file){const buf=new Uint8Array(await file.arrayBuffer()),
   if(name.endsWith('/'))continue;out.push({path:name,read:async()=>{const o=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=buf.subarray(o,o+cs);if(m===0)return raw;return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}})}
  return out}
 async function exportAll(){toast('Preparando backup…');const enc=new TextEncoder(),files=[],used=new Set(),assets=new Set();
- for(const n of S.notes){const dir=n.folder.split('/').filter(Boolean).map(fsafe).join('/');let base=(dir?dir+'/':'')+fsafe(n.title),p=base+'.md',k=2;while(used.has(p.toLowerCase()))p=base+' ('+k++ +').md';used.add(p.toLowerCase());
+ for(const n of S.notes){const dir=n.folder.split('/').filter(Boolean).map(fsafe).join('/');let base=(dir?dir+'/':'')+fsafeTitle(n.title),p=base+'.md',k=2;while(used.has(p.toLowerCase()))p=base+' ('+k++ +').md';used.add(p.toLowerCase());
   files.push({name:p,data:enc.encode(fmMd(n)),date:new Date(n.updated||Date.now())});for(const m of n.body.matchAll(/assets\/([^\s)"'\]]+)|```(?:audio|pdf) ([^\s]+)/g))assets.add(m[1]||m[2])}
  for(const a of assets){try{const b=await getA(a);if(b)files.push({name:'assets/'+fsafe(a),data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
  try{await saveFile('notas-locais-'+iso(new Date())+'.zip',new Uint8Array(await zipMake(files).arrayBuffer()));toast('Backup pronto: '+S.notes.length+' notas')}catch(e){toast(e&&e.code==='declined'?'Backup cancelado':'Não foi possível exportar')}}
@@ -3751,7 +3766,10 @@ const hdb=()=>new Promise((ok,no)=>{const r=indexedDB.open('ln-fs',1);r.onupgrad
 const hput=async h=>{const d=await hdb();await new Promise((ok,no)=>{const t=d.transaction('h','readwrite');t.objectStore('h').put(h,'root');t.oncomplete=ok;t.onerror=()=>no(t.error)})};
 const hget=async()=>{try{const d=await hdb();return await new Promise(ok=>{const r=d.transaction('h').objectStore('h').get('root');r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}};
 const hdel=async()=>{try{const d=await hdb();await new Promise(ok=>{const t=d.transaction('h','readwrite');t.objectStore('h').delete('root');t.oncomplete=ok;t.onerror=ok})}catch(e){}};
-const fsafe=x=>x.replace(/[\\/:*?"<>|]/g,'-').trim().replace(/^\.+|\.+$/g,'')||'Sem título';
+const fsafe=x=>String(x??'').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g,'-').trim().replace(/^\.+|\.+$/g,'')||'Sem título';
+/* Título completo fica no frontmatter; só o nome do arquivo é limitado
+   em bytes UTF-8 para nunca passar do limite do sistema de arquivos. */
+const fsafeTitle=x=>{let s=fsafe(x);const enc=new TextEncoder();while(enc.encode(s).length>160)s=s.slice(0,-1);return s.trim().replace(/\.+$/,'')||'Sem título'};
 const fmMd=n=>'---\nid: "'+yq(n.id)+'"\ntitle: "'+yq(n.title)+'"\ncreated: '+yq(n.created)+'\nupdated: '+yq(n.updated)+'\ntags: ['+tagsOf(n).join(', ')+']'+pyaml(n)+'\n---\n\n'+n.body;
 function parseMd(t,folder,stem){t=String(t??'').replace(/\r\n?/g,'\n');const n={id:'',title:stem,folder,created:'',updated:'',body:t};
  if(t.startsWith('---\n')){const k=t.indexOf('\n---',4);if(k>0){t.slice(4,k).split('\n').forEach(l=>{const i=l.indexOf(':');if(i<0)return;const key=l.slice(0,i).trim(),v=l.slice(i+1).trim().replace(/^"|"$/g,'').replace(/\\"/g,'"');if(['id','title','created','updated'].includes(key))n[key]=v;else if(key!=='tags'&&key!=='folder')(n.props=n.props||{})[key]=v});n.body=t.slice(k+4).replace(/^\n+/,'')}}return n}
@@ -3759,8 +3777,8 @@ async function fsDir(path,root){let d=root||FH;for(const p of path)d=await d.get
 async function fsWalk(dir,path,out,fo){for await(const[name,h]of dir.entries()){
  if(h.kind==='directory'){if(name==='assets'||name[0]==='.')continue;const p=[...path,name];fo.push(p.join('/'));await fsWalk(h,p,out,fo)}
  else if(name.endsWith('.md')){const n=parseMd(await(await h.getFile()).text(),path.join('/'),name.slice(0,-3));n._f=name;out.push(n)}}}
-async function fsSaveNow(n){const path=n.folder.split('/').filter(Boolean).map(fsafe),key=path.join('/'),dir=await fsDir(path),o=FSM.get(n.id);let name=fsafe(n.title)+'.md';
- if([...FSM].some(([id,m])=>id!==n.id&&m.file===name&&m.dir.join('/')===key))name=fsafe(n.title)+' ('+n.id.slice(0,4)+').md';
+async function fsSaveNow(n){const path=n.folder.split('/').filter(Boolean).map(fsafe),key=path.join('/'),dir=await fsDir(path),o=FSM.get(n.id);let name=fsafeTitle(n.title)+'.md';
+ if([...FSM].some(([id,m])=>id!==n.id&&m.file===name&&m.dir.join('/')===key))name=fsafeTitle(n.title)+' ('+n.id.slice(0,4)+').md';
  const w=await(await dir.getFileHandle(name,{create:true})).createWritable();await w.write(fmMd(n));await w.close();
  if(o&&(o.file!==name||o.dir.join('/')!==key)){try{await(await fsDir(o.dir)).removeEntry(o.file)}catch(e){}}FSM.set(n.id,{dir:path,file:name})}
 const fsErr=()=>{$('#st').textContent='Erro ao gravar na pasta'};
@@ -5002,7 +5020,7 @@ window.cmRefresh=()=>{if(!V)return;V.dispatch({effects:lpComp.reconfigure(lpExt(
 /* renderPV: no modo Escrita o editor é a própria visualização */
 const _renderPV10=renderPV;renderPV=function(){const n=cur();if(V&&n){if(NOTE!==n.id||V.state.doc.toString()!==n.body){MUTE++;try{VD.set.call(ED,n.body)}finally{MUTE--}fromEd()}}
  if(isLPm()&&!isLk(n)){document.body.classList.remove('lkd');if(V)V.requestMeasure();try{roApply()}catch(e){}return}_renderPV10.apply(this,arguments)};
-const _modeChanged=modeChanged;modeChanged=function(){cmRefresh();_modeChanged.apply(this,arguments);if(isLPm()&&V){V.requestMeasure();setTimeout(()=>V.focus(),0)}};
+const _modeChanged=modeChanged;modeChanged=function(){cmRefresh();_modeChanged.apply(this,arguments);if(isLPm()&&V){V.requestMeasure();setTimeout(()=>{const a=document.activeElement;if(!a||(a.id!=='ti'&&!(a.closest&&a.closest('.ehdr-title'))))V.focus()},0)}};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#bar [data-m]');if(t)setTimeout(()=>{cmRefresh();if(V)V.requestMeasure()},0)});
 /* realce de código na Leitura (mesmas cores do editor) */
 window.hlCode=function(root){(root||document).querySelectorAll('.cb pre code:not(.hl), pre>code:not(.hl)').forEach(el=>{const cls=(el.className.match(/lang(?:uage)?-([\w+#-]+)/)||[])[1]||(el.closest('.cb')&&(el.closest('.cb').dataset.lang||''))||'';
@@ -9080,16 +9098,31 @@ boot();
   if(e.key==='Enter'&&e.target.id==='mlib-nf'){
    const b=libBody.querySelector('[data-lib-newfolder]');if(b)b.click()}});
 
- /* título do editor: textarea que cresce e quebra, nunca corta */
+ /* título do editor: textarea que cresce e quebra, nunca corta.
+    Título extremo rola dentro do próprio campo (max-height no CSS),
+    sem perder cursor nem seleção ao recalcular a altura. */
  const tiEl=$q('#ti');
- function fitTitle(){if(!tiEl)return;tiEl.style.height='auto';
-  tiEl.style.setProperty('min-height',Math.min(tiEl.scrollHeight,220)+'px','important')}
+ function fitTitle(){if(!tiEl||!tiEl.offsetParent)return;
+  const st=tiEl.scrollTop,a=tiEl.selectionStart,b=tiEl.selectionEnd;
+  tiEl.style.removeProperty('min-height');
+  tiEl.style.setProperty('height','auto','important');
+  tiEl.style.setProperty('height',tiEl.scrollHeight+'px','important');
+  tiEl.scrollTop=st;
+  if(document.activeElement===tiEl&&a!=null){
+   try{tiEl.setSelectionRange(a,b)}catch(_){}}}
+ window.__fitTitle=fitTitle;
  if(tiEl){tiEl.addEventListener('input',fitTitle);
+  tiEl.addEventListener('focus',()=>requestAnimationFrame(fitTitle));
   tiEl.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
   const _show=typeof show==='function'?show:null;
   if(_show)show=function(){const r=_show.apply(this,arguments);
    requestAnimationFrame(fitTitle);return r};
-  addEventListener('resize',fitTitle);setTimeout(fitTitle,300);
+  addEventListener('resize',fitTitle);
+  if(window.visualViewport)visualViewport.addEventListener('resize',fitTitle);
+  new MutationObserver(()=>requestAnimationFrame(fitTitle)).observe(
+   document.documentElement,{attributes:true,
+    attributeFilter:['data-mtheme','data-mmode','data-mfont','data-mfontall','data-inkdot']});
+  setTimeout(fitTitle,300);
   /* abrir a nota a partir da lista: o #bar estava escondido e a largura
      do título era 0, por isso recalcula depois de a vista assentar */
   const _open=typeof openId==='function'?openId:null;
@@ -10186,6 +10219,7 @@ try{
    b.title=lab;b.setAttribute('aria-label',lab);
    b.setAttribute('aria-expanded',String(!collapsed()))});
   if(collapsed())closeDetails();
+  else if(window.__fitTitle)requestAnimationFrame(window.__fitTitle);
  }
  function setManual(h){
   manualHidden=h;autoCollapsed=false;
@@ -10298,7 +10332,12 @@ try{
     [T('Orientação','Orientation'),oriLabel(n)]];
    meta.innerHTML=rows.map(r=>'<div class="edetail-row"><b>'+escH(r[0])+'</b><span>'+escH(r[1])+'</span></div>').join('');
   }
-  const coverBox=$q('#ehdr-cover');
+  document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.closest&&t.closest('.ehdr-title')&&(e.key==='Enter'||e.key===' ')){
+   e.preventDefault();focusTitle()}
+ });
+ const coverBox=$q('#ehdr-cover');
   if(coverBox)coverBox.checked=!((n.props||{}).sectcover==='0');
   paintCover();paintTitles();
  }
@@ -10325,8 +10364,26 @@ try{
  }
  function paintTitles(){
   const n=note(),t=n?(n.title||T('Sem título','Untitled')):'';
-  document.querySelectorAll('.ehdr-title').forEach(el=>{el.textContent=t;el.title=t});
+  document.querySelectorAll('.ehdr-title').forEach(el=>{
+   el.textContent=t;el.title=t;
+   el.tabIndex=0;el.setAttribute('role','button');
+   el.setAttribute('aria-label',T('Editar título: ','Edit title: ')+t)});
  }
+ function focusTitle(){
+  const ti=$q('#ti');if(!ti)return;
+  if(B.dataset.m==='read'&&typeof window.setEditorMode==='function')
+   window.setEditorMode('view');
+  setManual(false);
+  requestAnimationFrame(()=>{
+   if(window.__fitTitle)window.__fitTitle();
+   ti.focus({preventScroll:true});
+   const end=ti.value.length;
+   try{ti.setSelectionRange(end,end)}catch(e){}
+   ti.scrollTop=ti.scrollHeight;
+   ti.scrollIntoView({block:'nearest'});
+  });
+ }
+ window.__focusTitle=focusTitle;
  /* título grande uma vez: o #ti continua a ser o título editável;
     a linha fina só repete em tamanho pequeno para orientação */
  const ti=$q('#ti');
@@ -10335,6 +10392,8 @@ try{
  /* ---------- ações ---------- */
  document.addEventListener('click',e=>{
   const t=e.target;if(!t.closest)return;
+  if(t.closest('.ehdr-title')){
+   e.preventDefault();e.stopPropagation();focusTitle();return}
   if(t.closest('[data-ehdr-toggle]')){
    e.preventDefault();e.stopPropagation();
    setManual(!collapsed());return}
@@ -10439,7 +10498,11 @@ try{
   const el=e.target;
   if(!(el instanceof Element))return;
   if(!el.closest('#mn'))return;
-  if(el.closest('#edetails,#didx,.dfocuscol,#ft'))return;
+  if(el.closest('#edetails,#didx,.dfocuscol,#ft,#bar'))return;
+  /* nunca recolher por baixo de quem está a editar o título: a rolagem
+     interna do campo e o teclado mobile disparavam este caminho e o
+     foco caía para o corpo da nota */
+  if(document.activeElement&&document.activeElement.id==='ti')return;
   const y=el.scrollTop;
   if(typeof y!=='number')return;
   const prev=lastY.has(el)?lastY.get(el):-1;lastY.set(el,y);
@@ -10453,6 +10516,7 @@ try{
  document.addEventListener('scroll',onScroll,true);
  /* teclado/foco no editor mobile: recolhe para dar espaço ao texto */
  document.addEventListener('focusin',e=>{
+  if(e.target.id==='ti'&&collapsed())setManual(false);
   if(mobile()&&e.target.closest&&e.target.closest('#cmw')&&!manualHidden){
    if(!autoCollapsed){autoCollapsed=true;paintState()}}
  });

@@ -154,3 +154,18 @@ body.ehdr-collapsed #ft{display:none!important}
 @media(min-width:761px){
  body.dlay:has(#edetails:not([hidden])) #didx{display:none!important}
 }
+
+/* ---------- título longo: quebra, cresce e rola dentro do campo ---------- */
+#ti{flex:none!important;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain;
+ touch-action:pan-y;scrollbar-width:thin;
+ max-height:min(44dvh,420px);scroll-margin-top:64px}
+.ehdr-title{cursor:text}
+.ehdr-title:focus-visible{outline:2px solid var(--ac);outline-offset:3px;
+ border-radius:6px}
+@media(max-width:760px){
+ body.mlay #ti{max-height:min(44dvh,380px)}
+}
+/* teto legado de 320px cortava o clique na parte baixa do título longo */
+#bar{max-height:none}

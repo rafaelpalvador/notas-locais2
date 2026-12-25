@@ -27,6 +27,7 @@
    b.title=lab;b.setAttribute('aria-label',lab);
    b.setAttribute('aria-expanded',String(!collapsed()))});
   if(collapsed())closeDetails();
+  else if(window.__fitTitle)requestAnimationFrame(window.__fitTitle);
  }
  function setManual(h){
   manualHidden=h;autoCollapsed=false;
@@ -139,7 +140,12 @@
     [T('Orientação','Orientation'),oriLabel(n)]];
    meta.innerHTML=rows.map(r=>'<div class="edetail-row"><b>'+escH(r[0])+'</b><span>'+escH(r[1])+'</span></div>').join('');
   }
-  const coverBox=$q('#ehdr-cover');
+  document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.closest&&t.closest('.ehdr-title')&&(e.key==='Enter'||e.key===' ')){
+   e.preventDefault();focusTitle()}
+ });
+ const coverBox=$q('#ehdr-cover');
   if(coverBox)coverBox.checked=!((n.props||{}).sectcover==='0');
   paintCover();paintTitles();
  }
@@ -166,8 +172,26 @@
  }
  function paintTitles(){
   const n=note(),t=n?(n.title||T('Sem título','Untitled')):'';
-  document.querySelectorAll('.ehdr-title').forEach(el=>{el.textContent=t;el.title=t});
+  document.querySelectorAll('.ehdr-title').forEach(el=>{
+   el.textContent=t;el.title=t;
+   el.tabIndex=0;el.setAttribute('role','button');
+   el.setAttribute('aria-label',T('Editar título: ','Edit title: ')+t)});
  }
+ function focusTitle(){
+  const ti=$q('#ti');if(!ti)return;
+  if(B.dataset.m==='read'&&typeof window.setEditorMode==='function')
+   window.setEditorMode('view');
+  setManual(false);
+  requestAnimationFrame(()=>{
+   if(window.__fitTitle)window.__fitTitle();
+   ti.focus({preventScroll:true});
+   const end=ti.value.length;
+   try{ti.setSelectionRange(end,end)}catch(e){}
+   ti.scrollTop=ti.scrollHeight;
+   ti.scrollIntoView({block:'nearest'});
+  });
+ }
+ window.__focusTitle=focusTitle;
  /* título grande uma vez: o #ti continua a ser o título editável;
     a linha fina só repete em tamanho pequeno para orientação */
  const ti=$q('#ti');
@@ -176,6 +200,8 @@
  /* ---------- ações ---------- */
  document.addEventListener('click',e=>{
   const t=e.target;if(!t.closest)return;
+  if(t.closest('.ehdr-title')){
+   e.preventDefault();e.stopPropagation();focusTitle();return}
   if(t.closest('[data-ehdr-toggle]')){
    e.preventDefault();e.stopPropagation();
    setManual(!collapsed());return}
@@ -280,7 +306,11 @@
   const el=e.target;
   if(!(el instanceof Element))return;
   if(!el.closest('#mn'))return;
-  if(el.closest('#edetails,#didx,.dfocuscol,#ft'))return;
+  if(el.closest('#edetails,#didx,.dfocuscol,#ft,#bar'))return;
+  /* nunca recolher por baixo de quem está a editar o título: a rolagem
+     interna do campo e o teclado mobile disparavam este caminho e o
+     foco caía para o corpo da nota */
+  if(document.activeElement&&document.activeElement.id==='ti')return;
   const y=el.scrollTop;
   if(typeof y!=='number')return;
   const prev=lastY.has(el)?lastY.get(el):-1;lastY.set(el,y);
@@ -294,6 +324,7 @@
  document.addEventListener('scroll',onScroll,true);
  /* teclado/foco no editor mobile: recolhe para dar espaço ao texto */
  document.addEventListener('focusin',e=>{
+  if(e.target.id==='ti'&&collapsed())setManual(false);
   if(mobile()&&e.target.closest&&e.target.closest('#cmw')&&!manualHidden){
    if(!autoCollapsed){autoCollapsed=true;paintState()}}
  });

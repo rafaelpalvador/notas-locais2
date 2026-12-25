@@ -171,7 +171,7 @@ document.addEventListener('drop',e=>{const t=dzT(e);document.querySelectorAll('.
 /* renomear nota: atualizar links */
 let OLDT='';$('#ti').addEventListener('focus',()=>{const n=cur();OLDT=n?n.title:''});
 function relink(a,b){const re=new RegExp('(@\\[|\\[\\[)'+rxe(a)+'(?=\\]|\\|)','gi');let c=0;S.notes.forEach(n=>{const t=n.body.replace(re,(_,p)=>p+b);if(t!==n.body){n.body=t;n.updated=now();persistNew(n);c++}});if(c){save();const n=cur();if(n)$('#ed').value=n.body;renderPV();toast(c+' links atualizados')}}
-$('#ti').addEventListener('change',()=>{const n=cur();if(n&&OLDT&&OLDT!==n.title)relink(OLDT,n.title);OLDT=n?n.title:''});
+$('#ti').addEventListener('change',e=>{const n=cur();if(n){const clean=n.title.replace(/\s+/g,' ').trim()||(UI.lang==='en'?'Untitled':'Sem título');if(clean!==n.title){n.title=clean;e.target.value=isUntitled(clean)?'':clean;n.updated=now();save();renderSB()}if(OLDT&&OLDT!==n.title)relink(OLDT,n.title)}OLDT=n?n.title:''});
 /* backup e importação */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
 function zipMake(files){const enc=new TextEncoder(),parts=[],cen=[],u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];let off=0;
@@ -185,7 +185,7 @@ async function zipRead(file){const buf=new Uint8Array(await file.arrayBuffer()),
   if(name.endsWith('/'))continue;out.push({path:name,read:async()=>{const o=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=buf.subarray(o,o+cs);if(m===0)return raw;return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}})}
  return out}
 async function exportAll(){toast('Preparando backup…');const enc=new TextEncoder(),files=[],used=new Set(),assets=new Set();
- for(const n of S.notes){const dir=n.folder.split('/').filter(Boolean).map(fsafe).join('/');let base=(dir?dir+'/':'')+fsafe(n.title),p=base+'.md',k=2;while(used.has(p.toLowerCase()))p=base+' ('+k++ +').md';used.add(p.toLowerCase());
+ for(const n of S.notes){const dir=n.folder.split('/').filter(Boolean).map(fsafe).join('/');let base=(dir?dir+'/':'')+fsafeTitle(n.title),p=base+'.md',k=2;while(used.has(p.toLowerCase()))p=base+' ('+k++ +').md';used.add(p.toLowerCase());
   files.push({name:p,data:enc.encode(fmMd(n)),date:new Date(n.updated||Date.now())});for(const m of n.body.matchAll(/assets\/([^\s)"'\]]+)|```(?:audio|pdf) ([^\s]+)/g))assets.add(m[1]||m[2])}
  for(const a of assets){try{const b=await getA(a);if(b)files.push({name:'assets/'+fsafe(a),data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
  try{await saveFile('notas-locais-'+iso(new Date())+'.zip',new Uint8Array(await zipMake(files).arrayBuffer()));toast('Backup pronto: '+S.notes.length+' notas')}catch(e){toast(e&&e.code==='declined'?'Backup cancelado':'Não foi possível exportar')}}

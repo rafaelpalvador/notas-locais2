@@ -68,8 +68,19 @@ fn set_vault(app: tauri::AppHandle, path: String) -> Result<String, String> {
     Ok(root(&app)?.to_string_lossy().into())
 }
 pub(crate) fn safe(s: &str) -> String {
-    let t: String = s.chars().map(|c| if "\\/:*?\"<>|".contains(c) { '-' } else { c }).collect();
+    let t: String = s.chars().map(|c| {
+        if "\\/:*?\"<>|".contains(c) || c.is_control() { '-' } else { c }
+    }).collect();
     let t = t.trim().trim_matches('.').to_string();
+    if t.is_empty() { "Sem título".into() } else { t }
+}
+/// Título completo fica no frontmatter; só o nome do arquivo é limitado
+/// em bytes UTF-8. Sem isto, título longo passava do limite de nome do
+/// sistema de arquivos e a gravação falhava, voltando o título antigo.
+pub(crate) fn safe_title_stem(s: &str) -> String {
+    let mut t = safe(s);
+    while t.len() > 160 { t.pop(); }
+    let t = t.trim().trim_matches('.').trim().to_string();
     if t.is_empty() { "Sem título".into() } else { t }
 }
 pub(crate) fn parse(text: &str, folder: &str, stem: &str) -> Note {
@@ -191,10 +202,11 @@ fn save_note(app: tauri::AppHandle, note: Note) -> Result<(), String> {
     for s in note.folder.split('/').filter(|s| !s.is_empty() && *s != "..") { dir.push(safe(s)); }
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let old = find(&r, &note.id);
-    let mut path = dir.join(format!("{}.md", safe(&note.title)));
+    let stem = safe_title_stem(&note.title);
+    let mut path = dir.join(format!("{stem}.md"));
     if path.exists() && old.as_ref() != Some(&path) {
         let short: String = note.id.chars().take(4).collect();
-        path = dir.join(format!("{} ({}).md", safe(&note.title), short));
+        path = dir.join(format!("{stem} ({short}).md"));
     }
     let text = render(&note);
     write_atomic(&path, text.as_bytes())?;

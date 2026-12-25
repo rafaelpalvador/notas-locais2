@@ -940,16 +940,31 @@
   if(e.key==='Enter'&&e.target.id==='mlib-nf'){
    const b=libBody.querySelector('[data-lib-newfolder]');if(b)b.click()}});
 
- /* título do editor: textarea que cresce e quebra, nunca corta */
+ /* título do editor: textarea que cresce e quebra, nunca corta.
+    Título extremo rola dentro do próprio campo (max-height no CSS),
+    sem perder cursor nem seleção ao recalcular a altura. */
  const tiEl=$q('#ti');
- function fitTitle(){if(!tiEl)return;tiEl.style.height='auto';
-  tiEl.style.setProperty('min-height',Math.min(tiEl.scrollHeight,220)+'px','important')}
+ function fitTitle(){if(!tiEl||!tiEl.offsetParent)return;
+  const st=tiEl.scrollTop,a=tiEl.selectionStart,b=tiEl.selectionEnd;
+  tiEl.style.removeProperty('min-height');
+  tiEl.style.setProperty('height','auto','important');
+  tiEl.style.setProperty('height',tiEl.scrollHeight+'px','important');
+  tiEl.scrollTop=st;
+  if(document.activeElement===tiEl&&a!=null){
+   try{tiEl.setSelectionRange(a,b)}catch(_){}}}
+ window.__fitTitle=fitTitle;
  if(tiEl){tiEl.addEventListener('input',fitTitle);
+  tiEl.addEventListener('focus',()=>requestAnimationFrame(fitTitle));
   tiEl.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
   const _show=typeof show==='function'?show:null;
   if(_show)show=function(){const r=_show.apply(this,arguments);
    requestAnimationFrame(fitTitle);return r};
-  addEventListener('resize',fitTitle);setTimeout(fitTitle,300);
+  addEventListener('resize',fitTitle);
+  if(window.visualViewport)visualViewport.addEventListener('resize',fitTitle);
+  new MutationObserver(()=>requestAnimationFrame(fitTitle)).observe(
+   document.documentElement,{attributes:true,
+    attributeFilter:['data-mtheme','data-mmode','data-mfont','data-mfontall','data-inkdot']});
+  setTimeout(fitTitle,300);
   /* abrir a nota a partir da lista: o #bar estava escondido e a largura
      do título era 0, por isso recalcula depois de a vista assentar */
   const _open=typeof openId==='function'?openId:null;
