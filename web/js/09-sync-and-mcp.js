@@ -259,7 +259,7 @@ window.syncWithTarget=(id,T,cfg,persist)=>{const run=async()=>{for(let i=0;i<240
    if(im!==undefined||!sha){const m=await meta(path);sha=m?m.sha:undefined;if(im!==undefined&&m&&m.sha!==String(im))return{status:412,body:E,etag:m.sha}}
    const bj={message:'Marginália: '+path,content:b64e(u8(body||'')),...(GH.br?{branch:GH.br}:{})};if(sha)bj.sha=sha;
    let r=await api('PUT',base(path),bj);
-   if(r.status===409||r.status===422){const m=await meta(path);if(im!==undefined)return{status:412,body:E,etag:m?m.sha:''};if(m)bj.sha=m.sha;else delete bj.sha;r=await api('PUT',base(path),bj)}
+   if(r.status===409||r.status===422){const m=await meta(path);return{status:412,body:E,etag:m?m.sha:''}}
    if(r.status>=300)return{status:r.status,body:r.body,etag:''};
    const j=JSON.parse(td(r.body));GH.sha[path]=j.content.sha;return{status:201,body:E,etag:j.content.sha}}
   return{status:200,body:E,etag:''}}

@@ -37,7 +37,7 @@ async function wdMeta(){let r=await wdReq('GET','sync.json',null);
  const key=m.enc?await wdKey(m.salt):null;if(m.enc&&!key)throw new Error('Os dados no servidor estão criptografados: informe a senha de criptografia.');
  if(!m.enc&&WD.cfg.e2ee)throw new Error('Esta pasta do servidor foi criada sem criptografia. Use outra pasta ou apague a senha de criptografia.');
  if(m.enc&&td(await wdDec(key,b64d(m.check)))!=='ok')throw new Error('Senha de criptografia incorreta.');return{m,key}}
-const wdAssetsOf=n=>{const o=new Set();for(const m of String(n.body||'').matchAll(/assets\/([^\s)"'\]]+)|```(?:audio|pdf) ([^\s`]+)|img:([^\s`]+)/g)){const a=m[1]||m[2]||m[3];if(a&&!/[\/\\]/.test(a))o.add(a)}
+const wdAssetsOf=n=>{const o=new Set();for(const m of String(n.body||'').matchAll(/assets\/([^\s)"'\]]+)|```(?:audio|pdf) ([^\s`]+)|img:([^\s`]+)/g)){const a=m[1]||m[2]||m[3];if(a&&a!=='.'&&a!=='..'&&!/[\/\\]/.test(a))o.add(a)}
  Object.values(n.props||{}).forEach(v=>{v=String(v);if(/^[\w.-]+\.(png|jpe?g|gif|webp|svg|pdf|webm|m4a|mp3|wav|ogg)$/i.test(v))o.add(v)});return o};
 const wdNoteObj=n=>({id:n.id,title:n.title,folder:n.folder||'',created:n.created,updated:n.updated,body:n.body,props:n.props||{}});
 function wdStatus(t){WD.err=t||'';const el=$('#wdst');if(el){el.textContent=WD.busy?'☁ Sincronizando…':WD.err?'☁ Erro na sincronização':WD.last?'☁ Sincronizado '+new Date(WD.last).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}):'☁ Sincronizar';el.classList.toggle('err',!!WD.err);el.title=WD.err||'Clique para sincronizar agora'}const m=$('#wdmsg');if(m)m.textContent=WD.err||(WD.last?'Última sincronização: '+new Date(WD.last).toLocaleString(loc()):'')}
@@ -51,20 +51,20 @@ async function wdSync(manual){if(!WD.cfg.url){if(manual)wdOpen();return}if(WD.bu
    if(rr&&!l){if(b!==undefined){R[id]={d:now0};delR.push(id);delete WDB[id];changed=true}else pull.push(rr.h?[id,rr.h]:[id,''])}
    else if(l&&!rr)push.push(l);
    else if(l&&rr){if(rr.h===lh)WDB[id]=lh;else if(lh===b)pull.push([id,rr.h]);else if(rr.h===b)push.push(l);else{pull.push([id,rr.h,'conf']);cf++}}}
-  for(const[id,h,conf]of pull){const g=await wdReq('GET','notes/'+id+'.json',null);if(g.status!==200)continue;const o=JSON.parse(td(await wdDec(key,g.body)));let l=S.notes.find(n=>n.id===id);let mrg=null;
+  for(const[id,h,conf]of pull){const g=await wdReq('GET','notes/'+encodeURIComponent(id)+'.json',null);if(g.status!==200)continue;const o=JSON.parse(td(await wdDec(key,g.body)));let l=S.notes.find(n=>n.id===id);let mrg=null;
    if(conf&&l){mrg=window.wdMergeNote?wdMergeNote(WDB[id],l,o):null;if(mrg){Object.assign(o,mrg.o);cf--;if(mrg.conflicts)cfx++;else jn++}
     else{const c=mk(l.title+' (conflito '+new Date().toLocaleString(loc())+')',l.folder,l.body);c.props={...(l.props||{})};S.notes.push(c);persistNew(c);push.push(c)}}
    if(l){Object.assign(l,{title:o.title,folder:o.folder||'',created:o.created||l.created,updated:o.updated||now(),body:o.body,props:o.props||{}})}else{l={id,title:o.title,folder:o.folder||'',created:o.created||now(),updated:o.updated||now(),body:o.body,props:o.props||{}};S.notes.push(l)}
    (l.folder||'').split('/').filter(Boolean).reduce((p,s)=>{const x=p?p+'/'+s:s;if(!S.folders.includes(x))S.folders.push(x);return x},'');
    persistNew(l);if(mrg){l.updated=now();push.push(l)}else WDB[id]=nh(l);dn++}
   for(const l of delL){try{trash(l);if(FH)fsDel(l.id);if(AT)AT.invoke('delete_note',{id:l.id}).catch(()=>{})}catch(e){}S.notes=S.notes.filter(n=>n.id!==l.id);if(curId===l.id)curId=S.notes[0]&&S.notes[0].id;dl++}
-  for(const l of push){const w=await wdReq('PUT','notes/'+l.id+'.json',await wdEnc(key,JSON.stringify(wdNoteObj(l))),{'Content-Type':'application/octet-stream'});if(w.status>=300)throw new Error('Falha ao enviar nota ('+w.status+').');const h=nh(l);R[l.id]={u:l.updated,h};WDB[l.id]=h;up++;changed=true}
-  for(const id of delR){try{await wdReq('DELETE','notes/'+id+'.json',null)}catch(e){}}
+  for(const l of push){const w=await wdReq('PUT','notes/'+encodeURIComponent(l.id)+'.json',await wdEnc(key,JSON.stringify(wdNoteObj(l))),{'Content-Type':'application/octet-stream'});if(w.status>=300)throw new Error('Falha ao enviar nota ('+w.status+').');const h=nh(l);R[l.id]={u:l.updated,h};WDB[l.id]=h;up++;changed=true}
+  for(const id of delR){try{await wdReq('DELETE','notes/'+encodeURIComponent(id)+'.json',null)}catch(e){}}
   const fo=new Set([...(idx.folders||[]),...S.folders]);fo.forEach(f=>{if(!S.folders.includes(f))S.folders.push(f)});if((idx.folders||[]).length!==fo.size){idx.folders=[...fo].sort();changed=true}
   /* anexos */
   const ra=new Set(idx.assets||[]),need=new Set();S.notes.forEach(n=>wdAssetsOf(n).forEach(a=>need.add(a)));
   for(const a of need)if(!ra.has(a)){let bl=null;try{bl=await getA(a)}catch(e){}if(!bl)continue;const w=await wdReq('PUT','assets/'+a,await wdEnc(key,new Uint8Array(await bl.arrayBuffer())),{'Content-Type':'application/octet-stream'});if(w.status<300){ra.add(a);WDAS.add(a);changed=true}}
-  for(const a of ra)if(need.has(a)&&!WDAS.has(a)){let have=false;try{have=!!(await getA(a))}catch(e){}if(!have){const g=await wdReq('GET','assets/'+a,null);if(g.status===200){try{await putA(a,new Blob([await wdDec(key,g.body)],{type:mime(a)}))}catch(e){}}}WDAS.add(a)}
+  for(const a of ra)if(need.has(a)&&!WDAS.has(a)){let have=false;try{have=!!(await getA(a))}catch(e){}if(!have){const g=await wdReq('GET','assets/'+a,null);if(g.status===200){try{await putA(a,new Blob([await wdDec(key,g.body)],{type:mime(a)}));WDAS.add(a)}catch(e){}}else if(have)WDAS.add(a)}else WDAS.add(a)}
   idx.assets=[...ra];
   if(changed||r.status===404){const w=await wdReq('PUT','index.json',await wdEnc(key,JSON.stringify(idx)),etag?{'If-Match':etag}:{});if(w.status===412){continue}if(w.status>=300)throw new Error('Falha ao gravar o índice ('+w.status+').')}
   break}
@@ -118,7 +118,7 @@ const isPin=n=>!!(n.props||{}).fixada;
    de fixada/favorite, por isso sobrevive a reiniciar e sincroniza com
    a nota. Sem pinord (fixadas antigas), cai para a mais recente. */
 const pinOrd=n=>{const v=parseFloat((n.props||{}).pinord);return isFinite(v)?v:Infinity};
-const pinSort=a=>a.slice().sort((x,y)=>(pinOrd(x)-pinOrd(y))||((y.updated||0)-(x.updated||0))||String(x.id).localeCompare(String(y.id)));
+const pinSort=a=>a.slice().sort((x,y)=>(pinOrd(x)-pinOrd(y))||String(y.updated||'').localeCompare(String(x.updated||''))||String(x.id).localeCompare(String(y.id)));
 function sortNotes(a,keepOrder){const k=SORT.k,d=SORT.d,v=n=>k==='title'?(n.title||'').toLowerCase():k==='created'?(n.created||''):(n.updated||'');
  const o=a.slice();if(!keepOrder)o.sort((x,y)=>{const p=v(x),q=v(y);return(k==='title'?p.localeCompare(q,undefined,{numeric:true}):p<q?-1:p>q?1:0)*d});
  return pinSort(o.filter(isPin)).concat(o.filter(n=>!isPin(n)).sort((x,y)=>keepOrder?0:(todoDone(x)-todoDone(y))))}
@@ -127,7 +127,7 @@ notesIn=f=>sortNotes(S.notes.filter(n=>(n.folder||'')===f));
 function pinSet(ns,v){let next=Math.max(0,...S.notes.filter(isPin).map(n=>isFinite(pinOrd(n))?pinOrd(n):0));
  ns.forEach(n=>{n.props=n.props||{};if(v){if(!isPin(n)||!isFinite(pinOrd(n)))n.props.pinord=String(++next);n.props.fixada='1'}else{delete n.props.fixada;delete n.props.pinord}n.updated=now();persistNew(n)});
  save();renderSB();if(document.body.dataset.v==='l'&&!document.body.classList.contains('mhome'))go(view);if(window.renderMesaHome)window.renderMesaHome(true)}
-function pinReorder(ids){ids.forEach((id,i)=>{const n=S.notes.find(x=>x.id===id);if(!n||!isPin(n))return;n.props=n.props||{};n.props.pinord=String(i+1);persistNew(n)});save();if(window.renderMesaHome)window.renderMesaHome(true)}
+function pinReorder(ids){ids.forEach((id,i)=>{const n=S.notes.find(x=>x.id===id);if(!n||!isPin(n))return;n.props=n.props||{};n.props.pinord=String(i+1);n.updated=now();persistNew(n)});save();if(window.renderMesaHome)window.renderMesaHome(true)}
 const _card14=card;card=function(n,q){let h=_card14(n,q);const pre=(isTodo(n)?'<input type="checkbox" class="tdc2" data-tdid="'+n.id+'"'+(todoDone(n)?' checked':'')+'> ':'')+(isPin(n)?'<span class="pin" title="Fixada">📌</span> ':'');
  if(pre)h=h.replace('<b>',pre+'<b>');if(todoDone(n))h=h.replace('class="cd"','class="cd tddone"');return h};
 const _noteRow14=noteRow;noteRow=function(n,dp){let h=_noteRow14(n,dp);if(isTodo(n))h=h.replace(/<svg class="fic"[\s\S]*?<\/svg>|<i class="nic2">[\s\S]*?<\/i>/,'<input type="checkbox" class="tdc2" data-tdid="'+n.id+'"'+(todoDone(n)?' checked':'')+'>');
@@ -367,7 +367,7 @@ function stSet(k,v){if(k.startsWith('ui.')){const u=k.slice(3);UI[u]=v;applyUI()
  if(k.startsWith('sec:')){const id=k.slice(4);ST.secHide=ST.secHide.filter(x=>x!==id);if(!v)ST.secHide.push(id)}
  else if(k.startsWith('ft:')){const id=k.slice(3);ST.ftHide=ST.ftHide.filter(x=>x!==id);if(!v)ST.ftHide.push(id)}
  else ST[k]=v;stSave();stApply()}
-document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#stm'))return;if(t.id==='stq'){const q=nz(t.value);if(q){const all=STP.map(p=>p[0]);const pg=document.querySelector('#stm .stpg');pg.innerHTML=all.map(p=>{const h=stPage(p);return h}).join('');pg.querySelectorAll('.str').forEach(r=>r.hidden=!r.dataset.sk.includes(q));pg.querySelectorAll('h2,h3,p.mu,.stl,.stb:not(.str .stb)').forEach(x=>{if(!x.closest('.str'))x.hidden=true});document.querySelectorAll('#stm nav [data-stp]').forEach(b=>b.classList.remove('on'))}else stRefresh();return}
+document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#stm'))return;if(t.id==='stq'){const q=nz(t.value);if(q){const all=STP.map(p=>p[0]);const pg=document.querySelector('#stm .stpg');pg.innerHTML=all.map(p=>{const h=stPage(p);return h}).join('');pg.querySelectorAll('.str').forEach(r=>r.hidden=!r.dataset.sk.includes(q));pg.querySelectorAll('h2,h3,p.mu,.stl,.stb:not(.str .stb)').forEach(x=>{if(!x.closest('.str'))x.hidden=true});document.querySelectorAll('#stm nav [data-stp]').forEach(b=>b.classList.remove('on'))}else{stRefresh();document.querySelectorAll('#stm nav [data-stp]').forEach(b=>b.classList.toggle('on',b.dataset.stp===STPG))}return}
  const k=t.dataset.st;if(!k||t.type==='checkbox'||t.tagName==='SELECT')return;const v=t.type==='range'?+t.value:t.value;stSet(k,v);const sv=t.parentElement.querySelector('.stv');if(sv)sv.textContent=k==='zoom'?v+'%':k==='lineW'?(v>=1400?'Total':v+'px'):v+'px'});
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#stm'))return;const k=t.dataset.st;if(!k)return;if(t.type==='checkbox')stSet(k,t.checked);else if(t.tagName==='SELECT')stSet(k,t.value)});
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;

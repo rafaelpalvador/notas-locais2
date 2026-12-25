@@ -79,13 +79,22 @@ object WidgetVault {
                 }.filter { !cur.lines().contains(it) }
                 if (missing.isNotEmpty()) {
                     val sep = if (cur.isEmpty() || cur.endsWith("\n")) "" else "\n"
-                    target.writeText(cur + sep + missing.joinToString("\n") + "\n")
+                    writeAtomic(target, cur + sep + missing.joinToString("\n") + "\n")
                 }
             }
             val retired = File(ctx.filesDir, "NotasLocais.widget-migrado")
             if (retired.exists()) retired.deleteRecursively()
             old.renameTo(retired)
         } catch (e: Throwable) {}
+    }
+    // escrita atômica: temp na mesma pasta + rename. writeText direto
+    // truncava a nota se o processo morresse (ou o app gravasse) a meio.
+    fun writeAtomic(f: File, text: String) {
+        val dir = f.parentFile ?: return
+        dir.mkdirs()
+        val tmp = File(dir, "." + f.name + ".tmp-widget-" + System.nanoTime())
+        tmp.writeText(text)
+        if (!tmp.renameTo(f)) { f.writeText(text); tmp.delete() }
     }
     fun notes(ctx: Context): List<File> {
         val r = root(ctx)
@@ -106,6 +115,37 @@ object WidgetVault {
         } catch (e: Throwable) {}
         return f.nameWithoutExtension
     }
+    // fixada vive no frontmatter (props.fixada), igual ao pin da Mesa
+    fun pinnedOf(f: File): Boolean {
+        try {
+            val head = f.readLines().take(20)
+            if (head.firstOrNull()?.trim() == "---") {
+                for (l in head.drop(1)) {
+                    if (l.trim() == "---") break
+                    if (l.startsWith("fixada:")) {
+                        val v = l.removePrefix("fixada:").trim().trim('"')
+                        return v.isNotEmpty() && v != "0" && !v.equals("false", true)
+                    }
+                }
+            }
+        } catch (e: Throwable) {}
+        return false
+    }
+    // data real, não só formato: 2026-02-31 não é tarefa datada
+    fun validDate(d: String): Boolean {
+        return try {
+            val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            fmt.isLenient = false
+            fmt.format(fmt.parse(d)!!) == d
+        } catch (e: Throwable) { false }
+    }
+    fun validTime(h: String): Boolean {
+        val p = h.split(":")
+        if (p.size != 2) return false
+        val hh = p[0].toIntOrNull() ?: return false
+        val mm = p[1].toIntOrNull() ?: return false
+        return p[0].length in 1..2 && p[1].length == 2 && hh in 0..23 && mm in 0..59
+    }
 }
 
 data class WidgetTask(val file: File, val noteTitle: String, val line: String,
@@ -113,27 +153,42 @@ data class WidgetTask(val file: File, val noteTitle: String, val line: String,
                       val bell: Boolean)
 
 object WidgetTasks {
-    private val rx = Regex("""^\s*- \[ \] (.+?)\s*📅\s*(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}))?.*$""")
+    // quadrada datada, igual à Mesa: bullet redondo nunca é tarefa;
+    // aceita * [ ] e hora 9:00, como os parsers JS
+    private val rx = Regex("""^\s*[-*]\s+\[ \]\s*(.+?)\s*📅\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?.*$""")
     fun all(ctx: Context): List<WidgetTask> {
         WidgetVault.migrateOld(ctx)
         val out = mutableListOf<WidgetTask>()
         for (f in WidgetVault.notes(ctx)) {
             val title = WidgetVault.titleOf(f)
             try {
+                var fence = false
                 for (line in f.readLines()) {
+                    if (line.trimStart().startsWith("```")) { fence = !fence; continue }
+                    if (fence) continue
                     val m = rx.matchEntire(line) ?: continue
+                    if (!WidgetVault.validDate(m.groupValues[2])) continue
                     val text = m.groupValues[1].replace(Regex("""\s+#\S+"""), "")
                         .replace(Regex("""🔔\s*$"""), "").trim()
+                    val rawTime = m.groupValues[3]
+                    val time = if (WidgetVault.validTime(rawTime))
+                        rawTime.padStart(5, '0') else ""
                     out.add(WidgetTask(f, title, line, text, m.groupValues[2],
-                        m.groupValues[3], line.trimEnd().endsWith("🔔")))
+                        time, line.trimEnd().endsWith("🔔")))
                 }
             } catch (e: Throwable) {}
         }
         return out.sortedWith(compareBy({ it.date }, { it.time.ifEmpty { "99:99" } }, { it.noteTitle }))
     }
-    fun toggle(file: File, exactLine: String): Boolean {
+    fun toggle(ctx: Context, file: File, exactLine: String): Boolean {
         try {
-            val lines = file.readLines().toMutableList()
+            // receiver exportado: outra app pode forjar o broadcast com
+            // path arbitrário; só escreve .md dentro do cofre
+            val rootPath = WidgetVault.root(ctx).canonicalPath
+            val target = file.canonicalFile
+            if (!target.path.startsWith(rootPath + File.separator) ||
+                !target.extension.equals("md", true)) return false
+            val lines = target.readLines().toMutableList()
             // exata primeiro; se o app reescreveu a nota (espaços/marcador),
             // casa pela linha aparada para não falhar em silêncio
             var i = lines.indexOfFirst { it == exactLine }
@@ -141,7 +196,7 @@ object WidgetTasks {
                 it.trim() == exactLine.trim() && it.contains("- [ ]") }
             if (i < 0) return false
             lines[i] = lines[i].replaceFirst("[ ]", "[x]")
-            file.writeText(lines.joinToString("\n") + "\n")
+            WidgetVault.writeAtomic(target, lines.joinToString("\n") + "\n")
             return true
         } catch (e: Throwable) { return false }
     }
@@ -165,11 +220,13 @@ object WidgetTasks {
         // 🔔 no fim: sino ligado. O estado do sino no app vive em
         // localStorage, que o widget não alcança; o marcador na linha é
         // o canal, e o app adota e agenda ao reler o cofre.
-        val line = "- [ ] " + title + " 📅 " + date +
+        val cleanTitle = title.replace(Regex("\\s+"), " ").trim()
+            .removeSuffix("🔔").trim()
+        val line = "- [ ] " + cleanTitle + " 📅 " + date +
             (if (time.isNotEmpty()) " " + time else "") + " 🔔"
         val old = if (target.isFile) target.readText() else ""
         val sep = if (old.isEmpty() || old.endsWith("\n")) "" else "\n"
-        target.writeText(old + sep + line + "\n")
+        WidgetVault.writeAtomic(target, old + sep + line + "\n")
     }
 }
 
@@ -207,7 +264,7 @@ class TasksWidgetProvider : AppWidgetProvider() {
         if (intent.action == "app.notaslocais.WIDGET_TOGGLE") {
             val path = intent.getStringExtra("path") ?: return
             val line = intent.getStringExtra("line") ?: return
-            WidgetTasks.toggle(File(path), line)
+            WidgetTasks.toggle(ctx, File(path), line)
             refreshWidgets(ctx)
         }
     }
@@ -282,7 +339,7 @@ class NotesWidgetProvider : AppWidgetProvider() {
         for ((idx, f) in recent.withIndex()) {
             val row = RemoteViews(ctx.packageName, R.layout.widget_note_row)
             row.setTextViewText(R.id.note_title,
-                (if (idx == 0) "📌 " else "") + WidgetVault.titleOf(f))
+                (if (WidgetVault.pinnedOf(f)) "📌 " else "") + WidgetVault.titleOf(f))
             row.setOnClickPendingIntent(R.id.note_title, widgetOpenApp(ctx))
             rv.addView(R.id.notes_rows, row)
         }
@@ -322,12 +379,16 @@ class CreateTaskActivity : Activity() {
                 val t = input.text.toString().trim()
                 val d = date.text.toString().trim()
                 val h = time.text.toString().trim()
-                if (t.isEmpty() || !Regex("""\d{4}-\d{2}-\d{2}""").matches(d)) {
-                    Toast.makeText(this@CreateTaskActivity, "Título e data AAAA-MM-DD", Toast.LENGTH_SHORT).show()
+                if (t.isEmpty() || !WidgetVault.validDate(d)) {
+                    Toast.makeText(this@CreateTaskActivity, "Título e data válida AAAA-MM-DD", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (h.isNotEmpty() && !WidgetVault.validTime(h)) {
+                    Toast.makeText(this@CreateTaskActivity, "Hora inválida, use HH:MM", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 WidgetTasks.create(this@CreateTaskActivity, t, d,
-                    if (Regex("""\d{2}:\d{2}""").matches(h)) h else "")
+                    if (h.isEmpty()) "" else h.padStart(5, '0'))
                 refreshWidgets(this@CreateTaskActivity)
                 Toast.makeText(this@CreateTaskActivity, "Tarefa criada", Toast.LENGTH_SHORT).show()
                 finish()
@@ -469,8 +530,10 @@ WIDGET_STRINGS = '''<?xml version="1.0" encoding="utf-8"?>
 
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'w', encoding='utf-8') as f:
+    tmp = path + '.tmp-marginalia'
+    with open(tmp, 'w', encoding='utf-8') as f:
         f.write(content)
+    os.replace(tmp, path)
 
 def inject():
     write(f'{JAVA}/Widgets.kt', KOTLIN)
@@ -510,7 +573,7 @@ def inject():
         if '</application>' not in s:
             raise SystemExit('AndroidManifest sem </application>, widgets não injetados')
         s = s.replace('</application>', additions + '    </application>', 1)
-        open(manifest, 'w', encoding='utf-8').write(s)
+        write(manifest, s)
     print('android widgets ok')
 
 if __name__ == '__main__':

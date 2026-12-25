@@ -31,7 +31,10 @@ function sanTags(raw){
   return out;
 }
 const validDate=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return false;
-  const x=new Date(d+'T12:00:00');return !isNaN(x)&&x.toISOString().slice(0,10)===d};
+  /* componentes locais: toISOString (UTC) rejeitava datas boas a
+     leste de UTC+12 */
+  const p=d.split('-').map(Number),x=new Date(p[0],p[1]-1,p[2]);
+  return x.getFullYear()===p[0]&&x.getMonth()===p[1]-1&&x.getDate()===p[2]};
 const validTime=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||'');
 function ensureFolder(folder){
   if(!folder)return;
@@ -40,7 +43,7 @@ function ensureFolder(folder){
   if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:folder}).catch(()=>{});
 }
 function findOrCreateNote(title,folder){
-  let n=S.notes.find(x=>(x.title||'').toLowerCase()===title.toLowerCase()
+  let n=S.notes.find(x=>!x.trash&&(x.title||'').toLowerCase()===title.toLowerCase()
     &&(!folder||x.folder===folder));
   if(n){
     /* corpo limpo: sem repetir o título da nota como cabeçalho
@@ -57,7 +60,13 @@ function findOrCreateNote(title,folder){
 }
 function appendLine(n,line,extra){
   const before=n.body;
-  n.body=(String(n.body||'').trim()?String(n.body).replace(/\s*$/,'\n'):'')+line+'\n'+(extra?'  '+extra+'\n':'');
+  /* extra indentado linha a linha e com o traço escapado nas linhas
+     que parecem tarefa/agendamento: indentar só não chega (subtarefa
+     também casa no parser) e uma 2.ª linha '- [ ] x 📅 … 🔔' no
+     parâmetro note virava tarefa com sino */
+  const extraIndented=extra?extra.split('\n').map(l=>'  '
+    +(/^\s*[-*]\s(\[.\]|📅)/.test(l)?'\\'+l.trimStart():l)).join('\n')+'\n':'';
+  n.body=(String(n.body||'').trim()?String(n.body).replace(/\s*$/,'\n'):'')+line+'\n'+extraIndented;
   n.updated=now();
   if(typeof persistNew==='function')persistNew(n);
   save();renderSB();
@@ -82,7 +91,7 @@ function undoAppend(n,before,created){
 }
 function handleTaskEvent(route,q){
   const en=UI.lang==='en';
-  const title=clean(q.get('title'),DL_MAX.title).replace(/\s+/g,' ').trim();
+  const title=clean(q.get('title'),DL_MAX.title).replace(/\s+/g,' ').trim().replace(/\s*🔔\s*$/,'').trim();
   const date=clean(q.get('date'),10).trim();
   const time=clean(q.get('time'),5).trim();
   const end=clean(q.get('end'),5).trim();
@@ -97,9 +106,15 @@ function handleTaskEvent(route,q){
   if(date&&!validDate(date))return bad(en?'Invalid date, link ignored':'Data inválida, link ignorado');
   if(time&&!validTime(time))return bad(en?'Invalid time, link ignored':'Hora inválida, link ignorado');
   if(end&&!validTime(end))return bad(en?'Invalid end time, link ignored':'Hora final inválida, link ignorado');
+  if(end&&!time)return bad(en?'End time needs a start time, link ignored':'Hora final precisa de hora inicial, link ignorado');
+  if(end&&time&&end<=time)return bad(en?'End time before start, link ignored':'Hora final antes da inicial, link ignorado');
   if(route==='event'&&!date)return bad(en?'Event needs a date, link ignored':'Agendamento precisa de data, link ignorado');
+  let tries=0;
   const doCreate=()=>{
-    if(!S||!Array.isArray(S.notes)||!S.notes.length){setTimeout(doCreate,300);return}
+    /* espera o boot carregar o cofre, mas com limite: cofre vazio ou
+       todas as notas apagadas não pode deixar o toque a retry infinito */
+    if((!S||!Array.isArray(S.notes)||!S.notes.length)&&tries++<40){setTimeout(doCreate,300);return}
+    if(!S||!Array.isArray(S.notes))return;
     const tagStr=tags.length?' '+tags.map(t=>'#'+t).join(' '):'';
     /* notify=1: sino ligado e agendado já ao nascer; txt tem de ser o
        texto da linha (título + tags), que é a chave do sino */
@@ -143,7 +158,10 @@ function handle(rawUrl){
     const raw=String(rawUrl||'');
     if(!raw||raw.length>DL_MAX.url*2)return false;
     const nowMs=Date.now();
-    if(seen.has(raw)&&nowMs-seen.get(raw)<8000)return true; /* get_current + evento duplicam */
+    /* get_current + evento duplicam; janela deslizante porque o poll
+       de arranque vai até aos 10s e get_current devolve sempre o
+       mesmo URL: sem renovar o carimbo, o poll dos 10s criava outra vez */
+    if(seen.has(raw)&&nowMs-seen.get(raw)<8000){seen.set(raw,nowMs);return true}
     let u;try{u=new URL(raw)}catch(e){return false}
     if(u.protocol!=='marginalia:')return false;
     const route=(u.hostname||'')+(u.pathname||'').replace(/\/+$/,'');
@@ -164,8 +182,10 @@ function handle(rawUrl){
     const tags=sanTags(q.get('tags'));
     const missing=tags.filter(t=>!new RegExp('(^|\\s)#'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\s|$)','iu').test(body));
     if(missing.length)body=(body?body+'\n\n':'')+missing.map(t=>'#'+t).join(' ');
+    let tries=0;
     const create=()=>{
-      if(!S||!Array.isArray(S.notes)||!S.notes.length){setTimeout(create,300);return}
+      if((!S||!Array.isArray(S.notes)||!S.notes.length)&&tries++<40){setTimeout(create,300);return}
+      if(!S||!Array.isArray(S.notes))return;
       if(folder){
         folder.split('/').reduce((p,s)=>{const x=p?p+'/'+s:s;if(!S.folders.includes(x))S.folders.push(x);return x},'');
         if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:folder}).catch(()=>{});

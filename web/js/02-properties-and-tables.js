@@ -11,7 +11,7 @@ function renderPr(){const n=cur(),el=$('#pr');if(!n){el.innerHTML='';return}favL
 function addProp(q){const n=cur();if(!n)return;n.props=n.props||{};const M={Autor:['author',''],Data:['date',iso(new Date())],Status:['status',''],Projeto:['project','']},[k0,v]=M[q]||['propriedade',''];let k=k0,i=2;while(k in n.props)k=k0+i++;
  n.props[k]=v;n.updated=now();save();renderPr();renderCal();const e=document.querySelector('#pr '+(q?'.pval':'.pk')+'[data-pk="'+k+'"]');if(e)e.focus()}
 $('#pr').addEventListener('input',e=>{const t=e.target,n=cur();if(!n||!t.classList.contains('pval'))return;(n.props=n.props||{})[t.dataset.pk]=t.value;n.updated=now();save();renderCal()});
-$('#pr').addEventListener('change',e=>{const t=e.target,n=cur();if(!n||!t.classList.contains('pk'))return;const o=t.dataset.pk,nk=t.value.trim();if(!nk||nk===o||nk in n.props){renderPr();return}const p={};Object.keys(n.props).forEach(k=>{p[k===o?nk:k]=n.props[k]});n.props=p;n.updated=now();save();renderPr()});
+$('#pr').addEventListener('change',e=>{const t=e.target,n=cur();if(!n||!t.classList.contains('pk'))return;const o=t.dataset.pk,nk=t.value.trim();if(!nk||nk===o||nk in n.props||RES.includes(nk)||/[:\r\n]/.test(nk)||nk==='__proto__'){if(nk&&nk!==o&&typeof toast==='function')toast('Nome de propriedade inválido ou reservado: '+nk);renderPr();return}const p={};Object.keys(n.props).forEach(k=>{p[k===o?nk:k]=n.props[k]});n.props=p;n.updated=now();save();renderPr()});
 /* calendário e nota rápida */
 let CALM=new Date();CALM.setDate(1);
 function renderCal(){const el=$('#cal');if(!el)return;const y=CALM.getFullYear(),m=CALM.getMonth(),cnt={};S.notes.forEach(n=>noteDates(n).forEach(d=>cnt[d]=(cnt[d]||0)+1));
@@ -181,26 +181,26 @@ function zipMake(files){const enc=new TextEncoder(),parts=[],cen=[],u16=v=>[v&25
  const cl=cen.reduce((a,b)=>a+b.length,0);return new Blob([...parts,...cen,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cl),...u32(off),0,0])])}
 async function zipRead(file){const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);let e=buf.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)return[];
  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[],dec=new TextDecoder();
- for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=dec.decode(buf.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
-  if(name.endsWith('/'))continue;out.push({path:name,read:async()=>{const o=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=buf.subarray(o,o+cs);if(m===0)return raw;return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}})}
+ for(let i=0;i<n;i++){if(p+46>buf.length||dv.getUint32(p,true)!==0x02014b50)break;const m=dv.getUint16(p+10,true),crc=dv.getUint32(p+16,true),cs=dv.getUint32(p+20,true),us=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=dec.decode(buf.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(name.endsWith('/')||us>512*1024*1024||lo+30>buf.length)continue;out.push({path:name,read:async()=>{const o=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);if(o+cs>buf.length)throw new Error('zip truncado');const raw=buf.subarray(o,o+cs);const data=m===0?raw:new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());if(data.length!==us||CRC(data)!==crc)throw new Error('zip corrompido: '+name);return data}})}
  return out}
 async function exportAll(){toast('Preparando backup…');const enc=new TextEncoder(),files=[],used=new Set(),assets=new Set();
  for(const n of S.notes){const dir=n.folder.split('/').filter(Boolean).map(fsafe).join('/');let base=(dir?dir+'/':'')+fsafeTitle(n.title),p=base+'.md',k=2;while(used.has(p.toLowerCase()))p=base+' ('+k++ +').md';used.add(p.toLowerCase());
   files.push({name:p,data:enc.encode(fmMd(n)),date:new Date(n.updated||Date.now())});for(const m of n.body.matchAll(/assets\/([^\s)"'\]]+)|```(?:audio|pdf) ([^\s]+)/g))assets.add(m[1]||m[2])}
- for(const a of assets){try{const b=await getA(a);if(b)files.push({name:'assets/'+fsafe(a),data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
- try{await saveFile('notas-locais-'+iso(new Date())+'.zip',new Uint8Array(await zipMake(files).arrayBuffer()));toast('Backup pronto: '+S.notes.length+' notas')}catch(e){toast(e&&e.code==='declined'?'Backup cancelado':'Não foi possível exportar')}}
+ let miss=0;for(const a of assets){const an='assets/'+fsafe(a);if(used.has(an.toLowerCase())){miss++;continue}used.add(an.toLowerCase());try{const b=await getA(a);if(b)files.push({name:an,data:new Uint8Array(await b.arrayBuffer())});else miss++}catch(e){miss++}}
+ try{await saveFile('notas-locais-'+iso(new Date())+'.zip',new Uint8Array(await zipMake(files).arrayBuffer()));toast('Backup pronto: '+S.notes.length+' notas'+(miss?' ('+miss+' anexo(s) não entraram)':''))}catch(e){toast(e&&e.code==='declined'?'Backup cancelado':'Não foi possível exportar')}}
 async function importFiles(list,dirMode){const items=[],imp=UI.lang==='en'?'Imported':'Importadas';
  for(const f of list){if(/\.zip$/i.test(f.name))(await zipRead(f)).forEach(x=>{x.arch=1;items.push(x)});else if(/\.(md|markdown|txt)$/i.test(f.name)||(f.webkitRelativePath&&/^image|^audio|pdf/.test(f.type)))items.push({path:f.webkitRelativePath||f.name,loose:!f.webkitRelativePath,type:f.type,read:async()=>new Uint8Array(await f.arrayBuffer())})}
- const deep=items.filter(x=>!x.loose);const tops=new Set(deep.map(x=>x.path.split('/')[0]));const strip=deep.length&&tops.size===1&&deep.every(x=>x.path.includes('/'));let add=0,upd=0;
- for(const it of items){let p=it.path.replace(/\\/g,'/');if(strip&&!it.loose)p=p.split('/').slice(1).join('/');
+ const deep=items.filter(x=>!x.loose);const tops=new Set(deep.map(x=>x.path.split('/')[0]));const strip=deep.length&&tops.size===1&&deep.every(x=>x.path.includes('/'));let add=0,upd=0,err=0;
+ for(const it of items){try{let p=it.path.replace(/\\/g,'/');if(strip&&!it.loose)p=p.split('/').slice(1).join('/');
   if(/(^|\/)assets\/[^/]+$/.test(p)&&!/\.(md|markdown|txt)$/i.test(p)){await putA(p.split('/').pop(),new Blob([await it.read()],{type:mime(p)}));continue}
   if(!/\.(md|markdown|txt)$/i.test(p)||/(^|\/)\./.test(p))continue;const parts=p.split('/'),stem=parts.pop().replace(/\.(md|markdown|txt)$/i,''),folder=it.loose?imp:parts.join('/');
   const t=parseMd(new TextDecoder().decode(await it.read()),folder,stem),ex=t.id&&S.notes.find(x=>x.id===t.id);
-  if(ex){ex.title=t.title;ex.body=t.body;ex.folder=folder;ex.props=t.props||ex.props;ex.updated=t.updated||now();persistNew(ex);upd++;continue}
+  if(ex){if(ex.title!==t.title||ex.body!==t.body||ex.folder!==folder)trash(ex);ex.title=t.title;ex.body=t.body;ex.folder=folder;ex.props=t.props||ex.props;ex.updated=t.updated||now();persistNew(ex);upd++;continue}
   const n={id:t.id||uid(),title:t.title,folder,created:t.created||now(),updated:t.updated||now(),body:t.body,props:t.props||{}};
   if(S.notes.some(x=>x.folder===folder&&x.title===n.title))n.title+=UI.lang==='en'?' (imported)':' (importada)';
-  S.notes.push(n);folder.split('/').filter(Boolean).reduce((q,s)=>{const x=q?q+'/'+s:s;if(!S.folders.includes(x))S.folders.push(x);return x},'');persistNew(n);add++}
- save();go({t:'all'});toast(add+upd?(add+' notas importadas'+(upd?', '+upd+' atualizadas':'')):'Nenhuma nota encontrada nos arquivos')}
+  S.notes.push(n);folder.split('/').filter(Boolean).reduce((q,s)=>{const x=q?q+'/'+s:s;if(!S.folders.includes(x))S.folders.push(x);return x},'');persistNew(n);add++}catch(e){err++}}
+ save();go({t:'all'});toast((add+upd?(add+' notas importadas'+(upd?', '+upd+' atualizadas':'')):'Nenhuma nota encontrada nos arquivos')+(err?' ('+err+' arquivo(s) com erro)':''))}
 $('#imi').addEventListener('change',e=>{const l=[...e.target.files];e.target.value='';if(l.length)importFiles(l)});
 $('#imd').addEventListener('change',e=>{const l=[...e.target.files];e.target.value='';if(l.length)importFiles(l,1)});
 /* modelos */

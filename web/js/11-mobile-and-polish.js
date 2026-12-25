@@ -65,7 +65,9 @@
  try{if(ST&&!localStorage.getItem('ln:lw3')){localStorage.setItem('ln:lw3','1');stSet('lineW',1400)}}catch(e){}
  const tb=document.getElementById('tbr');const mark=t=>tb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
  const go=t=>{mark(t);if(t==='a'){stOpen();setTimeout(()=>mark('n'),400)}else if(t==='f'){const e=document.getElementById('fl')||sb;e.scrollIntoView({block:'start',behavior:'smooth'})}else{sb.scrollTo({top:0,behavior:'smooth'})}};
- tb.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.preventDefault();go(b.dataset.t)}});
+ /* só botões legados data-t: a barra nova (14) e Ferramentas vivem no
+    mesmo #tbr e este handler apagava o .on da navegação ao clicar nelas */
+ tb.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b){e.preventDefault();go(b.dataset.t)}});
  document.getElementById('fab').addEventListener('click',()=>{sb.classList.remove('open');newNote()});
  (function(){let sx=null,sy=0;document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=(innerWidth<=760&&t.clientX<=36&&!sb.classList.contains('open'))?t.clientX:null;sy=t.clientY},{passive:true});
   document.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0];if(t.clientX-sx>60&&Math.abs(t.clientY-sy)<80)sb.classList.add('open');sx=null},{passive:true})})();

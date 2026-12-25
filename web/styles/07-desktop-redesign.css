@@ -21,7 +21,10 @@
   padding:22px 16px 18px;box-sizing:border-box;overflow-y:auto;scrollbar-width:thin;
   background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);border-right:1px solid var(--ln);
-  touch-action:none;user-select:none;-webkit-user-select:none}
+  /* coluna rola (Ferramentas+calendário): pan-y aqui, none só nos
+     destinos/Criar, senão ecrã tátil não consegue rolar a coluna */
+  touch-action:pan-y;user-select:none;-webkit-user-select:none}
+ body.dlay #tbr .navbtn,body.dlay #tbr #mcreate-btn{touch-action:none}
  html[data-mglass=normal] body.dlay #tbr{background:var(--sf)}
  body.dlay[data-dview=foco] #tbr{display:none!important}
  body.dlay .navbrand{display:block;padding:0 4px 16px}

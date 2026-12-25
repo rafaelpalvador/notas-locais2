@@ -62,7 +62,9 @@
   /* menus e popovers (inclui estilos do cabeçalho, .tm) */
   const pops=[...document.querySelectorAll('.pop,.tm,#hmm,#mlm,#ex,#te')]
    .filter(vis);
-  if(pops.length){pops.forEach(p=>{p.hidden=true;p.classList.remove('ehdr-pop')});return true}
+  /* só o de cima: menu + submenu abertos fecham um nível de cada vez */
+  if(pops.length){const p=pops[pops.length-1];
+   p.hidden=true;p.classList.remove('ehdr-pop');return true}
   /* Detalhes do cabeçalho do editor */
   const det=$q('#edetails');
   if(vis(det)){
@@ -123,6 +125,11 @@
    const mq=$q('#mq');
    if(mq&&mq.value){mq.value='';
     if(window.__renderSearch)window.__renderSearch();return true}
+  }
+  if(B.classList.contains('mlib')){
+   const lq=$q('#mlib-q');
+   if(lq&&lq.value){lq.value='';
+    if(window.__renderLibrary)window.__renderLibrary();return true}
   }
   /* editor: volta para onde a nota foi aberta, ou para a lista */
   if(editorOpen()){

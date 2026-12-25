@@ -18,27 +18,38 @@
  const ANDR=/Android/i.test(navigator.userAgent)&&typeof AT!=='undefined'&&!!AT;
  let PREF={};try{PREF=JSON.parse(localStorage.getItem('ln:taskbell')||'{}')}catch(e){}
  const prefSave=()=>{try{localStorage.setItem('ln:taskbell',JSON.stringify(PREF))}catch(e){}};
- const validIso=iso=>{const d=new Date(iso+'T12:00:00');
-  return !isNaN(d)&&d.toISOString().slice(0,10)===iso};
+ /* componentes locais: toISOString (UTC) rejeitava datas boas em
+    fusos a leste de UTC+12 */
+ const validIso=iso=>{const p=String(iso).split('-').map(Number);
+  if(p.length!==3||p.some(isNaN))return false;
+  const d=new Date(p[0],p[1]-1,p[2]);
+  return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]};
+ const okTime=t=>!!t&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.padStart(5,'0'));
  function tasks(){
   const out=[];
   (typeof S!=='undefined'?S.notes:[]).forEach(n=>{
    if(n.trash)return;
+   let fence=false;
    String(n.body||'').split('\n').forEach((l,i)=>{
+    if(/^\s*```/.test(l)){fence=!fence;return}if(fence)return;
     const m=l.match(/^\s*[-*]\s\[ \]\s*(.+)$/);if(!m)return;
     const dm=m[1].match(/(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/);
     if(!dm||!validIso(dm[1]))return;
     const txt=m[1].replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'')
      .replace(/🔔\s*$/,'').replace(/\s+/g,' ').trim();
-    out.push({n,i,txt,date:dm[1],time:dm[2]||'',line:l,bell:/🔔\s*$/.test(l)});
+    /* hora impossível (25:99) vira sem hora (avisa às 9h), não NaN mudo */
+    out.push({n,i,txt,date:dm[1],time:okTime(dm[2])?dm[2].padStart(5,'0'):'',
+     line:l,bell:/🔔\s*$/.test(l)});
    });
    /* agendamentos '- 📅 data hora título' também podem avisar
       (link marginalia://event?...&notify=1) */
+   fence=false;
    String(n.body||'').split('\n').forEach((l,i)=>{
+    if(/^\s*```/.test(l)){fence=!fence;return}if(fence)return;
     const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–\d{1,2}:\d{2})?)?\s+(.+)$/);
     if(!m||!validIso(m[1]))return;
     out.push({n,i,txt:m[3].replace(/🔔\s*$/,'').replace(/\s+/g,' ').trim(),date:m[1],
-     time:m[2]||'',line:l,event:true,bell:/🔔\s*$/.test(l)});
+     time:okTime(m[2])?m[2].padStart(5,'0'):'',line:l,event:true,bell:/🔔\s*$/.test(l)});
    })});
 
   return out;
@@ -111,8 +122,11 @@
   let known=[];try{known=JSON.parse(localStorage.getItem('ln:taskbell-ids')||'[]')}catch(e){}
   for(const id of known)if(!want.has(id))await cancelId(id);
   if(sig!==lastSig){
-   for(const {t,at} of want.values())await notify(t,at);
-   lastSig=sig;
+   let allOk=true;
+   for(const {t,at} of want.values())if(!await notify(t,at))allOk=false;
+   /* falha do plugin não marca como agendado: próximo sync tenta outra
+      vez (fora do Android notify é no-op, aí a assinatura assenta) */
+   if(allOk||!ANDR)lastSig=sig;
   }
   try{localStorage.setItem('ln:taskbell-ids',JSON.stringify([...want.keys()]))}catch(e){}
   paintBells();
@@ -178,7 +192,7 @@
 
  function taskForm(){
   const notes=S.notes.filter(n=>!n.trash);
-  const today=new Date().toISOString().slice(0,10);
+  const today=typeof iso==='function'?iso(new Date()):new Date().toISOString().slice(0,10);
   const opts=notes.map(n=>'<option value="'+n.id+'">'+esc(n.title||T('Sem título','Untitled'))+'</option>').join('');
   modal('taskform','<div class="teh"><b>'+T('Nova tarefa','New task')
    +'</b><button data-tfx aria-label="'+T('Fechar','Close')+'">×</button></div>'
@@ -202,7 +216,7 @@
   if(e.target.closest&&e.target.closest('[data-tfx]')){
    const m=document.querySelector('#taskform');if(m)m.hidden=true;return}
   if(e.target.id!=='tf-ok')return;
-  const title=document.querySelector('#tf-title').value.trim();
+  const title=document.querySelector('#tf-title').value.trim().replace(/\s*🔔\s*$/,'').trim();
   const date=document.querySelector('#tf-date').value;
   const time=document.querySelector('#tf-time').value;
   const lead=+document.querySelector('#tf-lead').value;
@@ -228,13 +242,15 @@
   const t=tasks().find(x=>keyOf(x)===k);
   if(!t)return false;
   const L=String(t.n.body||'').split('\n');
-  if(L[t.i]&&/\[ \]/.test(L[t.i])){
-   L[t.i]=L[t.i].replace('[ ]','[x]');
+  if(L[t.i]!=null){
+   /* tira também o marcador 🔔: num agendamento (sem caixinha) ele
+      ficava e a adoção do sync religava o sino acabado de concluir */
+   L[t.i]=L[t.i].replace('[ ]','[x]').replace(/\s*🔔\s*$/,'');
    t.n.body=L.join('\n');t.n.updated=now();
    if(typeof persistNew==='function')persistNew(t.n);
    save();
   }
-  delete PREF[k];prefSave();
+  PREF[k]={on:false,lead:0};prefSave();
   await sync();
   if(typeof toast==='function')toast(T('Tarefa concluída','Task done'));
   return true;

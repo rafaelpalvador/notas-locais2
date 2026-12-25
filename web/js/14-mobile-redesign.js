@@ -182,11 +182,13 @@
  stPage=function(p){
   const g=stGroupOf(p);
   if(g[2].includes(p))stOpenSub=p;
-  if(!g[2].includes(stOpenSub))stOpenSub=g[2][0];
+  /* renderizar um grupo (ex.: busca nos Ajustes, que renderiza todos)
+     não pode apagar a subsecção aberta de outro grupo */
+  const openSub=g[2].includes(stOpenSub)?stOpenSub:g[2][0];
   return '<h2>'+T(g[1][0],g[1][1])+'</h2>'+g[2].map(id=>{
    let h='';try{h=_stPageBase(id)}catch(e){console.error('settings',id,e)}
    h=String(h||'').replace(/<h2>[\s\S]*?<\/h2>/,'');
-   const open=id===stOpenSub;
+   const open=id===openSub;
    const label=(STSUB[id]&&STSUB[id].label)||id;
    return '<section class="stgrp'+(open?' open':'')+'" data-stgrp="'+id+'">'
     +'<button type="button" class="stgrp-h" data-stgrp-h="'+id+'" aria-expanded="'+open+'">'
@@ -362,9 +364,20 @@
  },true);
  /* voltar do editor e memória da última lista */
  const _go=go;
- go=function(v){const r=_go.apply(this,arguments);
+ const listScroll=new Map();
+ const listKey=v=>v?v.t+'|'+(v.f||v.id||v.q||v.d||''):'';
+ go=function(v){
+  const lv=$q('#lv'),wasEditor=B.dataset.v==='n';
+  /* guardar a rolagem antes de a lista sair do ecrã (display:none
+     e re-render apagam-na); só se restaura ao voltar do editor */
+  if(lv&&!wasEditor&&typeof view!=='undefined'&&view&&view.t!=='n')
+   listScroll.set(listKey(view),lv.scrollTop);
+  const r=_go.apply(this,arguments);
   if(v&&['all','f','s','q','d','tr'].includes(v.t))lastList=v;
   clearScreens();closeSettings();reflect('notas');
+  if(lv&&wasEditor&&v&&v.t!=='n'&&listScroll.has(listKey(v))){
+   const y=listScroll.get(listKey(v));
+   requestAnimationFrame(()=>{lv.scrollTop=y})}
   saveLast();
   setTimeout(moveInd,30);return r};
  const mtb=$q('#mtb');
@@ -383,7 +396,15 @@
   new MutationObserver(()=>{
    if(m.hidden&&B.classList.contains('mset')){
     B.classList.remove('mset');
-    reflect(navBeforeSettings==='ajustes'?'notas':navBeforeSettings);
+    const back=navBeforeSettings==='ajustes'?'notas':navBeforeSettings;
+    /* fechar Ajustes tem de restaurar a tela de onde se veio: só
+       reflect() deixava Mesa/Buscar/Biblioteca destacadas sobre a lista */
+    const scr={mesa:'mhome',buscar:'msrch',biblioteca:'mlib'}[back];
+    if(scr){clearScreens();B.classList.add(scr);
+     if(back==='mesa'&&typeof renderMesaHome==='function')renderMesaHome();
+     else if(back==='buscar')renderSearch();
+     else if(back==='biblioteca')renderLibrary()}
+    reflect(back);
    }}).observe(m,{attributes:true,attributeFilter:['hidden']});
  }
  const _stOpen=stOpen;
@@ -408,21 +429,25 @@
   else if(kind==='desenho')setTimeout(()=>{const a=$q('#ad');if(a)a.click()},380);
  }
  if(createBtn){
-  let timer=null,longFired=false,downAt=0;
+  let timer=null,longFired=false,downAt=0,heldMs=0;
   const cancel=()=>{clearTimeout(timer);timer=null;createBtn.classList.remove('pressing')};
   createBtn.addEventListener('pointerdown',e=>{
-   if(e.button>0)return;longFired=false;downAt=Date.now();
+   if(e.button>0)return;longFired=false;downAt=Date.now();heldMs=0;
    createBtn.classList.add('pressing');
    timer=setTimeout(()=>{longFired=true;cancel();
     try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}
     if(createSheet)createSheet.hidden=false;
    },500)});
-  ['pointerup','pointercancel','pointerleave'].forEach(k=>
+  createBtn.addEventListener('pointerup',()=>{heldMs=Date.now()-downAt;cancel()});
+  ['pointercancel','pointerleave'].forEach(k=>
    createBtn.addEventListener(k,cancel));
   createBtn.addEventListener('click',e=>{
    e.preventDefault();e.stopPropagation();
+   /* clique de teclado não tem pointerdown: downAt velho não pode
+      bloquear o Enter/Espaço no botão Criar */
+   const held=heldMs;heldMs=0;
    if(longFired){longFired=false;return}
-   if(Date.now()-downAt>=500)return;
+   if(held>=500)return;
    startCreate('nota');
   },true);
   createBtn.addEventListener('contextmenu',e=>{e.preventDefault();
@@ -493,15 +518,18 @@
   const terms=[...new Set(String(q||'').split(/\s+/)
    .map(x=>x.replace(/^(#|tag:|pasta:|folder:)/i,'').replace(/["*]/g,''))
    .filter(x=>x.length>1))];
-  terms.forEach(t=>{
-   const rx=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
-   h=h.replace(rx,'<mark>$1</mark>')});
+  /* passagem única: termos sobrepostos ("mar mark") não podem casar
+     dentro das tags <mark> já inseridas e partir o HTML do cartão */
+  if(terms.length){
+   const rx=new RegExp('('+terms.slice().sort((a,b)=>b.length-a.length)
+    .map(t=>esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','ig');
+   h=h.replace(rx,'<mark>$1</mark>')}
   return h}
  function resultCard(n,q){
   const tags=(typeof tagsOf==='function'?tagsOf(n):[]).slice(0,2);
   const meta=[n.folder?n.folder.split('/').pop():T('Sem pasta','No folder'),relDate(n),
    ...tags.map(t=>'#'+t)].join(' · ');
-  return '<button class="mc" data-mid="'+n.id+'"><b>'+hl(n.title||T('Sem título','Untitled'),q)+
+  return '<button class="mc" data-mid="'+esc(n.id)+'"><b>'+hl(n.title||T('Sem título','Untitled'),q)+
    '</b><p>'+hl(snip(n,q),q)+'</p><p>'+esc(meta)+'</p></button>'}
  function topTags(){
   const c=new Map();
@@ -616,8 +644,8 @@
      if(typeof FCLR!=='undefined'){if(v)FCLR[actFolder]=v;else delete FCLR[actFolder];
       if(typeof fsv==='function')fsv();try{renderSB()}catch(_){}}
      actSheet.hidden=true;renderLibrary();return}
-    const b=e.target.closest('[data-act]');if(!b)return;
-    const a=b.dataset.act,folder=actFolder;actSheet.hidden=true;
+    const b=e.target.closest('[data-libact]');if(!b)return;
+    const a=b.dataset.libact,folder=actFolder;actSheet.hidden=true;
     folderAction(a,folder);
    });
   }
@@ -627,20 +655,20 @@
    '<div class="shh"><button class="shx" data-actx aria-label="'+T('Fechar','Close')+'">×</button><b>'+
    '<span class="u">'+esc(f.split('/').pop())+'</span></b><span></span></div>'+
    '<p class="mlib-actpath">'+esc(f)+'</p><div class="mlib-acts">'+
-   '<button data-act="open">'+T('Abrir pasta','Open folder')+'</button>'+
-   '<button data-act="note">'+T('Nova nota aqui','New note here')+'</button>'+
-   '<button data-act="sub">'+T('Nova subpasta','New subfolder')+'</button>'+
-   '<button data-act="rename">'+T('Renomear','Rename')+'</button>'+
-   '<button data-act="up">'+T('Mover para cima','Move up')+'</button>'+
-   '<button data-act="dn">'+T('Mover para baixo','Move down')+'</button>'+
-   '<button data-act="in">'+T('Tornar subpasta da anterior','Nest under previous')+'</button>'+
-   '<button data-act="out">'+T('Tirar da pasta-mãe','Move out of parent')+'</button>'+
+   '<button data-libact="open">'+T('Abrir pasta','Open folder')+'</button>'+
+   '<button data-libact="note">'+T('Nova nota aqui','New note here')+'</button>'+
+   '<button data-libact="sub">'+T('Nova subpasta','New subfolder')+'</button>'+
+   '<button data-libact="rename">'+T('Renomear','Rename')+'</button>'+
+   '<button data-libact="up">'+T('Mover para cima','Move up')+'</button>'+
+   '<button data-libact="dn">'+T('Mover para baixo','Move down')+'</button>'+
+   '<button data-libact="in">'+T('Tornar subpasta da anterior','Nest under previous')+'</button>'+
+   '<button data-libact="out">'+T('Tirar da pasta-mãe','Move out of parent')+'</button>'+
    '</div><div class="mlib-actcols"><span>'+T('Cor da pasta','Folder color')+'</span>'+
    cols.map(c=>'<button class="mlib-sw'+(cur===c?' on':'')+'" data-actcolor="'+c+
      '" style="background:'+c+'" aria-label="'+c+'"></button>').join('')+
    '<button class="mlib-sw none'+(!cur?' on':'')+'" data-actcolor="" aria-label="'+
    T('Sem cor','No color')+'">✕</button></div>'+
-   '<div class="mlib-acts"><button class="dng" data-act="del">'+
+   '<div class="mlib-acts"><button class="dng" data-libact="del">'+
    T('Excluir pasta','Delete folder')+'</button></div></div>';
   actSheet.hidden=false;
  }
@@ -659,29 +687,35 @@
    {const set=libCollapsed();set.delete(f);libSaveCollapsed(set)}
    save();try{renderSB()}catch(_){}renderLibrary();
    toast(T('Subpasta criada','Subfolder created'));return}
+  /* renameFolder/deleteFolder fazem go() por dentro, que fecha a
+     Biblioteca: sem reativar, renomear/excluir/mover expulsava o
+     utilizador para a lista de Notas */
+  const stayLib=()=>{if(!B.classList.contains('mlib'))activate('biblioteca');
+   else renderLibrary()};
   if(a==='rename'){
    const v=await askText(T('Renomear pasta','Rename folder'),f);
    if(v&&v.trim()&&v.trim()!==f){const nv=v.trim().replace(/^\/+|\/+$/g,'');
     await renameFolder(f,v);
-    libSaveCollapsed(new Set([...libCollapsed()].map(x=>
+    if(S.folders.includes(nv))libSaveCollapsed(new Set([...libCollapsed()].map(x=>
      x===f?nv:x.startsWith(f+'/')?nv+x.slice(f.length):x)));
-    renderLibrary()}return}
+    stayLib()}return}
   if(a==='del'){
    const n=S.notes.filter(x=>typeof inF==='function'?inF(x,f):x.folder===f).length;
    const ok=await askConfirm(T('Excluir a pasta “'+f+'” e mover '+n+' nota(s) para a lixeira?',
      'Delete folder “'+f+'” and move '+n+' note(s) to trash?'));
    if(ok){await deleteFolder(f);
     libSaveCollapsed(new Set([...libCollapsed()].filter(x=>x!==f&&!x.startsWith(f+'/'))));
-    renderLibrary()}return}
+    stayLib()}return}
   if(['up','dn','in','out'].includes(a)&&typeof mvFolder==='function'){
-   await mvFolder(a,f);renderLibrary()}
+   await mvFolder(a,f);stayLib()}
  }
 
  /* ---------- Biblioteca: árvore de pastas hierárquica ----------
     O modelo existente já é caminho com "/" (Estudo/Mestrado). A árvore
     é montada a partir dele, incluindo ancestrais implícitos, e a ordem
-    entre irmãs é a ordem salva em S.folders (a mesma que mover para
-    cima/baixo altera). Recolhidas persistem em UI.mlibCollapsed. */
+    entre irmãs é FORD (ln:forder), a mesma que mover para cima/baixo
+    altera via mvFolder/reorder. Recolhidas persistem em
+    UI.mlibCollapsed. */
  const libCollapsed=()=>new Set(Array.isArray(UI.mlibCollapsed)?UI.mlibCollapsed:[]);
  function libSaveCollapsed(set){
   UI.mlibCollapsed=[...set];
@@ -704,9 +738,13 @@
    });
   });
   const roots=[...nodes.values()].filter(n=>!n.path.includes('/'));
-  const sortKids=n=>{n.children.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
-   n.children.forEach(sortKids)};
-  roots.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
+  /* mesma regra de kids() (02): FORD manda, resto alfabético. Sem isto
+     "Mover para cima/baixo" na Biblioteca não mudava nada visível */
+  const ford=typeof FORD!=='undefined'&&Array.isArray(FORD)?FORD:[];
+  const byOrd=(a,b)=>{const x=ford.indexOf(a.path),y=ford.indexOf(b.path);
+   return (x<0?1e9:x)-(y<0?1e9:y)||a.name.localeCompare(b.name)};
+  const sortKids=n=>{n.children.sort(byOrd);n.children.forEach(sortKids)};
+  roots.sort(byOrd);
   roots.forEach(sortKids);
   return roots;
  }
@@ -766,7 +804,7 @@
     en()&&typeof EN!=='undefined'&&EN[sm[1]]?EN[sm[1]]:sm[1],
     T('Pasta inteligente','Smart folder'),S.notes.filter(sm[2]).length)});
   h+='<div class="navtools-sec">'+T('Bancos de dados','Databases')+'</div>';
-  h+=dbs.map(d=>libRow('data-lib-db="'+d.id+'"',IC.db,d.title,
+  h+=dbs.map(d=>libRow('data-lib-db="'+esc(d.id)+'"',IC.db,d.title,
     T('Banco de dados','Database'),
     typeof dbRecs==='function'?dbRecs(d).length:null)).join('');
   h+='<button class="mlib-row mlib-add" data-lib-newdb><span class="mlib-ic">'+IC.db
@@ -882,7 +920,8 @@
   const fact=e.target.closest('[data-lib-fact]');
   if(fact){folderSheet(fact.dataset.libFact);return}
   const folder=e.target.closest('[data-lib-folder]');
-  if(folder){if(folder.dataset.lp){delete folder.dataset.lp;return}
+  if(folder){const lp=+folder.dataset.lp||0;delete folder.dataset.lp;
+   if(lp&&Date.now()-lp<700)return;
    leave();go({t:'f',f:folder.dataset.libFolder});return}
   const smart=e.target.closest('[data-lib-smart]');
   if(smart){leave();go({t:'s',id:smart.dataset.libSmart});return}
@@ -917,22 +956,29 @@
   if(tag){leave();go({t:'q',q:'#'+tag.dataset.libTag});return}
   if(e.target.closest('[data-lib-trash]')){leave();go({t:'tr'});return}
   if(e.target.closest('[data-lib-newfolder]')){
-   const inp=$q('#mlib-nf'),f=inp?inp.value.trim().replace(/^\/|\/$/g,''):'';
+   const inp=$q('#mlib-nf');
+   /* "A//B", "/A/" e "A / B" viram o mesmo caminho canónico da árvore */
+   const f=inp?inp.value.split('/').map(s=>s.trim()).filter(Boolean).join('/'):'';
    if(!f)return;
    f.split('/').reduce((pp,sg)=>{const x=pp?pp+'/'+sg:sg;
     if(!S.folders.includes(x))S.folders.push(x);return x},'');
-   if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:f});
+   if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:f}).catch(()=>{});
    save();try{renderSB()}catch(_){}renderLibrary();
    toast(T('Pasta criada','Folder created'))}
  });
- if(libBody){let lpT=null;
+ if(libBody){let lpT=null,lpAt=null;
   libBody.addEventListener('pointerdown',e=>{
    const r=e.target.closest('[data-lib-folder]');if(!r)return;
-   lpT=setTimeout(()=>{r.dataset.lp='1';
+   lpAt={x:e.clientX,y:e.clientY};
+   /* carimbo, não flag eterna: se o clique de largar cair na folha
+      aberta, o próximo toque genuíno na pasta não pode ser comido */
+   lpT=setTimeout(()=>{r.dataset.lp=String(Date.now());
     try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
     folderSheet(r.dataset.libFolder)},550)});
-  ['pointerup','pointercancel','pointermove'].forEach(k=>
-   libBody.addEventListener(k,()=>clearTimeout(lpT),{passive:true}));
+  libBody.addEventListener('pointermove',e=>{
+   if(lpAt&&Math.hypot(e.clientX-lpAt.x,e.clientY-lpAt.y)>10)clearTimeout(lpT)},{passive:true});
+  ['pointerup','pointercancel'].forEach(k=>
+   libBody.addEventListener(k,()=>{clearTimeout(lpT);lpAt=null},{passive:true}));
   libBody.addEventListener('contextmenu',e=>{
    if(e.target.closest('[data-lib-folder]'))e.preventDefault()});
  }
@@ -977,27 +1023,39 @@
     hoje/amanhã e próximas tarefas SÓ com data, agrupadas por nota.
     Sem agenda nem tarefa datada, a secção some por completo. */
  let mesaAll=false;
- const validIso=iso=>{const d=new Date(iso+'T12:00:00');
-  return !isNaN(d)&&d.toISOString().slice(0,10)===iso};
- const datedTasksOf=n=>{const out=[];
+ /* data válida por componentes locais: toISOString é UTC e rejeitava
+    datas boas em fusos a leste de UTC+12 (meio-dia local = véspera UTC) */
+ const validIso=iso=>{const p=String(iso).split('-').map(Number);
+  if(p.length!==3||p.some(isNaN))return false;
+  const d=new Date(p[0],p[1]-1,p[2]);
+  return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]};
+ const okTime=t=>!!t&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.padStart(5,'0'));
+ const datedTasksOf=n=>{const out=[];if(n.trash)return out;let fence=false;
   String(n.body||'').split('\n').forEach((l,i)=>{
+   if(/^\s*```/.test(l)){fence=!fence;return}if(fence)return;
    const m=l.match(/^\s*[-*]\s\[ \]\s*(.+)$/);if(!m)return;
    const dm=m[1].match(/(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/);
    if(!dm||!validIso(dm[1]))return;
    const txt=(typeof plain==='function'?plain(m[1]):m[1])
     .replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'').replace(/🔔\s*$/,'')
     .replace(/\s+/g,' ').trim();
-   out.push({n,i,txt,date:dm[1],time:dm[2]||''})});return out};
+   out.push({n,i,txt,date:dm[1],time:okTime(dm[2])?dm[2].padStart(5,'0'):''})});return out};
  const eventsOf=()=>{const out=[];
-  S.notes.forEach(n=>String(n.body||'').split('\n').forEach((l,i)=>{
+  S.notes.forEach(n=>{if(n.trash)return;let fence=false;
+   String(n.body||'').split('\n').forEach((l,i)=>{
+   if(/^\s*```/.test(l)){fence=!fence;return}if(fence)return;
    const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
-   if(m&&validIso(m[1]))out.push({n,i,date:m[1],time:m[2]||'',end:m[3]||'',
-    txt:(typeof plain==='function'?plain(m[4]):m[4]).replace(/🔔\s*$/,'').trim()})}));
+   if(m&&validIso(m[1]))out.push({n,i,date:m[1],
+    time:okTime(m[2])?m[2].padStart(5,'0'):'',end:okTime(m[3])?m[3].padStart(5,'0'):'',
+    txt:(typeof plain==='function'?plain(m[4]):m[4]).replace(/🔔\s*$/,'').trim()})})});
   return out};
  function mesaHTML(){
-  const today=new Date().toISOString().slice(0,10);
-  const tomorrow=new Date(Date.now()+864e5).toISOString().slice(0,10);
-  const byWhen=(a,b)=>(a.date+' '+(a.time||'99:99'))<(b.date+' '+(b.time||'99:99'))?-1:1;
+  /* hoje/amanhã locais (iso() de 02): toISOString é UTC e depois da
+     meia-noite local no verão a Mesa ainda mostrava o dia anterior */
+  const today=iso(new Date()),tmr=new Date();tmr.setDate(tmr.getDate()+1);
+  const tomorrow=iso(tmr);
+  const byWhen=(a,b)=>{const ka=a.date+' '+((a.time||'99:99').padStart(5,'0')),
+   kb=b.date+' '+((b.time||'99:99').padStart(5,'0'));return ka<kb?-1:ka>kb?1:0};
   const fmt=iso=>new Date(iso+'T12:00:00')
    .toLocaleDateString(en()?'en-US':'pt-BR',{day:'numeric',month:'short'}).replace('.','');
   const rel=t=>t.date<today?T('atrasada','overdue')
@@ -1047,17 +1105,17 @@
    +(pinned.length?'<h3 class="mmesa-sub mpin-h">📌 '+T('Fixadas','Pinned')
      +' <small>'+pinned.length+' '+(pinned.length===1?T('nota','note'):T('notas','notes'))+'</small></h3>'
      +'<div class="mpin-grid" id="mpin-grid">'+pinned.map(n=>
-       '<div class="mpin-card" data-mpin-id="'+n.id+'">'
-       +'<button class="mpin-drag" data-mpin-drag="'+n.id+'" aria-label="'
+       '<div class="mpin-card" data-mpin-id="'+esc(n.id)+'">'
+       +'<button class="mpin-drag" data-mpin-drag="'+esc(n.id)+'" aria-label="'
        +T('Arrastar para ordenar','Drag to reorder')+'" title="'+T('Arrastar para ordenar','Drag to reorder')+'">⠿</button>'
-       +'<button class="mpin-open" data-mmesa-open="'+n.id+'"><b>'
+       +'<button class="mpin-open" data-mmesa-open="'+esc(n.id)+'"><b>'
        +esc(n.title||T('Sem título','Untitled'))+'</b><small>'+esc(n.folder||T('Sem pasta','No folder'))
        +'</small></button>'
-       +'<button class="mpin-btn" data-mpin-toggle="'+n.id+'" aria-label="'
+       +'<button class="mpin-btn" data-mpin-toggle="'+esc(n.id)+'" aria-label="'
        +T('Desafixar da Mesa','Unpin from Desk')+'" title="'+T('Desafixar da Mesa','Unpin from Desk')+'">📌</button>'
        +'</div>').join('')+'</div>':'')
    +(recents.length?'<h3 class="mmesa-sub">'+T('Recentes','Recent')+'</h3>'
-     +'<div class="mmesa-card">'+recents.map(n=>'<button class="mhome-rec" data-mmesa-open="'+n.id+'"><b>'
+     +'<div class="mmesa-card">'+recents.map(n=>'<button class="mhome-rec" data-mmesa-open="'+esc(n.id)+'"><b>'
        +esc(n.title||T('Sem título','Untitled'))+'</b><small>'+esc(n.folder||T('Sem pasta','No folder'))
        +'</small></button>').join('')+'</div>':'')
    +'<h3 class="mmesa-sub">'+T('Agenda e tarefas','Schedule and tasks')
@@ -1068,7 +1126,7 @@
     +(e.date===today?T('Hoje','Today'):T('Amanhã','Tomorrow'))
     +(e.time?'<small>'+e.time+(e.end?'–'+e.end:'')+'</small>':'')+'</span>'
     +(e.kind==='task'
-      ?'<button class="mmesa-box" data-mmesa-task="'+e.n.id+'" data-mmesa-line="'+e.i
+      ?'<button class="mmesa-box" data-mmesa-task="'+esc(e.n.id)+'" data-mmesa-line="'+e.i
        +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
       :'')
     +'<button class="mmesa-evtx" data-mmesa-open="'+e.n.id+'"><b>'+esc(e.txt)
@@ -1084,7 +1142,7 @@
      +esc(g.n.title||T('Sem título','Untitled'))+'</b><small>'
      +esc(g.n.folder||T('Sem pasta','No folder'))+'</small></button>'
      +g.tasks.map(t=>'<div class="mmesa-task">'
-      +'<button class="mmesa-box" data-mmesa-task="'+t.n.id+'" data-mmesa-line="'+t.i
+      +'<button class="mmesa-box" data-mmesa-task="'+esc(t.n.id)+'" data-mmesa-line="'+t.i
       +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
       +'<span>'+esc(t.txt)+'</span>'+due(t)
       +'<button class="mbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>').join('')
@@ -1103,7 +1161,14 @@
   const home=$q('#mhome');if(!home)return;
   const html=mesaHTML();
   if(!force&&mesaSig===html&&home.innerHTML)return;
+  /* re-render por sincronização/ferramentas não pode apagar a captura
+     rápida a meio nem roubar o foco de quem está a escrever */
+  const q0=$q('#mhome-q'),keep=q0&&document.activeElement===q0?q0.value:null;
+  const sel=keep!=null?[q0.selectionStart,q0.selectionEnd]:null;
   mesaSig=html;home.innerHTML=html;
+  if(keep!=null){const q1=$q('#mhome-q');
+   if(q1){q1.value=keep;q1.focus();
+    try{q1.setSelectionRange(sel[0],sel[1])}catch(_){}}}
   if(window.taskBellPaint)window.taskBellPaint();
  }
  window.renderMesaHome=renderMesaHome;
@@ -1210,7 +1275,7 @@
    else grid.insertBefore(sib,card);
    const ids=[...grid.querySelectorAll('[data-mpin-id]')].map(c=>c.dataset.mpinId);
    if(typeof pinReorder==='function')pinReorder(ids);
-   const again=document.querySelector('[data-mpin-drag="'+card.dataset.mpinId+'"]');
+   const again=document.querySelector('[data-mpin-drag="'+CSS.escape(card.dataset.mpinId)+'"]');
    if(again)again.focus();
   },true);
  })();

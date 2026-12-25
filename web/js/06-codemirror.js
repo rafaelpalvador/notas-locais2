@@ -116,21 +116,27 @@ function lpExt(){return isLPm()?[blockField,C.EditorView.editorAttributes.of({cl
 function wrapSel(v,a,z){z=z??a;const tr=v.state.changeByRange(r=>{
   const doc=v.state.doc,segs=[];
   for(let p=r.from;p<=r.to;){const l=doc.lineAt(p);let f=Math.max(r.from,l.from),t=Math.min(r.to,l.to);
-   if(f===l.from&&!r.empty){const m=l.text.match(/^\s*(?:(?:#{1,6}|>)\s?|[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+\.\s)+/);if(m)f=Math.max(f,l.from+m[0].length)}
+   if(f===l.from&&!r.empty){const m=l.text.match(/^\s*(?:(?:#{1,6}|>)\s?|[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+[.)]\s)+/);if(m)f=Math.max(f,l.from+m[0].length)}
    if(t>f||r.empty)segs.push([f,Math.max(f,t)]);if(l.to>=r.to)break;p=l.to+1}
   if(!segs.length)segs.push([r.from,r.to]);
   if(segs.length>1){const ch=[];segs.forEach(([f,t])=>{ch.push({from:f,insert:a},{from:t,insert:z})});const k=a.length+z.length;return{changes:ch,range:C.EditorSelection.range(segs[0][0]+a.length,segs[segs.length-1][1]+(segs.length-1)*k+a.length)}}
   const[f,t]=segs[0],tx=v.state.sliceDoc(f,t);
-  if(tx.startsWith(a)&&tx.endsWith(z)&&tx.length>=a.length+z.length)return{changes:{from:f,to:t,insert:tx.slice(a.length,tx.length-z.length)},range:C.EditorSelection.range(f,t-a.length-z.length)};
-  const b=v.state.sliceDoc(f-a.length,f),e=v.state.sliceDoc(t,t+z.length);if(b===a&&e===z)return{changes:[{from:f-a.length,to:f},{from:t,to:t+z.length}],range:C.EditorSelection.range(f-a.length,t-a.length)};
+  const dbl=a.length===1&&(a==='*'||a==='`')&&tx.startsWith(a+a)&&!tx.startsWith(a+a+a);
+  if(!dbl&&tx.startsWith(a)&&tx.endsWith(z)&&tx.length>=a.length+z.length)return{changes:{from:f,to:t,insert:tx.slice(a.length,tx.length-z.length)},range:C.EditorSelection.range(f,t-a.length-z.length)};
+  const b=v.state.sliceDoc(f-a.length,f),e=v.state.sliceDoc(t,t+z.length);
+  const dblOut=a.length===1&&(a==='*'||a==='`')&&b===a&&e===z&&v.state.sliceDoc(f-a.length-1,f-a.length)===a&&v.state.sliceDoc(t+z.length,t+z.length+1)===a&&v.state.sliceDoc(f-a.length-2,f-a.length-1)!==a;
+  if(b===a&&e===z&&!dblOut)return{changes:[{from:f-a.length,to:f},{from:t,to:t+z.length}],range:C.EditorSelection.range(f-a.length,t-a.length)};
   return{changes:[{from:f,insert:a},{from:t,insert:z}],range:C.EditorSelection.range(f+a.length,t+a.length)}});v.dispatch(tr,{scrollIntoView:true,userEvent:'input'});v.focus();return true}
-function setLinePrefix(v,re,pre){const st=v.state,ch=[],seen=new Set();for(const r of st.selection.ranges){for(let p=r.from;p<=r.to;){const l=st.doc.lineAt(p);if(!seen.has(l.number)){seen.add(l.number);const m=l.text.match(/^(\s*)(#{1,6}\s|>\s?\[!\w+\]\s?|>\s?|[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+\.\s)?/);const cur2=m[2]||'';const nw=cur2===pre?'':pre;ch.push({from:l.from+m[1].length,to:l.from+m[1].length+cur2.length,insert:nw})}p=l.to+1}}
+function setLinePrefix(v,re,pre){const st=v.state,ch=[],seen=new Set(),lines=[];for(const r of st.selection.ranges){for(let p=r.from;p<=r.to;){const l=st.doc.lineAt(p);if(!seen.has(l.number)){seen.add(l.number);lines.push(l)}p=l.to+1}}
+ const num=pre==='1. ',allNum=num&&lines.length>0&&lines.every(l=>/^\s*\d+[.)]\s/.test(l.text));let n=1;
+ for(const l of lines){const m=l.text.match(/^(\s*)(#{1,6}\s|>\s?\[!\w+\]\s?|>\s?|[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+[.)]\s)?/);const cur2=m[2]||'';
+  const nw=num?(allNum?'':(n++)+'. '):cur2===pre?'':pre;ch.push({from:l.from+m[1].length,to:l.from+m[1].length+cur2.length,insert:nw})}
  v.dispatch({changes:ch,userEvent:'input'});v.focus();return true}
 window.cmCmd=function(c){if(!V)return false;const v=V;
  const map={b:()=>wrapSel(v,'**'),i:()=>wrapSel(v,'*'),s:()=>wrapSel(v,'~~'),mk:()=>wrapSel(v,'=='),cd:()=>wrapSel(v,'`'),
   h1:()=>setLinePrefix(v,0,'# '),h2:()=>setLinePrefix(v,0,'## '),h3:()=>setLinePrefix(v,0,'### '),q:()=>setLinePrefix(v,0,'> '),ul:()=>setLinePrefix(v,0,'- '),ck:()=>setLinePrefix(v,0,'- [ ] '),
   lk:()=>{const r=v.state.selection.main,t=v.state.sliceDoc(r.from,r.to);v.dispatch({changes:{from:r.from,to:r.to,insert:'[['+t+']]'},selection:{anchor:r.from+2+t.length},userEvent:'input'});v.focus();return true},
-  x:()=>{const r=v.state.selection.main,t=v.state.sliceDoc(r.from,r.to).replace(/\*\*|==|~~|`|(?<!\w)\*(?!\s)|\[([^\]]+)\]\{[^}]+\}/g,(m,a)=>a||'');v.dispatch({changes:{from:r.from,to:r.to,insert:t},userEvent:'input'});v.focus();return true}};
+  x:()=>{const r=v.state.selection.main,t=v.state.sliceDoc(r.from,r.to).replace(/\[([^\]]+)\]\([^)]*\)|\[([^\]]+)\]\{[^}]+\}|__(.+?)__|\*\*|==|~~|`|(?<!\w)\*(?!\s)|(?<!\w)_(?=\S)([^_\n]*?\S)_(?!\w)/g,(m,a,b,c,d)=>a||b||c||d||'');v.dispatch({changes:{from:r.from,to:r.to,insert:t},userEvent:'input'});v.focus();return true}};
  if(c.startsWith('blk:')){const k=c.slice(4),P={title:'# ',heading:'## ',sub:'### ',text:'',high:'> [!tip] ',callout:'> [!basic] ',check:'- [ ] ',bullet:'- ',num:'1. ',toggle:'> [!note]- ',toggleh:'## ',toggles:'### '};return setLinePrefix(v,0,P[k]??'')}
  if(c.startsWith('hl:')){const k=c.slice(3);return k==='yellow'?wrapSel(v,'=='):k==='none'?map.x():wrapSel(v,'[',']{.hl-'+k+'}')}
  if(c.startsWith('tc:')){const k=c.slice(3);return k==='none'?map.x():wrapSel(v,'[',']{.tc-'+k+'}')}
@@ -149,7 +155,7 @@ function alSet(v,fn){const st=v.state,ch=[];for(const l of alLines(v)){if(!alOk(
   const mk=(nx.al?'<!--al:'+nx.al+'-->':'')+(nx.ind?'<!--in:'+nx.ind+'-->':''),from=l.from+base.length,old=l.text.slice(base.length);if(old===(mk?' '+mk:''))continue;ch.push({from,to:l.to,insert:mk?' '+mk:''})}
  if(ch.length)v.dispatch({changes:ch,userEvent:'input'});v.focus();return true}
 const alList=l=>/^\s*([-*+]|\d+[.)])\s/.test(l.text);
-function alTab(v,d){const st=v.state,ls=alLines(v);if(ls.some(l=>alList(l)||!alOk(st,l)))return false;alSet(v,p=>({al:p.al,ind:Math.max(0,Math.min(6,p.ind+d))}));return true}
+function alTab(v,d){const st=v.state,ls=alLines(v);if(ls.every(l=>!l.text.trim()))return false;if(ls.some(l=>alList(l)||!alOk(st,l)))return false;alSet(v,p=>({al:p.al,ind:Math.max(0,Math.min(6,p.ind+d))}));return true}
 const alSnap=C.EditorView.updateListener.of(u=>{if(!(u.selectionSet||u.docChanged)||!isLPm())return;const st=u.state;let fix=null;
  for(const r of st.selection.ranges){if(!r.empty)continue;const l=st.doc.lineAt(r.head),p=alParse(l.text);if(p&&r.head>l.from+p.from&&alOk(st,l)){fix=l.from+p.from;break}}
  if(fix!=null){const v=u.view;queueMicrotask(()=>{try{const s2=v.state;if(s2.selection.ranges.length===1&&s2.selection.main.empty){v.dispatch({selection:{anchor:fix}})}}catch(e){}})}});

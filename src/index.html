@@ -1696,7 +1696,10 @@ body.mlay.mhome #mhome{display:block;position:fixed;inset:0;z-index:65;backgroun
   padding:22px 16px 18px;box-sizing:border-box;overflow-y:auto;scrollbar-width:thin;
   background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);border-right:1px solid var(--ln);
-  touch-action:none;user-select:none;-webkit-user-select:none}
+  /* coluna rola (Ferramentas+calendário): pan-y aqui, none só nos
+     destinos/Criar, senão ecrã tátil não consegue rolar a coluna */
+  touch-action:pan-y;user-select:none;-webkit-user-select:none}
+ body.dlay #tbr .navbtn,body.dlay #tbr #mcreate-btn{touch-action:none}
  html[data-mglass=normal] body.dlay #tbr{background:var(--sf)}
  body.dlay[data-dview=foco] #tbr{display:none!important}
  body.dlay .navbrand{display:block;padding:0 4px 16px}
@@ -2318,7 +2321,11 @@ body.mlay.mlist.msel #mls{gap:1px}
 #edetails-btn:hover{opacity:1}
 #edetails{background:color-mix(in srgb,var(--ink) 6%,transparent);
  border:1px solid var(--bd);border-radius:18px;padding:16px;
- position:relative;z-index:20}
+ position:relative;z-index:20;min-height:0;overflow-y:auto;
+ overscroll-behavior:contain}
+/* sem isto o flex encolhia o cabeçalho e o título tapava Detalhes,
+   e o painel passava da tela sem rolar (fim inalcançável) */
+#bar,#emeta,#ft{flex:none}
 #edetails[hidden]{display:none!important}
 .edetails-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
  gap:18px 24px;align-items:start}
@@ -2345,6 +2352,9 @@ html[lang="en"] #edetail-actions [data-pop="mm"]::after{content:"Page and more"}
 .edetail-extra button{border:0;border-radius:999px;padding:10px 14px;min-height:42px;
  background:var(--chip);color:var(--ink);font:650 13.5px var(--ui);cursor:pointer}
 #edetail-pr #pr{margin:0!important;padding:0!important;width:auto!important}
+/* propriedades vazias eram escondidas no fluxo principal; dentro de
+   Detalhes têm de aparecer, senão não há como adicionar a primeira */
+body:not(.lkd) #edetail-pr #pr{display:block!important}
 #edetail-pr .prd summary{cursor:pointer;font-weight:650;padding:6px 0}
 .edetail-cover{display:flex;align-items:center;gap:10px;min-height:44px;
  font-size:14px;cursor:pointer}
@@ -2616,11 +2626,11 @@ function link(a,b){const d=unesc(a).trim();
  if(/^(pasta|folder)\//i.test(d)||S.folders.includes(d)){const f=d.replace(/^(pasta|folder)\//i,'');return'<a class="wl fo" data-f="'+esc(f)+'">'+(b||esc(f))+'</a>'}
  const ex=S.notes.some(n=>n.title.toLowerCase()===d.toLowerCase());
  return'<a class="wl'+(ex?'':' miss')+'" data-n="'+esc(d)+'">'+(b||a)+'</a>'}
-function inl(s){const cs=[],ms=[];s=s.replace(/`([^`]+)`/g,(_,c)=>'\u0001'+(cs.push(c)-1)+'\u0001');s=s.replace(/\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?!\d)/g,(_,t)=>'\u0002'+(ms.push(t)-1)+'\u0002');s=esc(s);s=s.replace(/!\[([^\]|]*)(?:\|(\d{1,4}))?\]\(assets\/([^)\s]+)(?:\s+&quot;orig:([^&\s]+)&quot;)?\)/g,(_,al,w,a,o)=>'<img data-a="'+a+'" alt="'+al+'"'+(w?' data-w="'+w+'" style="width:'+w+'px"':'')+(o?' data-o="'+o+'"':'')+'>');s=s.replace(/!\[([^\]|]*)(?:\|(\d{1,4}))?\]\((https:\/\/[^)\s]+)\)/g,(_,al,w,u)=>'<img class="rimg" loading="lazy" referrerpolicy="no-referrer" src="'+u+'" alt="'+al+'"'+(w?' style="width:'+w+'px"':'')+'>');
+function inl(s){const cs=[],ms=[];s=s.replace(/``([^`]+(?:`[^`]+)*)``/g,(_,c)=>'\u0001'+(cs.push(c.trim())-1)+'\u0001').replace(/`([^`]+)`/g,(_,c)=>'\u0001'+(cs.push(c)-1)+'\u0001');s=s.replace(/\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?!\d)/g,(_,t)=>'\u0002'+(ms.push(t)-1)+'\u0002');s=esc(s);s=s.replace(/!\[([^\]|]*)(?:\|(\d{1,4}))?\]\(assets\/([^)\s]+)(?:\s+&quot;orig:([^&\s]+)&quot;)?\)/g,(_,al,w,a,o)=>'<img data-a="'+a+'" alt="'+al+'"'+(w?' data-w="'+w+'" style="width:'+w+'px"':'')+(o?' data-o="'+o+'"':'')+'>');s=s.replace(/!\[([^\]|]*)(?:\|(\d{1,4}))?\]\((https:\/\/[^)\s]+)\)/g,(_,al,w,u)=>'<img class="rimg" loading="lazy" referrerpolicy="no-referrer" src="'+u+'" alt="'+al+'"'+(w?' style="width:'+w+'px"':'')+'>');
  s=s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>link(a,b));s=s.replace(/@\[([^\]|]+)(?:\|([^\]]+))?\]/g,(_,a,b)=>link(a,b));
  s=s.replace(/(^|\s)@([\p{L}\w\-\/]+)/gu,(m,p,f)=>S.folders.includes(f)?p+'<a class="wl fo" data-f="'+f+'">@'+f+'</a>':m);
- s=s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*(?=\S)([^*]*?\S)\*(?![\w*])/g,'$1<i>$2</i>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/~~(.+?)~~/g,'<s>$1</s>');
- s=s.replace(/\[([^\]]+)\]\{size=(\d{1,3})\}/g,(_,t,z)=>'<span data-sz="'+z+'" style="font-size:'+Math.min(+z,200)+'px">'+t+'</span>');s=s.replace(/\[([^\]]+)\]\{\.(small|large|huge|hl-green|hl-blue|hl-pink|hl-orange|tc-red|tc-orange|tc-green|tc-blue|tc-purple|tc-pink|tc-gray)\}/g,(_,t,c)=>'<span class=\"'+(c.startsWith('hl-')?'hl '+c:c.startsWith('tc-')?'tc '+c:'sz-'+c)+'\">'+t+'</span>');s=s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a class="wl" href="$2" target="_blank" rel="noopener">$1</a>');
+ s=s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<b>$1</b>').replace(/(^|[^*\w])\*(?=\S)([^*]*?\S)\*(?![\w*])/g,'$1<i>$2</i>').replace(/(^|[^\w])_(?=\S)([^_\n]*?\S)_(?![\w])/g,'$1<i>$2</i>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/~~(.+?)~~/g,'<s>$1</s>');
+ s=s.replace(/\[([^\]]+)\]\{size=(\d{1,3})\}/g,(_,t,z)=>'<span data-sz="'+z+'" style="font-size:'+Math.min(+z,200)+'px">'+t+'</span>');s=s.replace(/\[([^\]]+)\]\{\.(small|large|huge|hl-green|hl-blue|hl-pink|hl-orange|tc-red|tc-orange|tc-green|tc-blue|tc-purple|tc-pink|tc-gray)\}/g,(_,t,c)=>'<span class=\"'+(c.startsWith('hl-')?'hl '+c:c.startsWith('tc-')?'tc '+c:'sz-'+c)+'\">'+t+'</span>');s=s.replace(/\[([^\]]+)\]\((https?:[^)\s]+|mailto:[^)\s]+|#[^)\s]*|\/[^)\s]*|\.{1,2}\/[^)\s]*)(?:\s+&quot;[^&]*&quot;)?\)/g,'<a class="wl" href="$2" target="_blank" rel="noopener">$1</a>');s=s.replace(/&lt;(https?:\/\/[^&\s]+)&gt;/g,'<a class="wl" href="$1" target="_blank" rel="noopener">$1</a>');
  s=s.replace(/(^|\s)#([\p{L}\w-]+)/gu,'$1<span class="tg" data-t="$2">#$2</span>');
  return s.replace(/\u0002(\d+)\u0002/g,(_,n)=>'<span class=\"mx\" data-tex=\"'+esc(ms[n])+'\"></span>').replace(/\u0001(\d+)\u0001/g,(_,n)=>'<code>'+esc(cs[n])+'</code>')}
 function md(src){const L=src.split('\n'),h=[],st=[];let i=0,pi=0,ph=0;const tg=()=>{if(h.length>ph&&/^<(div class="(cb|tb|mx|emb)[" ]|hr>)/.test(h[h.length-1]))h[h.length-1]=h[h.length-1].replace(/^<(\w+)/,'<$1 data-src="'+esc(L.slice(pi,i).join('\n'))+'"');pi=i;ph=h.length};
@@ -2634,7 +2644,7 @@ function md(src){const L=src.split('\n'),h=[],st=[];let i=0,pi=0,ph=0;const tg=(
    if(lg.split(/\s+/)[0]==='pdf'){h.push(pdfBlk(lg.split(/\s+/)[1]||'',c.join('\n'),s0,c.length));continue}
    if(lg.split(/\s+/)[0]==='audio'){h.push('<div class="au" data-a="'+esc(lg.split(/\s+/)[1]||'')+'" data-m="'+esc(c.join('\n'))+'"><audio controls preload="metadata"></audio></div>');continue}
    {const lw=lg.split(/\s+/)[0]||'';h.push('<div class="cb" data-lang="'+esc(lw)+'"><button class="cp">copiar</button>'+(lw?'<span class="cbl">'+esc(lw)+'</span>':'')+'<pre><code>'+hl(c.join('\n'),lg)+'</code></pre></div>')}continue}
-  if(m=t.match(/^(#{1,3})\s+(.*)/)){const l=m[1].length;if(isR()){h.push('<h'+l+'>'+inl(m[2])+'</h'+l+'>');i++;continue}close(l);
+  if(m=t.match(/^(#{1,6})\s+(.*)/)){const l=m[1].length;if(isR()||l>3){h.push('<h'+l+'>'+inl(m[2])+'</h'+l+'>');i++;continue}close(l);
    h.push('<details'+(CL.has(m[2])?'':' open')+' data-k="'+esc(m[2])+'"><summary><h'+l+'>'+inl(m[2])+'</h'+l+'></summary>');st.push(l);i++;continue}
   if(/^\$\$/.test(t)){let tx=t.replace(/^\$\$/,'');if(/\$\$\s*$/.test(tx))tx=tx.replace(/\$\$\s*$/,'');else{i++;while(i<L.length&&!/\$\$\s*$/.test(L[i]))tx+='\n'+L[i++];if(i<L.length)tx+='\n'+L[i].replace(/\$\$\s*$/,'')}i++;h.push('<div class="mx" data-tex="'+esc(tx.trim())+'"></div>');continue}
   if(/^<details(\s+open)?>\s*$/i.test(t)){const i0=i,op=/open/i.test(t),inn=[];let sm='',dp=1,j=i+1,mm2;
@@ -2647,11 +2657,11 @@ function md(src){const L=src.split('\n'),h=[],st=[];let i=0,pi=0,ph=0;const tg=(
   if(/^\s*(-{3,}|\*{3,})\s*$/.test(t)){h.push('<hr>');i++;continue}
   if(/^\|/.test(t)&&/^\|?[\s:|-]+\|[\s:|-]*$/.test(L[i+1]||'')){const hd=splitRow(t),al=splitRow(L[i+1]).map(x=>/^:-+:$/.test(x)?'center':/-:$/.test(x)?'right':/^:-/.test(x)?'left':''),rs=[];i+=2;while(i<L.length&&/^\|/.test(L[i]))rs.push(splitRow(L[i++]));
    let op={};const am=(L[i]||'').match(/^<!--tbl (.*)-->\s*$/);if(am){try{op=JSON.parse(am[1])}catch(x){}i++}h.push(tableHtml(hd,al,rs,op));continue}
-  if(/^\s*([-*]|\d+\.)\s/.test(t)){const it=[],ord=/^\s*\d+\./.test(t);
-   while(i<L.length&&/^\s*([-*]|\d+\.)\s/.test(L[i])){it.push([i,L[i]]);i++}
-   h.push((ord?'<ol>':'<ul>')+it.map(([n,s])=>{const c=s.match(/^\s*[-*]\s\[( |x|X)\]\s(.*)/),ind=(s.match(/^\s*/)[0].length>>1)*16;
+  if(/^\s*([-*+]|\d+[.)])\s/.test(t)){const it=[],ord=/^\s*\d+[.)]/.test(t),start=ord?+t.match(/^\s*(\d+)[.)]/)[1]:1;
+   while(i<L.length&&/^\s*([-*+]|\d+[.)])\s/.test(L[i])&&/^\s*\d+[.)]/.test(L[i])===ord){it.push([i,L[i]]);i++}
+   h.push((ord?'<ol'+(start!==1?' start="'+start+'"':'')+'>':'<ul>')+it.map(([n,s])=>{const c=s.match(/^\s*(?:[-*+]|\d+[.)])\s\[( |x|X)\]\s(.*)/),ind=(s.match(/^\s*/)[0].length>>1)*16;
     if(c){const dn=c[1]!==' ';return'<li class="tk'+(dn?' dn':'')+'" data-i="'+s.match(/^\s*/)[0].length+'" style="margin-left:'+(ind-20)+'px"><input type="checkbox" data-l="'+n+'"'+(dn?' checked':'')+'> '+inl(c[2])+'</li>'}
-    return'<li data-o="'+(/^\s*\d+\./.test(s)?1:0)+'" data-i="'+s.match(/^\s*/)[0].length+'" style="margin-left:'+ind+'px">'+inl(s.replace(/^\s*([-*]|\d+\.)\s/,''))+'</li>'}).join('')+(ord?'</ol>':'</ul>'));continue}
+    return'<li data-o="'+(ord?1:0)+'" data-i="'+s.match(/^\s*/)[0].length+'" style="margin-left:'+ind+'px">'+inl(s.replace(/^\s*([-*+]|\d+[.)])\s/,''))+'</li>'}).join('')+(ord?'</ol>':'</ul>'));continue}
   if(/^>/.test(t)){const q=[];while(i<L.length&&/^>/.test(L[i]))q.push(L[i++].replace(/^>\s?/,''));const cm0=q[0].match(/^\[!(\w+)((?:\|[^\]]*)?)\][+-]?\s*(.*)/),cm=cm0&&[cm0[0],cm0[1],cm0[3]],cmeta=cm0?coMeta(cm0[2]):{};
    if(cm){const ct=cm[1].toLowerCase(),CI={note:'✎',info:'ℹ️',tip:'❓',hint:'💡',important:'❗',success:'✔',check:'✔',done:'✔',question:'?',help:'?',faq:'?',warning:'⚠️',caution:'⚠',attention:'⚠',failure:'✖',fail:'✖',missing:'✖',danger:'⚡',error:'⚡',bug:'🐞',example:'≡',quote:'❝',cite:'❝',abstract:'☰',summary:'☰',tldr:'☰',todo:'☑'};h.push('<div class="callout" data-ct="'+esc(ct)+'" style="'+coStyle(cmeta)+'" data-ci="'+esc(cmeta.icon||CALLI[ct]||CI[ct]||'✎')+'" data-cn=""><div class="cbd">'+(cm[2]?'':'<p><b class="con">'+esc(coName(ct))+'</b></p>')+[cm[2],...q.slice(1)].filter(x=>x!=='').map(x=>'<p>'+inl(x)+'</p>').join('')+'</div></div>');continue}
    h.push('<blockquote>'+q.map(inl).join('<br>')+'</blockquote>');continue}
@@ -2666,8 +2676,9 @@ function rel(n){const k='[['+n.title.toLowerCase(),by=S.notes.filter(x=>x.id!==n
  return'<div id="rel"><strong>Relações</strong><b>Citada por</b>'+(by.length?by.map(x=>'<div><a class="wl" data-id="'+x.id+'">'+esc(x.title)+'</a></div>').join(''):'<span class="mu">Nenhuma nota cita esta ainda.</span>')+
  '<b>Pasta</b>'+(n.folder?'<a class="wl fo" data-f="'+esc(n.folder)+'">'+esc(n.folder)+'</a>':'<span class="mu">Raiz</span>')+
  (tg.length?'<b>Tags</b>'+tg.map(t=>'<span class="tg" data-t="'+t+'">#'+t+'</span> ').join(''):'')+'</div>'}
+function dupTitleBody(n){const L=String(n.body||'').split('\n');for(let i=0;i<Math.min(3,L.length);i++){const m=L[i].match(/^#\s+(.*)/);if(m&&m[1].trim().toLowerCase()===(n.title||'').trim().toLowerCase()){L[i]='';break}}return L.join('\n')}
 function renderPV(){const n=cur();if(!n)return;
- $('#pv').innerHTML=(UI.meta?'<details class="fm"><summary>Metadados (YAML)</summary><pre>'+esc(toMd({...n,body:''}).trim())+'</pre></details>':'')+md(n.body)+(UI.rel?rel(n):'');hydrate();document.querySelectorAll(':is(#pv,.cmw-c) .pdfb').forEach(loadPdf);hydMath();isR()?richPrep():$('#pv').removeAttribute('contenteditable');roApply()}
+ $('#pv').innerHTML=(UI.meta?'<details class="fm"><summary>Metadados (YAML)</summary><pre>'+esc(toMd({...n,body:''}).trim())+'</pre></details>':'')+md(dupTitleBody(n))+(UI.rel?rel(n):'');hydrate();document.querySelectorAll(':is(#pv,.cmw-c) .pdfb').forEach(loadPdf);hydMath();isR()?richPrep():$('#pv').removeAttribute('contenteditable');roApply()}
 function fsel(n){$('#fs').innerHTML='<option value="">Raiz</option>'+S.folders.map(f=>'<option'+(f===n.folder?' selected':'')+' value="'+esc(f)+'">'+esc(f)+'</option>').join('')}
 function show(){const n=cur();if(!n)return;const ti=$('#ti');if(document.activeElement!==ti||!isUntitled(n.title))ti.value=isUntitled(n.title)?'':n.title;ti.placeholder=UI.lang==='en'?'Untitled':'Sem título';fsel(n);$('#ed').value=n.body;renderPV();renderPr();pkHide();pgApply();cvApply()}
 const SM=[['s7','Últimos 7 dias',n=>new Date(n.created)>Date.now()-7*864e5],['su','#urgente',n=>tagsOf(n).includes('urgente')],['st','Tarefas pendentes',n=>/^\s*[-*]\s\[ \]/m.test(n.body)]];
@@ -2717,7 +2728,7 @@ document.addEventListener('click',e=>{const t=e.target;let a;
  else if(isR()&&t.type==='checkbox'&&t.closest('#pv,.cmw-c')){t.closest('li').classList.toggle('dn',t.checked);richSync()}
  else if(t.dataset.l!==undefined&&t.type==='checkbox'){const n=cur();if(!n)return;const ln=+t.dataset.l,L=n.body.split('\n');
   L[ln]=L[ln].replace(/\[( |x|X)\]/,t.checked?'[x]':'[ ]');
-  if(t.checked){let k=ln;while(k+1<L.length&&/^\s*[-*]\s\[( |x|X)\]/.test(L[k+1]))k++;if(k>ln){const[x]=L.splice(ln,1);L.splice(k,0,x)}}
+  if(t.checked){let k=ln;while(k+1<L.length&&/^\s*(?:[-*+]|\d+[.)])\s\[( |x|X)\]/.test(L[k+1]))k++;if(k>ln){const[x]=L.splice(ln,1);L.splice(k,0,x)}}
   n.body=L.join('\n');n.updated=now();$('#ed').value=n.body;save();renderPV();renderSB()}
  else if(a=t.closest('.wl[data-n]'))openTitle(a.dataset.n);
  else if((a=t.closest('[data-ts]'))&&!t.closest('input,.tg')){if(a._au){a._au.currentTime=+a.dataset.ts;a._au.play()}}
@@ -2778,7 +2789,7 @@ pre{background:var(--cd);padding:12px;border-radius:10px;overflow-x:auto}pre cod
 .tb{overflow-x:auto;max-width:100%}table{border-collapse:collapse}th,td{border:1px solid var(--ln);padding:6px 12px;text-align:left;box-sizing:border-box;overflow-wrap:break-word;word-break:normal;vertical-align:top}th{background:var(--cd)}.tbl-dc th,.tbl-dc td{padding:3px 8px;font-size:.92em}.tbl-dl th,.tbl-dl td{padding:12px 18px}.tbl-bh th,.tbl-bh td{border-width:0 0 1px}.tbl-bn th,.tbl-bn td{border:0}.tbl-st tbody tr:nth-child(even) td{background:var(--cd)}.tbl-nh thead{display:none}.hc-gray th{background:var(--tc-gray);color:#1c1c1e}.hc-yellow th{background:var(--tc-yellow);color:#1c1c1e}.hc-green th{background:var(--tc-green);color:#1c1c1e}.hc-blue th{background:var(--tc-blue);color:#1c1c1e}.hc-pink th{background:var(--tc-pink);color:#1c1c1e}.hc-orange th{background:var(--tc-orange);color:#1c1c1e}.tbfx{font-variant-numeric:tabular-nums;color:var(--ac);font-weight:600}.tbfx-err{color:#e5484d}blockquote{margin:.5em 0;padding:2px 14px;border-left:3px solid var(--ac);color:var(--mu)}
 .wl{color:var(--ac)}.tg{color:var(--ac);background:var(--acs);border-radius:10px;padding:0 7px;font-size:.85em}.res{font-weight:600;color:var(--ac)}li.tk{list-style:none}li.dn{color:var(--mu)}
 .dw{margin:12px 0}.dc{display:block;width:100%;height:auto;border:1px solid var(--ln);border-radius:12px}@media print{body{background:#fff;color:#000}}`;
-function toHtml(n){const d=document.createElement('div');d.innerHTML=md(n.body);
+function toHtml(n){const d=document.createElement('div');d.innerHTML=md(dupTitleBody(n));
  d.querySelectorAll('.cp,.dt,.te-b').forEach(e=>e.remove());d.querySelectorAll('[data-src]').forEach(e=>e.removeAttribute('data-src'));d.querySelectorAll('.mx').forEach(e=>{try{e.innerHTML=window.katex?katex.renderToString(e.dataset.tex,{output:'mathml',displayMode:e.tagName==='DIV',throwOnError:false}):esc(e.dataset.tex)}catch(x){e.textContent=e.dataset.tex}});d.querySelectorAll('img[data-a]').forEach(i=>i.replaceWith('[imagem: '+(i.alt||i.dataset.a)+']'));d.querySelectorAll('.au').forEach(a=>a.replaceWith('[áudio gravado]'));d.querySelectorAll('.pdfb').forEach(a=>a.replaceWith('[PDF anotado]'));
  d.querySelectorAll('a.wl[data-n],a.wl[data-f],a.wl[data-id]').forEach(a=>{const e=document.createElement('span');e.className='wl';e.textContent=a.textContent;a.replaceWith(e)});
  d.querySelectorAll('input[type=checkbox]').forEach(i=>i.disabled=true);
@@ -3117,7 +3128,7 @@ function renderPr(){const n=cur(),el=$('#pr');if(!n){el.innerHTML='';return}favL
 function addProp(q){const n=cur();if(!n)return;n.props=n.props||{};const M={Autor:['author',''],Data:['date',iso(new Date())],Status:['status',''],Projeto:['project','']},[k0,v]=M[q]||['propriedade',''];let k=k0,i=2;while(k in n.props)k=k0+i++;
  n.props[k]=v;n.updated=now();save();renderPr();renderCal();const e=document.querySelector('#pr '+(q?'.pval':'.pk')+'[data-pk="'+k+'"]');if(e)e.focus()}
 $('#pr').addEventListener('input',e=>{const t=e.target,n=cur();if(!n||!t.classList.contains('pval'))return;(n.props=n.props||{})[t.dataset.pk]=t.value;n.updated=now();save();renderCal()});
-$('#pr').addEventListener('change',e=>{const t=e.target,n=cur();if(!n||!t.classList.contains('pk'))return;const o=t.dataset.pk,nk=t.value.trim();if(!nk||nk===o||nk in n.props){renderPr();return}const p={};Object.keys(n.props).forEach(k=>{p[k===o?nk:k]=n.props[k]});n.props=p;n.updated=now();save();renderPr()});
+$('#pr').addEventListener('change',e=>{const t=e.target,n=cur();if(!n||!t.classList.contains('pk'))return;const o=t.dataset.pk,nk=t.value.trim();if(!nk||nk===o||nk in n.props||RES.includes(nk)||/[:\r\n]/.test(nk)||nk==='__proto__'){if(nk&&nk!==o&&typeof toast==='function')toast('Nome de propriedade inválido ou reservado: '+nk);renderPr();return}const p={};Object.keys(n.props).forEach(k=>{p[k===o?nk:k]=n.props[k]});n.props=p;n.updated=now();save();renderPr()});
 /* calendário e nota rápida */
 let CALM=new Date();CALM.setDate(1);
 function renderCal(){const el=$('#cal');if(!el)return;const y=CALM.getFullYear(),m=CALM.getMonth(),cnt={};S.notes.forEach(n=>noteDates(n).forEach(d=>cnt[d]=(cnt[d]||0)+1));
@@ -3287,26 +3298,26 @@ function zipMake(files){const enc=new TextEncoder(),parts=[],cen=[],u16=v=>[v&25
  const cl=cen.reduce((a,b)=>a+b.length,0);return new Blob([...parts,...cen,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cl),...u32(off),0,0])])}
 async function zipRead(file){const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);let e=buf.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)return[];
  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[],dec=new TextDecoder();
- for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=dec.decode(buf.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
-  if(name.endsWith('/'))continue;out.push({path:name,read:async()=>{const o=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=buf.subarray(o,o+cs);if(m===0)return raw;return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}})}
+ for(let i=0;i<n;i++){if(p+46>buf.length||dv.getUint32(p,true)!==0x02014b50)break;const m=dv.getUint16(p+10,true),crc=dv.getUint32(p+16,true),cs=dv.getUint32(p+20,true),us=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=dec.decode(buf.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(name.endsWith('/')||us>512*1024*1024||lo+30>buf.length)continue;out.push({path:name,read:async()=>{const o=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);if(o+cs>buf.length)throw new Error('zip truncado');const raw=buf.subarray(o,o+cs);const data=m===0?raw:new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());if(data.length!==us||CRC(data)!==crc)throw new Error('zip corrompido: '+name);return data}})}
  return out}
 async function exportAll(){toast('Preparando backup…');const enc=new TextEncoder(),files=[],used=new Set(),assets=new Set();
  for(const n of S.notes){const dir=n.folder.split('/').filter(Boolean).map(fsafe).join('/');let base=(dir?dir+'/':'')+fsafeTitle(n.title),p=base+'.md',k=2;while(used.has(p.toLowerCase()))p=base+' ('+k++ +').md';used.add(p.toLowerCase());
   files.push({name:p,data:enc.encode(fmMd(n)),date:new Date(n.updated||Date.now())});for(const m of n.body.matchAll(/assets\/([^\s)"'\]]+)|```(?:audio|pdf) ([^\s]+)/g))assets.add(m[1]||m[2])}
- for(const a of assets){try{const b=await getA(a);if(b)files.push({name:'assets/'+fsafe(a),data:new Uint8Array(await b.arrayBuffer())})}catch(e){}}
- try{await saveFile('notas-locais-'+iso(new Date())+'.zip',new Uint8Array(await zipMake(files).arrayBuffer()));toast('Backup pronto: '+S.notes.length+' notas')}catch(e){toast(e&&e.code==='declined'?'Backup cancelado':'Não foi possível exportar')}}
+ let miss=0;for(const a of assets){const an='assets/'+fsafe(a);if(used.has(an.toLowerCase())){miss++;continue}used.add(an.toLowerCase());try{const b=await getA(a);if(b)files.push({name:an,data:new Uint8Array(await b.arrayBuffer())});else miss++}catch(e){miss++}}
+ try{await saveFile('notas-locais-'+iso(new Date())+'.zip',new Uint8Array(await zipMake(files).arrayBuffer()));toast('Backup pronto: '+S.notes.length+' notas'+(miss?' ('+miss+' anexo(s) não entraram)':''))}catch(e){toast(e&&e.code==='declined'?'Backup cancelado':'Não foi possível exportar')}}
 async function importFiles(list,dirMode){const items=[],imp=UI.lang==='en'?'Imported':'Importadas';
  for(const f of list){if(/\.zip$/i.test(f.name))(await zipRead(f)).forEach(x=>{x.arch=1;items.push(x)});else if(/\.(md|markdown|txt)$/i.test(f.name)||(f.webkitRelativePath&&/^image|^audio|pdf/.test(f.type)))items.push({path:f.webkitRelativePath||f.name,loose:!f.webkitRelativePath,type:f.type,read:async()=>new Uint8Array(await f.arrayBuffer())})}
- const deep=items.filter(x=>!x.loose);const tops=new Set(deep.map(x=>x.path.split('/')[0]));const strip=deep.length&&tops.size===1&&deep.every(x=>x.path.includes('/'));let add=0,upd=0;
- for(const it of items){let p=it.path.replace(/\\/g,'/');if(strip&&!it.loose)p=p.split('/').slice(1).join('/');
+ const deep=items.filter(x=>!x.loose);const tops=new Set(deep.map(x=>x.path.split('/')[0]));const strip=deep.length&&tops.size===1&&deep.every(x=>x.path.includes('/'));let add=0,upd=0,err=0;
+ for(const it of items){try{let p=it.path.replace(/\\/g,'/');if(strip&&!it.loose)p=p.split('/').slice(1).join('/');
   if(/(^|\/)assets\/[^/]+$/.test(p)&&!/\.(md|markdown|txt)$/i.test(p)){await putA(p.split('/').pop(),new Blob([await it.read()],{type:mime(p)}));continue}
   if(!/\.(md|markdown|txt)$/i.test(p)||/(^|\/)\./.test(p))continue;const parts=p.split('/'),stem=parts.pop().replace(/\.(md|markdown|txt)$/i,''),folder=it.loose?imp:parts.join('/');
   const t=parseMd(new TextDecoder().decode(await it.read()),folder,stem),ex=t.id&&S.notes.find(x=>x.id===t.id);
-  if(ex){ex.title=t.title;ex.body=t.body;ex.folder=folder;ex.props=t.props||ex.props;ex.updated=t.updated||now();persistNew(ex);upd++;continue}
+  if(ex){if(ex.title!==t.title||ex.body!==t.body||ex.folder!==folder)trash(ex);ex.title=t.title;ex.body=t.body;ex.folder=folder;ex.props=t.props||ex.props;ex.updated=t.updated||now();persistNew(ex);upd++;continue}
   const n={id:t.id||uid(),title:t.title,folder,created:t.created||now(),updated:t.updated||now(),body:t.body,props:t.props||{}};
   if(S.notes.some(x=>x.folder===folder&&x.title===n.title))n.title+=UI.lang==='en'?' (imported)':' (importada)';
-  S.notes.push(n);folder.split('/').filter(Boolean).reduce((q,s)=>{const x=q?q+'/'+s:s;if(!S.folders.includes(x))S.folders.push(x);return x},'');persistNew(n);add++}
- save();go({t:'all'});toast(add+upd?(add+' notas importadas'+(upd?', '+upd+' atualizadas':'')):'Nenhuma nota encontrada nos arquivos')}
+  S.notes.push(n);folder.split('/').filter(Boolean).reduce((q,s)=>{const x=q?q+'/'+s:s;if(!S.folders.includes(x))S.folders.push(x);return x},'');persistNew(n);add++}catch(e){err++}}
+ save();go({t:'all'});toast((add+upd?(add+' notas importadas'+(upd?', '+upd+' atualizadas':'')):'Nenhuma nota encontrada nos arquivos')+(err?' ('+err+' arquivo(s) com erro)':''))}
 $('#imi').addEventListener('change',e=>{const l=[...e.target.files];e.target.value='';if(l.length)importFiles(l)});
 $('#imd').addEventListener('change',e=>{const l=[...e.target.files];e.target.value='';if(l.length)importFiles(l,1)});
 /* modelos */
@@ -3777,8 +3788,10 @@ async function fsDir(path,root){let d=root||FH;for(const p of path)d=await d.get
 async function fsWalk(dir,path,out,fo){for await(const[name,h]of dir.entries()){
  if(h.kind==='directory'){if(name==='assets'||name[0]==='.')continue;const p=[...path,name];fo.push(p.join('/'));await fsWalk(h,p,out,fo)}
  else if(name.endsWith('.md')){const n=parseMd(await(await h.getFile()).text(),path.join('/'),name.slice(0,-3));n._f=name;out.push(n)}}}
-async function fsSaveNow(n){const path=n.folder.split('/').filter(Boolean).map(fsafe),key=path.join('/'),dir=await fsDir(path),o=FSM.get(n.id);let name=fsafeTitle(n.title)+'.md';
- if([...FSM].some(([id,m])=>id!==n.id&&m.file===name&&m.dir.join('/')===key))name=fsafeTitle(n.title)+' ('+n.id.slice(0,4)+').md';
+async function fsSaveNow(n){const path=n.folder.split('/').filter(Boolean).map(fsafe),key=path.join('/'),dir=await fsDir(path),o=FSM.get(n.id),stem=fsafeTitle(n.title);
+ /* primeiro nome livre: sem o ciclo, "Título (id4).md" de outra nota era truncado */
+ const taken=async nm=>{if(o&&o.file===nm&&o.dir.join('/')===key)return false;if([...FSM].some(([id,m])=>id!==n.id&&m.file===nm&&m.dir.join('/')===key))return true;try{await dir.getFileHandle(nm);return true}catch(e){return false}};
+ let name=stem+'.md';if(await taken(name)){name=stem+' ('+n.id.slice(0,4)+').md';let k=2;while(await taken(name))name=stem+' ('+n.id.slice(0,4)+'-'+k++ +').md'}
  const w=await(await dir.getFileHandle(name,{create:true})).createWritable();await w.write(fmMd(n));await w.close();
  if(o&&(o.file!==name||o.dir.join('/')!==key)){try{await(await fsDir(o.dir)).removeEntry(o.file)}catch(e){}}FSM.set(n.id,{dir:path,file:name})}
 const fsErr=()=>{$('#st').textContent='Erro ao gravar na pasta'};
@@ -4159,7 +4172,10 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 
 /* 4. lembretes nas tarefas */
 const REM=/(^|\s)(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?(?=\s|$)/;
-function tasksDue(n){const o=[];let c=false;n.body.split('\n').forEach((l,i)=>{if(/^```/.test(l))c=!c;if(c)return;const t=l.match(/^\s*[-*]\s\[( |x|X)\]\s(.*)/);if(!t)return;const m=t[2].match(REM);if(m)o.push({n,i,done:t[1]!==' ',d:m[2],h:m[3]||'',txt:plain(t[2].replace(REM,'$1')).trim()})});return o}
+const validDue=d=>{const p=d.split('-').map(Number),x=new Date(p[0],p[1]-1,p[2]);
+ return x.getFullYear()===p[0]&&x.getMonth()===p[1]-1&&x.getDate()===p[2]};
+const okDueTime=h=>!!h&&/^([01]\d|2[0-3]):[0-5]\d$/.test(h.padStart(5,'0'));
+function tasksDue(n){const o=[];let c=false;String(n.body||'').split('\n').forEach((l,i)=>{if(/^\s*```/.test(l))c=!c;if(c)return;const t=l.match(/^\s*[-*]\s\[( |x|X)\]\s(.*)/);if(!t)return;const m=t[2].match(REM);if(m&&validDue(m[2]))o.push({n,i,done:t[1]!==' ',d:m[2],h:okDueTime(m[3])?m[3].padStart(5,'0'):'',txt:plain(t[2].replace(REM,'$1')).trim()})});return o}
 const _noteDates=noteDates;noteDates=function(n){const a=_noteDates(n),b=tasksDue(n).map(x=>x.d);return b.length?[...new Set(a.concat(b))]:a};
 SM.push(['sr','Lembretes',n=>tasksDue(n).some(x=>!x.done)]);
 const _inl=inl;inl=function(s){return _inl(s).replace(/(^|\s|>)@(\d{4}-\d{2}-\d{2})(?:([ T])(\d{1,2}:\d{2}))?(?=\s|$|<)/g,(m,p,d,sp,h)=>{const td=iso(new Date()),st=d<td?'late':d===td?'today':'';return p+'<span class="due '+st+'" data-due="'+d+'" title="Lembrete">@'+d+(h?sp+h:'')+'</span>'})};
@@ -4169,7 +4185,7 @@ let REMS={};try{REMS=JSON.parse(localStorage.getItem('ln:rem')||'{}')}catch(e){}
 async function remAsk(){if(!('Notification'in window)){toast('Avisos do sistema não estão disponíveis aqui; os lembretes aparecem dentro do app.');return}try{const p=await Notification.requestPermission();toast(p==='granted'?'Avisos ativados':'Os avisos foram bloqueados; os lembretes aparecem dentro do app.')}catch(e){toast('Avisos do sistema não estão disponíveis aqui; os lembretes aparecem dentro do app.')}}
 /* Android/Tauri: quem avisa é o plugin (tarefa com sino); o Notification web aqui duplicava (ícone i, '• tarefa') */
 function remCheck(){const nw=new Date(),td=iso(nw),hm=String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0'),due=[];
- S.notes.forEach(n=>tasksDue(n).forEach(x=>{if(x.done)return;const hh=x.h?x.h.padStart(5,'0'):'09:00',k=n.id+'|'+x.txt+'|'+x.d+'|'+hh;if(REMS[k])return;if(x.d<td||(x.d===td&&hh<=hm)){REMS[k]=1;due.push(x)}}));
+ S.notes.forEach(n=>{if(n.trash)return;tasksDue(n).forEach(x=>{if(x.done)return;const hh=x.h?x.h.padStart(5,'0'):'09:00',k=n.id+'|'+x.txt+'|'+x.d+'|'+hh;if(REMS[k])return;if(x.d<td||(x.d===td&&hh<=hm)){REMS[k]=1;due.push(x)}})});
  if(!due.length)return;try{localStorage.setItem('ln:rem',JSON.stringify(REMS))}catch(e){}
  const x=due[0],msg=(due.length>1?due.length+' lembretes: ':'Lembrete: ')+x.txt;
  try{if(!(/Android/i.test(navigator.userAgent)&&window.__TAURI__)&&window.Notification&&Notification.permission==='granted'){const nt=new Notification('Marginália Notes',{body:due.map(y=>'• '+y.txt+(y.d<td?' (atrasado)':'')).join('\n')});nt.onclick=()=>{window.focus();openId(x.n.id)}}}catch(e){}
@@ -4936,21 +4952,27 @@ function lpExt(){return isLPm()?[blockField,C.EditorView.editorAttributes.of({cl
 function wrapSel(v,a,z){z=z??a;const tr=v.state.changeByRange(r=>{
   const doc=v.state.doc,segs=[];
   for(let p=r.from;p<=r.to;){const l=doc.lineAt(p);let f=Math.max(r.from,l.from),t=Math.min(r.to,l.to);
-   if(f===l.from&&!r.empty){const m=l.text.match(/^\s*(?:(?:#{1,6}|>)\s?|[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+\.\s)+/);if(m)f=Math.max(f,l.from+m[0].length)}
+   if(f===l.from&&!r.empty){const m=l.text.match(/^\s*(?:(?:#{1,6}|>)\s?|[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+[.)]\s)+/);if(m)f=Math.max(f,l.from+m[0].length)}
    if(t>f||r.empty)segs.push([f,Math.max(f,t)]);if(l.to>=r.to)break;p=l.to+1}
   if(!segs.length)segs.push([r.from,r.to]);
   if(segs.length>1){const ch=[];segs.forEach(([f,t])=>{ch.push({from:f,insert:a},{from:t,insert:z})});const k=a.length+z.length;return{changes:ch,range:C.EditorSelection.range(segs[0][0]+a.length,segs[segs.length-1][1]+(segs.length-1)*k+a.length)}}
   const[f,t]=segs[0],tx=v.state.sliceDoc(f,t);
-  if(tx.startsWith(a)&&tx.endsWith(z)&&tx.length>=a.length+z.length)return{changes:{from:f,to:t,insert:tx.slice(a.length,tx.length-z.length)},range:C.EditorSelection.range(f,t-a.length-z.length)};
-  const b=v.state.sliceDoc(f-a.length,f),e=v.state.sliceDoc(t,t+z.length);if(b===a&&e===z)return{changes:[{from:f-a.length,to:f},{from:t,to:t+z.length}],range:C.EditorSelection.range(f-a.length,t-a.length)};
+  const dbl=a.length===1&&(a==='*'||a==='`')&&tx.startsWith(a+a)&&!tx.startsWith(a+a+a);
+  if(!dbl&&tx.startsWith(a)&&tx.endsWith(z)&&tx.length>=a.length+z.length)return{changes:{from:f,to:t,insert:tx.slice(a.length,tx.length-z.length)},range:C.EditorSelection.range(f,t-a.length-z.length)};
+  const b=v.state.sliceDoc(f-a.length,f),e=v.state.sliceDoc(t,t+z.length);
+  const dblOut=a.length===1&&(a==='*'||a==='`')&&b===a&&e===z&&v.state.sliceDoc(f-a.length-1,f-a.length)===a&&v.state.sliceDoc(t+z.length,t+z.length+1)===a&&v.state.sliceDoc(f-a.length-2,f-a.length-1)!==a;
+  if(b===a&&e===z&&!dblOut)return{changes:[{from:f-a.length,to:f},{from:t,to:t+z.length}],range:C.EditorSelection.range(f-a.length,t-a.length)};
   return{changes:[{from:f,insert:a},{from:t,insert:z}],range:C.EditorSelection.range(f+a.length,t+a.length)}});v.dispatch(tr,{scrollIntoView:true,userEvent:'input'});v.focus();return true}
-function setLinePrefix(v,re,pre){const st=v.state,ch=[],seen=new Set();for(const r of st.selection.ranges){for(let p=r.from;p<=r.to;){const l=st.doc.lineAt(p);if(!seen.has(l.number)){seen.add(l.number);const m=l.text.match(/^(\s*)(#{1,6}\s|>\s?\[!\w+\]\s?|>\s?|[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+\.\s)?/);const cur2=m[2]||'';const nw=cur2===pre?'':pre;ch.push({from:l.from+m[1].length,to:l.from+m[1].length+cur2.length,insert:nw})}p=l.to+1}}
+function setLinePrefix(v,re,pre){const st=v.state,ch=[],seen=new Set(),lines=[];for(const r of st.selection.ranges){for(let p=r.from;p<=r.to;){const l=st.doc.lineAt(p);if(!seen.has(l.number)){seen.add(l.number);lines.push(l)}p=l.to+1}}
+ const num=pre==='1. ',allNum=num&&lines.length>0&&lines.every(l=>/^\s*\d+[.)]\s/.test(l.text));let n=1;
+ for(const l of lines){const m=l.text.match(/^(\s*)(#{1,6}\s|>\s?\[!\w+\]\s?|>\s?|[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+[.)]\s)?/);const cur2=m[2]||'';
+  const nw=num?(allNum?'':(n++)+'. '):cur2===pre?'':pre;ch.push({from:l.from+m[1].length,to:l.from+m[1].length+cur2.length,insert:nw})}
  v.dispatch({changes:ch,userEvent:'input'});v.focus();return true}
 window.cmCmd=function(c){if(!V)return false;const v=V;
  const map={b:()=>wrapSel(v,'**'),i:()=>wrapSel(v,'*'),s:()=>wrapSel(v,'~~'),mk:()=>wrapSel(v,'=='),cd:()=>wrapSel(v,'`'),
   h1:()=>setLinePrefix(v,0,'# '),h2:()=>setLinePrefix(v,0,'## '),h3:()=>setLinePrefix(v,0,'### '),q:()=>setLinePrefix(v,0,'> '),ul:()=>setLinePrefix(v,0,'- '),ck:()=>setLinePrefix(v,0,'- [ ] '),
   lk:()=>{const r=v.state.selection.main,t=v.state.sliceDoc(r.from,r.to);v.dispatch({changes:{from:r.from,to:r.to,insert:'[['+t+']]'},selection:{anchor:r.from+2+t.length},userEvent:'input'});v.focus();return true},
-  x:()=>{const r=v.state.selection.main,t=v.state.sliceDoc(r.from,r.to).replace(/\*\*|==|~~|`|(?<!\w)\*(?!\s)|\[([^\]]+)\]\{[^}]+\}/g,(m,a)=>a||'');v.dispatch({changes:{from:r.from,to:r.to,insert:t},userEvent:'input'});v.focus();return true}};
+  x:()=>{const r=v.state.selection.main,t=v.state.sliceDoc(r.from,r.to).replace(/\[([^\]]+)\]\([^)]*\)|\[([^\]]+)\]\{[^}]+\}|__(.+?)__|\*\*|==|~~|`|(?<!\w)\*(?!\s)|(?<!\w)_(?=\S)([^_\n]*?\S)_(?!\w)/g,(m,a,b,c,d)=>a||b||c||d||'');v.dispatch({changes:{from:r.from,to:r.to,insert:t},userEvent:'input'});v.focus();return true}};
  if(c.startsWith('blk:')){const k=c.slice(4),P={title:'# ',heading:'## ',sub:'### ',text:'',high:'> [!tip] ',callout:'> [!basic] ',check:'- [ ] ',bullet:'- ',num:'1. ',toggle:'> [!note]- ',toggleh:'## ',toggles:'### '};return setLinePrefix(v,0,P[k]??'')}
  if(c.startsWith('hl:')){const k=c.slice(3);return k==='yellow'?wrapSel(v,'=='):k==='none'?map.x():wrapSel(v,'[',']{.hl-'+k+'}')}
  if(c.startsWith('tc:')){const k=c.slice(3);return k==='none'?map.x():wrapSel(v,'[',']{.tc-'+k+'}')}
@@ -4969,7 +4991,7 @@ function alSet(v,fn){const st=v.state,ch=[];for(const l of alLines(v)){if(!alOk(
   const mk=(nx.al?'<!--al:'+nx.al+'-->':'')+(nx.ind?'<!--in:'+nx.ind+'-->':''),from=l.from+base.length,old=l.text.slice(base.length);if(old===(mk?' '+mk:''))continue;ch.push({from,to:l.to,insert:mk?' '+mk:''})}
  if(ch.length)v.dispatch({changes:ch,userEvent:'input'});v.focus();return true}
 const alList=l=>/^\s*([-*+]|\d+[.)])\s/.test(l.text);
-function alTab(v,d){const st=v.state,ls=alLines(v);if(ls.some(l=>alList(l)||!alOk(st,l)))return false;alSet(v,p=>({al:p.al,ind:Math.max(0,Math.min(6,p.ind+d))}));return true}
+function alTab(v,d){const st=v.state,ls=alLines(v);if(ls.every(l=>!l.text.trim()))return false;if(ls.some(l=>alList(l)||!alOk(st,l)))return false;alSet(v,p=>({al:p.al,ind:Math.max(0,Math.min(6,p.ind+d))}));return true}
 const alSnap=C.EditorView.updateListener.of(u=>{if(!(u.selectionSet||u.docChanged)||!isLPm())return;const st=u.state;let fix=null;
  for(const r of st.selection.ranges){if(!r.empty)continue;const l=st.doc.lineAt(r.head),p=alParse(l.text);if(p&&r.head>l.from+p.from&&alOk(st,l)){fix=l.from+p.from;break}}
  if(fix!=null){const v=u.view;queueMicrotask(()=>{try{const s2=v.state;if(s2.selection.ranges.length===1&&s2.selection.main.empty){v.dispatch({selection:{anchor:fix}})}}catch(e){}})}});
@@ -5170,7 +5192,7 @@ async function wdMeta(){let r=await wdReq('GET','sync.json',null);
  const key=m.enc?await wdKey(m.salt):null;if(m.enc&&!key)throw new Error('Os dados no servidor estão criptografados: informe a senha de criptografia.');
  if(!m.enc&&WD.cfg.e2ee)throw new Error('Esta pasta do servidor foi criada sem criptografia. Use outra pasta ou apague a senha de criptografia.');
  if(m.enc&&td(await wdDec(key,b64d(m.check)))!=='ok')throw new Error('Senha de criptografia incorreta.');return{m,key}}
-const wdAssetsOf=n=>{const o=new Set();for(const m of String(n.body||'').matchAll(/assets\/([^\s)"'\]]+)|```(?:audio|pdf) ([^\s`]+)|img:([^\s`]+)/g)){const a=m[1]||m[2]||m[3];if(a&&!/[\/\\]/.test(a))o.add(a)}
+const wdAssetsOf=n=>{const o=new Set();for(const m of String(n.body||'').matchAll(/assets\/([^\s)"'\]]+)|```(?:audio|pdf) ([^\s`]+)|img:([^\s`]+)/g)){const a=m[1]||m[2]||m[3];if(a&&a!=='.'&&a!=='..'&&!/[\/\\]/.test(a))o.add(a)}
  Object.values(n.props||{}).forEach(v=>{v=String(v);if(/^[\w.-]+\.(png|jpe?g|gif|webp|svg|pdf|webm|m4a|mp3|wav|ogg)$/i.test(v))o.add(v)});return o};
 const wdNoteObj=n=>({id:n.id,title:n.title,folder:n.folder||'',created:n.created,updated:n.updated,body:n.body,props:n.props||{}});
 function wdStatus(t){WD.err=t||'';const el=$('#wdst');if(el){el.textContent=WD.busy?'☁ Sincronizando…':WD.err?'☁ Erro na sincronização':WD.last?'☁ Sincronizado '+new Date(WD.last).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}):'☁ Sincronizar';el.classList.toggle('err',!!WD.err);el.title=WD.err||'Clique para sincronizar agora'}const m=$('#wdmsg');if(m)m.textContent=WD.err||(WD.last?'Última sincronização: '+new Date(WD.last).toLocaleString(loc()):'')}
@@ -5184,20 +5206,20 @@ async function wdSync(manual){if(!WD.cfg.url){if(manual)wdOpen();return}if(WD.bu
    if(rr&&!l){if(b!==undefined){R[id]={d:now0};delR.push(id);delete WDB[id];changed=true}else pull.push(rr.h?[id,rr.h]:[id,''])}
    else if(l&&!rr)push.push(l);
    else if(l&&rr){if(rr.h===lh)WDB[id]=lh;else if(lh===b)pull.push([id,rr.h]);else if(rr.h===b)push.push(l);else{pull.push([id,rr.h,'conf']);cf++}}}
-  for(const[id,h,conf]of pull){const g=await wdReq('GET','notes/'+id+'.json',null);if(g.status!==200)continue;const o=JSON.parse(td(await wdDec(key,g.body)));let l=S.notes.find(n=>n.id===id);let mrg=null;
+  for(const[id,h,conf]of pull){const g=await wdReq('GET','notes/'+encodeURIComponent(id)+'.json',null);if(g.status!==200)continue;const o=JSON.parse(td(await wdDec(key,g.body)));let l=S.notes.find(n=>n.id===id);let mrg=null;
    if(conf&&l){mrg=window.wdMergeNote?wdMergeNote(WDB[id],l,o):null;if(mrg){Object.assign(o,mrg.o);cf--;if(mrg.conflicts)cfx++;else jn++}
     else{const c=mk(l.title+' (conflito '+new Date().toLocaleString(loc())+')',l.folder,l.body);c.props={...(l.props||{})};S.notes.push(c);persistNew(c);push.push(c)}}
    if(l){Object.assign(l,{title:o.title,folder:o.folder||'',created:o.created||l.created,updated:o.updated||now(),body:o.body,props:o.props||{}})}else{l={id,title:o.title,folder:o.folder||'',created:o.created||now(),updated:o.updated||now(),body:o.body,props:o.props||{}};S.notes.push(l)}
    (l.folder||'').split('/').filter(Boolean).reduce((p,s)=>{const x=p?p+'/'+s:s;if(!S.folders.includes(x))S.folders.push(x);return x},'');
    persistNew(l);if(mrg){l.updated=now();push.push(l)}else WDB[id]=nh(l);dn++}
   for(const l of delL){try{trash(l);if(FH)fsDel(l.id);if(AT)AT.invoke('delete_note',{id:l.id}).catch(()=>{})}catch(e){}S.notes=S.notes.filter(n=>n.id!==l.id);if(curId===l.id)curId=S.notes[0]&&S.notes[0].id;dl++}
-  for(const l of push){const w=await wdReq('PUT','notes/'+l.id+'.json',await wdEnc(key,JSON.stringify(wdNoteObj(l))),{'Content-Type':'application/octet-stream'});if(w.status>=300)throw new Error('Falha ao enviar nota ('+w.status+').');const h=nh(l);R[l.id]={u:l.updated,h};WDB[l.id]=h;up++;changed=true}
-  for(const id of delR){try{await wdReq('DELETE','notes/'+id+'.json',null)}catch(e){}}
+  for(const l of push){const w=await wdReq('PUT','notes/'+encodeURIComponent(l.id)+'.json',await wdEnc(key,JSON.stringify(wdNoteObj(l))),{'Content-Type':'application/octet-stream'});if(w.status>=300)throw new Error('Falha ao enviar nota ('+w.status+').');const h=nh(l);R[l.id]={u:l.updated,h};WDB[l.id]=h;up++;changed=true}
+  for(const id of delR){try{await wdReq('DELETE','notes/'+encodeURIComponent(id)+'.json',null)}catch(e){}}
   const fo=new Set([...(idx.folders||[]),...S.folders]);fo.forEach(f=>{if(!S.folders.includes(f))S.folders.push(f)});if((idx.folders||[]).length!==fo.size){idx.folders=[...fo].sort();changed=true}
   /* anexos */
   const ra=new Set(idx.assets||[]),need=new Set();S.notes.forEach(n=>wdAssetsOf(n).forEach(a=>need.add(a)));
   for(const a of need)if(!ra.has(a)){let bl=null;try{bl=await getA(a)}catch(e){}if(!bl)continue;const w=await wdReq('PUT','assets/'+a,await wdEnc(key,new Uint8Array(await bl.arrayBuffer())),{'Content-Type':'application/octet-stream'});if(w.status<300){ra.add(a);WDAS.add(a);changed=true}}
-  for(const a of ra)if(need.has(a)&&!WDAS.has(a)){let have=false;try{have=!!(await getA(a))}catch(e){}if(!have){const g=await wdReq('GET','assets/'+a,null);if(g.status===200){try{await putA(a,new Blob([await wdDec(key,g.body)],{type:mime(a)}))}catch(e){}}}WDAS.add(a)}
+  for(const a of ra)if(need.has(a)&&!WDAS.has(a)){let have=false;try{have=!!(await getA(a))}catch(e){}if(!have){const g=await wdReq('GET','assets/'+a,null);if(g.status===200){try{await putA(a,new Blob([await wdDec(key,g.body)],{type:mime(a)}));WDAS.add(a)}catch(e){}}else if(have)WDAS.add(a)}else WDAS.add(a)}
   idx.assets=[...ra];
   if(changed||r.status===404){const w=await wdReq('PUT','index.json',await wdEnc(key,JSON.stringify(idx)),etag?{'If-Match':etag}:{});if(w.status===412){continue}if(w.status>=300)throw new Error('Falha ao gravar o índice ('+w.status+').')}
   break}
@@ -5251,7 +5273,7 @@ const isPin=n=>!!(n.props||{}).fixada;
    de fixada/favorite, por isso sobrevive a reiniciar e sincroniza com
    a nota. Sem pinord (fixadas antigas), cai para a mais recente. */
 const pinOrd=n=>{const v=parseFloat((n.props||{}).pinord);return isFinite(v)?v:Infinity};
-const pinSort=a=>a.slice().sort((x,y)=>(pinOrd(x)-pinOrd(y))||((y.updated||0)-(x.updated||0))||String(x.id).localeCompare(String(y.id)));
+const pinSort=a=>a.slice().sort((x,y)=>(pinOrd(x)-pinOrd(y))||String(y.updated||'').localeCompare(String(x.updated||''))||String(x.id).localeCompare(String(y.id)));
 function sortNotes(a,keepOrder){const k=SORT.k,d=SORT.d,v=n=>k==='title'?(n.title||'').toLowerCase():k==='created'?(n.created||''):(n.updated||'');
  const o=a.slice();if(!keepOrder)o.sort((x,y)=>{const p=v(x),q=v(y);return(k==='title'?p.localeCompare(q,undefined,{numeric:true}):p<q?-1:p>q?1:0)*d});
  return pinSort(o.filter(isPin)).concat(o.filter(n=>!isPin(n)).sort((x,y)=>keepOrder?0:(todoDone(x)-todoDone(y))))}
@@ -5260,7 +5282,7 @@ notesIn=f=>sortNotes(S.notes.filter(n=>(n.folder||'')===f));
 function pinSet(ns,v){let next=Math.max(0,...S.notes.filter(isPin).map(n=>isFinite(pinOrd(n))?pinOrd(n):0));
  ns.forEach(n=>{n.props=n.props||{};if(v){if(!isPin(n)||!isFinite(pinOrd(n)))n.props.pinord=String(++next);n.props.fixada='1'}else{delete n.props.fixada;delete n.props.pinord}n.updated=now();persistNew(n)});
  save();renderSB();if(document.body.dataset.v==='l'&&!document.body.classList.contains('mhome'))go(view);if(window.renderMesaHome)window.renderMesaHome(true)}
-function pinReorder(ids){ids.forEach((id,i)=>{const n=S.notes.find(x=>x.id===id);if(!n||!isPin(n))return;n.props=n.props||{};n.props.pinord=String(i+1);persistNew(n)});save();if(window.renderMesaHome)window.renderMesaHome(true)}
+function pinReorder(ids){ids.forEach((id,i)=>{const n=S.notes.find(x=>x.id===id);if(!n||!isPin(n))return;n.props=n.props||{};n.props.pinord=String(i+1);n.updated=now();persistNew(n)});save();if(window.renderMesaHome)window.renderMesaHome(true)}
 const _card14=card;card=function(n,q){let h=_card14(n,q);const pre=(isTodo(n)?'<input type="checkbox" class="tdc2" data-tdid="'+n.id+'"'+(todoDone(n)?' checked':'')+'> ':'')+(isPin(n)?'<span class="pin" title="Fixada">📌</span> ':'');
  if(pre)h=h.replace('<b>',pre+'<b>');if(todoDone(n))h=h.replace('class="cd"','class="cd tddone"');return h};
 const _noteRow14=noteRow;noteRow=function(n,dp){let h=_noteRow14(n,dp);if(isTodo(n))h=h.replace(/<svg class="fic"[\s\S]*?<\/svg>|<i class="nic2">[\s\S]*?<\/i>/,'<input type="checkbox" class="tdc2" data-tdid="'+n.id+'"'+(todoDone(n)?' checked':'')+'>');
@@ -5500,7 +5522,7 @@ function stSet(k,v){if(k.startsWith('ui.')){const u=k.slice(3);UI[u]=v;applyUI()
  if(k.startsWith('sec:')){const id=k.slice(4);ST.secHide=ST.secHide.filter(x=>x!==id);if(!v)ST.secHide.push(id)}
  else if(k.startsWith('ft:')){const id=k.slice(3);ST.ftHide=ST.ftHide.filter(x=>x!==id);if(!v)ST.ftHide.push(id)}
  else ST[k]=v;stSave();stApply()}
-document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#stm'))return;if(t.id==='stq'){const q=nz(t.value);if(q){const all=STP.map(p=>p[0]);const pg=document.querySelector('#stm .stpg');pg.innerHTML=all.map(p=>{const h=stPage(p);return h}).join('');pg.querySelectorAll('.str').forEach(r=>r.hidden=!r.dataset.sk.includes(q));pg.querySelectorAll('h2,h3,p.mu,.stl,.stb:not(.str .stb)').forEach(x=>{if(!x.closest('.str'))x.hidden=true});document.querySelectorAll('#stm nav [data-stp]').forEach(b=>b.classList.remove('on'))}else stRefresh();return}
+document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#stm'))return;if(t.id==='stq'){const q=nz(t.value);if(q){const all=STP.map(p=>p[0]);const pg=document.querySelector('#stm .stpg');pg.innerHTML=all.map(p=>{const h=stPage(p);return h}).join('');pg.querySelectorAll('.str').forEach(r=>r.hidden=!r.dataset.sk.includes(q));pg.querySelectorAll('h2,h3,p.mu,.stl,.stb:not(.str .stb)').forEach(x=>{if(!x.closest('.str'))x.hidden=true});document.querySelectorAll('#stm nav [data-stp]').forEach(b=>b.classList.remove('on'))}else{stRefresh();document.querySelectorAll('#stm nav [data-stp]').forEach(b=>b.classList.toggle('on',b.dataset.stp===STPG))}return}
  const k=t.dataset.st;if(!k||t.type==='checkbox'||t.tagName==='SELECT')return;const v=t.type==='range'?+t.value:t.value;stSet(k,v);const sv=t.parentElement.querySelector('.stv');if(sv)sv.textContent=k==='zoom'?v+'%':k==='lineW'?(v>=1400?'Total':v+'px'):v+'px'});
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#stm'))return;const k=t.dataset.st;if(!k)return;if(t.type==='checkbox')stSet(k,t.checked);else if(t.tagName==='SELECT')stSet(k,t.value)});
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;
@@ -6473,7 +6495,7 @@ window.syncWithTarget=(id,T,cfg,persist)=>{const run=async()=>{for(let i=0;i<240
    if(im!==undefined||!sha){const m=await meta(path);sha=m?m.sha:undefined;if(im!==undefined&&m&&m.sha!==String(im))return{status:412,body:E,etag:m.sha}}
    const bj={message:'Marginália: '+path,content:b64e(u8(body||'')),...(GH.br?{branch:GH.br}:{})};if(sha)bj.sha=sha;
    let r=await api('PUT',base(path),bj);
-   if(r.status===409||r.status===422){const m=await meta(path);if(im!==undefined)return{status:412,body:E,etag:m?m.sha:''};if(m)bj.sha=m.sha;else delete bj.sha;r=await api('PUT',base(path),bj)}
+   if(r.status===409||r.status===422){const m=await meta(path);return{status:412,body:E,etag:m?m.sha:''}}
    if(r.status>=300)return{status:r.status,body:r.body,etag:''};
    const j=JSON.parse(td(r.body));GH.sha[path]=j.content.sha;return{status:201,body:E,etag:j.content.sha}}
   return{status:200,body:E,etag:''}}
@@ -6893,7 +6915,9 @@ window.syncWithTarget=(id,T,cfg,persist)=>{const run=async()=>{for(let i=0;i<240
  try{if(ST&&!localStorage.getItem('ln:lw3')){localStorage.setItem('ln:lw3','1');stSet('lineW',1400)}}catch(e){}
  const tb=document.getElementById('tbr');const mark=t=>tb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
  const go=t=>{mark(t);if(t==='a'){stOpen();setTimeout(()=>mark('n'),400)}else if(t==='f'){const e=document.getElementById('fl')||sb;e.scrollIntoView({block:'start',behavior:'smooth'})}else{sb.scrollTo({top:0,behavior:'smooth'})}};
- tb.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.preventDefault();go(b.dataset.t)}});
+ /* só botões legados data-t: a barra nova (14) e Ferramentas vivem no
+    mesmo #tbr e este handler apagava o .on da navegação ao clicar nelas */
+ tb.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b){e.preventDefault();go(b.dataset.t)}});
  document.getElementById('fab').addEventListener('click',()=>{sb.classList.remove('open');newNote()});
  (function(){let sx=null,sy=0;document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=(innerWidth<=760&&t.clientX<=36&&!sb.classList.contains('open'))?t.clientX:null;sy=t.clientY},{passive:true});
   document.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0];if(t.clientX-sx>60&&Math.abs(t.clientY-sy)<80)sb.classList.add('open');sx=null},{passive:true})})();
@@ -8340,11 +8364,13 @@ boot();
  stPage=function(p){
   const g=stGroupOf(p);
   if(g[2].includes(p))stOpenSub=p;
-  if(!g[2].includes(stOpenSub))stOpenSub=g[2][0];
+  /* renderizar um grupo (ex.: busca nos Ajustes, que renderiza todos)
+     não pode apagar a subsecção aberta de outro grupo */
+  const openSub=g[2].includes(stOpenSub)?stOpenSub:g[2][0];
   return '<h2>'+T(g[1][0],g[1][1])+'</h2>'+g[2].map(id=>{
    let h='';try{h=_stPageBase(id)}catch(e){console.error('settings',id,e)}
    h=String(h||'').replace(/<h2>[\s\S]*?<\/h2>/,'');
-   const open=id===stOpenSub;
+   const open=id===openSub;
    const label=(STSUB[id]&&STSUB[id].label)||id;
    return '<section class="stgrp'+(open?' open':'')+'" data-stgrp="'+id+'">'
     +'<button type="button" class="stgrp-h" data-stgrp-h="'+id+'" aria-expanded="'+open+'">'
@@ -8520,9 +8546,20 @@ boot();
  },true);
  /* voltar do editor e memória da última lista */
  const _go=go;
- go=function(v){const r=_go.apply(this,arguments);
+ const listScroll=new Map();
+ const listKey=v=>v?v.t+'|'+(v.f||v.id||v.q||v.d||''):'';
+ go=function(v){
+  const lv=$q('#lv'),wasEditor=B.dataset.v==='n';
+  /* guardar a rolagem antes de a lista sair do ecrã (display:none
+     e re-render apagam-na); só se restaura ao voltar do editor */
+  if(lv&&!wasEditor&&typeof view!=='undefined'&&view&&view.t!=='n')
+   listScroll.set(listKey(view),lv.scrollTop);
+  const r=_go.apply(this,arguments);
   if(v&&['all','f','s','q','d','tr'].includes(v.t))lastList=v;
   clearScreens();closeSettings();reflect('notas');
+  if(lv&&wasEditor&&v&&v.t!=='n'&&listScroll.has(listKey(v))){
+   const y=listScroll.get(listKey(v));
+   requestAnimationFrame(()=>{lv.scrollTop=y})}
   saveLast();
   setTimeout(moveInd,30);return r};
  const mtb=$q('#mtb');
@@ -8541,7 +8578,15 @@ boot();
   new MutationObserver(()=>{
    if(m.hidden&&B.classList.contains('mset')){
     B.classList.remove('mset');
-    reflect(navBeforeSettings==='ajustes'?'notas':navBeforeSettings);
+    const back=navBeforeSettings==='ajustes'?'notas':navBeforeSettings;
+    /* fechar Ajustes tem de restaurar a tela de onde se veio: só
+       reflect() deixava Mesa/Buscar/Biblioteca destacadas sobre a lista */
+    const scr={mesa:'mhome',buscar:'msrch',biblioteca:'mlib'}[back];
+    if(scr){clearScreens();B.classList.add(scr);
+     if(back==='mesa'&&typeof renderMesaHome==='function')renderMesaHome();
+     else if(back==='buscar')renderSearch();
+     else if(back==='biblioteca')renderLibrary()}
+    reflect(back);
    }}).observe(m,{attributes:true,attributeFilter:['hidden']});
  }
  const _stOpen=stOpen;
@@ -8566,21 +8611,25 @@ boot();
   else if(kind==='desenho')setTimeout(()=>{const a=$q('#ad');if(a)a.click()},380);
  }
  if(createBtn){
-  let timer=null,longFired=false,downAt=0;
+  let timer=null,longFired=false,downAt=0,heldMs=0;
   const cancel=()=>{clearTimeout(timer);timer=null;createBtn.classList.remove('pressing')};
   createBtn.addEventListener('pointerdown',e=>{
-   if(e.button>0)return;longFired=false;downAt=Date.now();
+   if(e.button>0)return;longFired=false;downAt=Date.now();heldMs=0;
    createBtn.classList.add('pressing');
    timer=setTimeout(()=>{longFired=true;cancel();
     try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}
     if(createSheet)createSheet.hidden=false;
    },500)});
-  ['pointerup','pointercancel','pointerleave'].forEach(k=>
+  createBtn.addEventListener('pointerup',()=>{heldMs=Date.now()-downAt;cancel()});
+  ['pointercancel','pointerleave'].forEach(k=>
    createBtn.addEventListener(k,cancel));
   createBtn.addEventListener('click',e=>{
    e.preventDefault();e.stopPropagation();
+   /* clique de teclado não tem pointerdown: downAt velho não pode
+      bloquear o Enter/Espaço no botão Criar */
+   const held=heldMs;heldMs=0;
    if(longFired){longFired=false;return}
-   if(Date.now()-downAt>=500)return;
+   if(held>=500)return;
    startCreate('nota');
   },true);
   createBtn.addEventListener('contextmenu',e=>{e.preventDefault();
@@ -8651,15 +8700,18 @@ boot();
   const terms=[...new Set(String(q||'').split(/\s+/)
    .map(x=>x.replace(/^(#|tag:|pasta:|folder:)/i,'').replace(/["*]/g,''))
    .filter(x=>x.length>1))];
-  terms.forEach(t=>{
-   const rx=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
-   h=h.replace(rx,'<mark>$1</mark>')});
+  /* passagem única: termos sobrepostos ("mar mark") não podem casar
+     dentro das tags <mark> já inseridas e partir o HTML do cartão */
+  if(terms.length){
+   const rx=new RegExp('('+terms.slice().sort((a,b)=>b.length-a.length)
+    .map(t=>esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','ig');
+   h=h.replace(rx,'<mark>$1</mark>')}
   return h}
  function resultCard(n,q){
   const tags=(typeof tagsOf==='function'?tagsOf(n):[]).slice(0,2);
   const meta=[n.folder?n.folder.split('/').pop():T('Sem pasta','No folder'),relDate(n),
    ...tags.map(t=>'#'+t)].join(' · ');
-  return '<button class="mc" data-mid="'+n.id+'"><b>'+hl(n.title||T('Sem título','Untitled'),q)+
+  return '<button class="mc" data-mid="'+esc(n.id)+'"><b>'+hl(n.title||T('Sem título','Untitled'),q)+
    '</b><p>'+hl(snip(n,q),q)+'</p><p>'+esc(meta)+'</p></button>'}
  function topTags(){
   const c=new Map();
@@ -8774,8 +8826,8 @@ boot();
      if(typeof FCLR!=='undefined'){if(v)FCLR[actFolder]=v;else delete FCLR[actFolder];
       if(typeof fsv==='function')fsv();try{renderSB()}catch(_){}}
      actSheet.hidden=true;renderLibrary();return}
-    const b=e.target.closest('[data-act]');if(!b)return;
-    const a=b.dataset.act,folder=actFolder;actSheet.hidden=true;
+    const b=e.target.closest('[data-libact]');if(!b)return;
+    const a=b.dataset.libact,folder=actFolder;actSheet.hidden=true;
     folderAction(a,folder);
    });
   }
@@ -8785,20 +8837,20 @@ boot();
    '<div class="shh"><button class="shx" data-actx aria-label="'+T('Fechar','Close')+'">×</button><b>'+
    '<span class="u">'+esc(f.split('/').pop())+'</span></b><span></span></div>'+
    '<p class="mlib-actpath">'+esc(f)+'</p><div class="mlib-acts">'+
-   '<button data-act="open">'+T('Abrir pasta','Open folder')+'</button>'+
-   '<button data-act="note">'+T('Nova nota aqui','New note here')+'</button>'+
-   '<button data-act="sub">'+T('Nova subpasta','New subfolder')+'</button>'+
-   '<button data-act="rename">'+T('Renomear','Rename')+'</button>'+
-   '<button data-act="up">'+T('Mover para cima','Move up')+'</button>'+
-   '<button data-act="dn">'+T('Mover para baixo','Move down')+'</button>'+
-   '<button data-act="in">'+T('Tornar subpasta da anterior','Nest under previous')+'</button>'+
-   '<button data-act="out">'+T('Tirar da pasta-mãe','Move out of parent')+'</button>'+
+   '<button data-libact="open">'+T('Abrir pasta','Open folder')+'</button>'+
+   '<button data-libact="note">'+T('Nova nota aqui','New note here')+'</button>'+
+   '<button data-libact="sub">'+T('Nova subpasta','New subfolder')+'</button>'+
+   '<button data-libact="rename">'+T('Renomear','Rename')+'</button>'+
+   '<button data-libact="up">'+T('Mover para cima','Move up')+'</button>'+
+   '<button data-libact="dn">'+T('Mover para baixo','Move down')+'</button>'+
+   '<button data-libact="in">'+T('Tornar subpasta da anterior','Nest under previous')+'</button>'+
+   '<button data-libact="out">'+T('Tirar da pasta-mãe','Move out of parent')+'</button>'+
    '</div><div class="mlib-actcols"><span>'+T('Cor da pasta','Folder color')+'</span>'+
    cols.map(c=>'<button class="mlib-sw'+(cur===c?' on':'')+'" data-actcolor="'+c+
      '" style="background:'+c+'" aria-label="'+c+'"></button>').join('')+
    '<button class="mlib-sw none'+(!cur?' on':'')+'" data-actcolor="" aria-label="'+
    T('Sem cor','No color')+'">✕</button></div>'+
-   '<div class="mlib-acts"><button class="dng" data-act="del">'+
+   '<div class="mlib-acts"><button class="dng" data-libact="del">'+
    T('Excluir pasta','Delete folder')+'</button></div></div>';
   actSheet.hidden=false;
  }
@@ -8817,29 +8869,35 @@ boot();
    {const set=libCollapsed();set.delete(f);libSaveCollapsed(set)}
    save();try{renderSB()}catch(_){}renderLibrary();
    toast(T('Subpasta criada','Subfolder created'));return}
+  /* renameFolder/deleteFolder fazem go() por dentro, que fecha a
+     Biblioteca: sem reativar, renomear/excluir/mover expulsava o
+     utilizador para a lista de Notas */
+  const stayLib=()=>{if(!B.classList.contains('mlib'))activate('biblioteca');
+   else renderLibrary()};
   if(a==='rename'){
    const v=await askText(T('Renomear pasta','Rename folder'),f);
    if(v&&v.trim()&&v.trim()!==f){const nv=v.trim().replace(/^\/+|\/+$/g,'');
     await renameFolder(f,v);
-    libSaveCollapsed(new Set([...libCollapsed()].map(x=>
+    if(S.folders.includes(nv))libSaveCollapsed(new Set([...libCollapsed()].map(x=>
      x===f?nv:x.startsWith(f+'/')?nv+x.slice(f.length):x)));
-    renderLibrary()}return}
+    stayLib()}return}
   if(a==='del'){
    const n=S.notes.filter(x=>typeof inF==='function'?inF(x,f):x.folder===f).length;
    const ok=await askConfirm(T('Excluir a pasta “'+f+'” e mover '+n+' nota(s) para a lixeira?',
      'Delete folder “'+f+'” and move '+n+' note(s) to trash?'));
    if(ok){await deleteFolder(f);
     libSaveCollapsed(new Set([...libCollapsed()].filter(x=>x!==f&&!x.startsWith(f+'/'))));
-    renderLibrary()}return}
+    stayLib()}return}
   if(['up','dn','in','out'].includes(a)&&typeof mvFolder==='function'){
-   await mvFolder(a,f);renderLibrary()}
+   await mvFolder(a,f);stayLib()}
  }
 
  /* ---------- Biblioteca: árvore de pastas hierárquica ----------
     O modelo existente já é caminho com "/" (Estudo/Mestrado). A árvore
     é montada a partir dele, incluindo ancestrais implícitos, e a ordem
-    entre irmãs é a ordem salva em S.folders (a mesma que mover para
-    cima/baixo altera). Recolhidas persistem em UI.mlibCollapsed. */
+    entre irmãs é FORD (ln:forder), a mesma que mover para cima/baixo
+    altera via mvFolder/reorder. Recolhidas persistem em
+    UI.mlibCollapsed. */
  const libCollapsed=()=>new Set(Array.isArray(UI.mlibCollapsed)?UI.mlibCollapsed:[]);
  function libSaveCollapsed(set){
   UI.mlibCollapsed=[...set];
@@ -8862,9 +8920,13 @@ boot();
    });
   });
   const roots=[...nodes.values()].filter(n=>!n.path.includes('/'));
-  const sortKids=n=>{n.children.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
-   n.children.forEach(sortKids)};
-  roots.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
+  /* mesma regra de kids() (02): FORD manda, resto alfabético. Sem isto
+     "Mover para cima/baixo" na Biblioteca não mudava nada visível */
+  const ford=typeof FORD!=='undefined'&&Array.isArray(FORD)?FORD:[];
+  const byOrd=(a,b)=>{const x=ford.indexOf(a.path),y=ford.indexOf(b.path);
+   return (x<0?1e9:x)-(y<0?1e9:y)||a.name.localeCompare(b.name)};
+  const sortKids=n=>{n.children.sort(byOrd);n.children.forEach(sortKids)};
+  roots.sort(byOrd);
   roots.forEach(sortKids);
   return roots;
  }
@@ -8924,7 +8986,7 @@ boot();
     en()&&typeof EN!=='undefined'&&EN[sm[1]]?EN[sm[1]]:sm[1],
     T('Pasta inteligente','Smart folder'),S.notes.filter(sm[2]).length)});
   h+='<div class="navtools-sec">'+T('Bancos de dados','Databases')+'</div>';
-  h+=dbs.map(d=>libRow('data-lib-db="'+d.id+'"',IC.db,d.title,
+  h+=dbs.map(d=>libRow('data-lib-db="'+esc(d.id)+'"',IC.db,d.title,
     T('Banco de dados','Database'),
     typeof dbRecs==='function'?dbRecs(d).length:null)).join('');
   h+='<button class="mlib-row mlib-add" data-lib-newdb><span class="mlib-ic">'+IC.db
@@ -9040,7 +9102,8 @@ boot();
   const fact=e.target.closest('[data-lib-fact]');
   if(fact){folderSheet(fact.dataset.libFact);return}
   const folder=e.target.closest('[data-lib-folder]');
-  if(folder){if(folder.dataset.lp){delete folder.dataset.lp;return}
+  if(folder){const lp=+folder.dataset.lp||0;delete folder.dataset.lp;
+   if(lp&&Date.now()-lp<700)return;
    leave();go({t:'f',f:folder.dataset.libFolder});return}
   const smart=e.target.closest('[data-lib-smart]');
   if(smart){leave();go({t:'s',id:smart.dataset.libSmart});return}
@@ -9075,22 +9138,29 @@ boot();
   if(tag){leave();go({t:'q',q:'#'+tag.dataset.libTag});return}
   if(e.target.closest('[data-lib-trash]')){leave();go({t:'tr'});return}
   if(e.target.closest('[data-lib-newfolder]')){
-   const inp=$q('#mlib-nf'),f=inp?inp.value.trim().replace(/^\/|\/$/g,''):'';
+   const inp=$q('#mlib-nf');
+   /* "A//B", "/A/" e "A / B" viram o mesmo caminho canónico da árvore */
+   const f=inp?inp.value.split('/').map(s=>s.trim()).filter(Boolean).join('/'):'';
    if(!f)return;
    f.split('/').reduce((pp,sg)=>{const x=pp?pp+'/'+sg:sg;
     if(!S.folders.includes(x))S.folders.push(x);return x},'');
-   if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:f});
+   if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:f}).catch(()=>{});
    save();try{renderSB()}catch(_){}renderLibrary();
    toast(T('Pasta criada','Folder created'))}
  });
- if(libBody){let lpT=null;
+ if(libBody){let lpT=null,lpAt=null;
   libBody.addEventListener('pointerdown',e=>{
    const r=e.target.closest('[data-lib-folder]');if(!r)return;
-   lpT=setTimeout(()=>{r.dataset.lp='1';
+   lpAt={x:e.clientX,y:e.clientY};
+   /* carimbo, não flag eterna: se o clique de largar cair na folha
+      aberta, o próximo toque genuíno na pasta não pode ser comido */
+   lpT=setTimeout(()=>{r.dataset.lp=String(Date.now());
     try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
     folderSheet(r.dataset.libFolder)},550)});
-  ['pointerup','pointercancel','pointermove'].forEach(k=>
-   libBody.addEventListener(k,()=>clearTimeout(lpT),{passive:true}));
+  libBody.addEventListener('pointermove',e=>{
+   if(lpAt&&Math.hypot(e.clientX-lpAt.x,e.clientY-lpAt.y)>10)clearTimeout(lpT)},{passive:true});
+  ['pointerup','pointercancel'].forEach(k=>
+   libBody.addEventListener(k,()=>{clearTimeout(lpT);lpAt=null},{passive:true}));
   libBody.addEventListener('contextmenu',e=>{
    if(e.target.closest('[data-lib-folder]'))e.preventDefault()});
  }
@@ -9135,27 +9205,39 @@ boot();
     hoje/amanhã e próximas tarefas SÓ com data, agrupadas por nota.
     Sem agenda nem tarefa datada, a secção some por completo. */
  let mesaAll=false;
- const validIso=iso=>{const d=new Date(iso+'T12:00:00');
-  return !isNaN(d)&&d.toISOString().slice(0,10)===iso};
- const datedTasksOf=n=>{const out=[];
+ /* data válida por componentes locais: toISOString é UTC e rejeitava
+    datas boas em fusos a leste de UTC+12 (meio-dia local = véspera UTC) */
+ const validIso=iso=>{const p=String(iso).split('-').map(Number);
+  if(p.length!==3||p.some(isNaN))return false;
+  const d=new Date(p[0],p[1]-1,p[2]);
+  return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]};
+ const okTime=t=>!!t&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.padStart(5,'0'));
+ const datedTasksOf=n=>{const out=[];if(n.trash)return out;let fence=false;
   String(n.body||'').split('\n').forEach((l,i)=>{
+   if(/^\s*```/.test(l)){fence=!fence;return}if(fence)return;
    const m=l.match(/^\s*[-*]\s\[ \]\s*(.+)$/);if(!m)return;
    const dm=m[1].match(/(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/);
    if(!dm||!validIso(dm[1]))return;
    const txt=(typeof plain==='function'?plain(m[1]):m[1])
     .replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'').replace(/🔔\s*$/,'')
     .replace(/\s+/g,' ').trim();
-   out.push({n,i,txt,date:dm[1],time:dm[2]||''})});return out};
+   out.push({n,i,txt,date:dm[1],time:okTime(dm[2])?dm[2].padStart(5,'0'):''})});return out};
  const eventsOf=()=>{const out=[];
-  S.notes.forEach(n=>String(n.body||'').split('\n').forEach((l,i)=>{
+  S.notes.forEach(n=>{if(n.trash)return;let fence=false;
+   String(n.body||'').split('\n').forEach((l,i)=>{
+   if(/^\s*```/.test(l)){fence=!fence;return}if(fence)return;
    const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–(\d{1,2}:\d{2}))?)?\s+(.+)$/);
-   if(m&&validIso(m[1]))out.push({n,i,date:m[1],time:m[2]||'',end:m[3]||'',
-    txt:(typeof plain==='function'?plain(m[4]):m[4]).replace(/🔔\s*$/,'').trim()})}));
+   if(m&&validIso(m[1]))out.push({n,i,date:m[1],
+    time:okTime(m[2])?m[2].padStart(5,'0'):'',end:okTime(m[3])?m[3].padStart(5,'0'):'',
+    txt:(typeof plain==='function'?plain(m[4]):m[4]).replace(/🔔\s*$/,'').trim()})})});
   return out};
  function mesaHTML(){
-  const today=new Date().toISOString().slice(0,10);
-  const tomorrow=new Date(Date.now()+864e5).toISOString().slice(0,10);
-  const byWhen=(a,b)=>(a.date+' '+(a.time||'99:99'))<(b.date+' '+(b.time||'99:99'))?-1:1;
+  /* hoje/amanhã locais (iso() de 02): toISOString é UTC e depois da
+     meia-noite local no verão a Mesa ainda mostrava o dia anterior */
+  const today=iso(new Date()),tmr=new Date();tmr.setDate(tmr.getDate()+1);
+  const tomorrow=iso(tmr);
+  const byWhen=(a,b)=>{const ka=a.date+' '+((a.time||'99:99').padStart(5,'0')),
+   kb=b.date+' '+((b.time||'99:99').padStart(5,'0'));return ka<kb?-1:ka>kb?1:0};
   const fmt=iso=>new Date(iso+'T12:00:00')
    .toLocaleDateString(en()?'en-US':'pt-BR',{day:'numeric',month:'short'}).replace('.','');
   const rel=t=>t.date<today?T('atrasada','overdue')
@@ -9205,17 +9287,17 @@ boot();
    +(pinned.length?'<h3 class="mmesa-sub mpin-h">📌 '+T('Fixadas','Pinned')
      +' <small>'+pinned.length+' '+(pinned.length===1?T('nota','note'):T('notas','notes'))+'</small></h3>'
      +'<div class="mpin-grid" id="mpin-grid">'+pinned.map(n=>
-       '<div class="mpin-card" data-mpin-id="'+n.id+'">'
-       +'<button class="mpin-drag" data-mpin-drag="'+n.id+'" aria-label="'
+       '<div class="mpin-card" data-mpin-id="'+esc(n.id)+'">'
+       +'<button class="mpin-drag" data-mpin-drag="'+esc(n.id)+'" aria-label="'
        +T('Arrastar para ordenar','Drag to reorder')+'" title="'+T('Arrastar para ordenar','Drag to reorder')+'">⠿</button>'
-       +'<button class="mpin-open" data-mmesa-open="'+n.id+'"><b>'
+       +'<button class="mpin-open" data-mmesa-open="'+esc(n.id)+'"><b>'
        +esc(n.title||T('Sem título','Untitled'))+'</b><small>'+esc(n.folder||T('Sem pasta','No folder'))
        +'</small></button>'
-       +'<button class="mpin-btn" data-mpin-toggle="'+n.id+'" aria-label="'
+       +'<button class="mpin-btn" data-mpin-toggle="'+esc(n.id)+'" aria-label="'
        +T('Desafixar da Mesa','Unpin from Desk')+'" title="'+T('Desafixar da Mesa','Unpin from Desk')+'">📌</button>'
        +'</div>').join('')+'</div>':'')
    +(recents.length?'<h3 class="mmesa-sub">'+T('Recentes','Recent')+'</h3>'
-     +'<div class="mmesa-card">'+recents.map(n=>'<button class="mhome-rec" data-mmesa-open="'+n.id+'"><b>'
+     +'<div class="mmesa-card">'+recents.map(n=>'<button class="mhome-rec" data-mmesa-open="'+esc(n.id)+'"><b>'
        +esc(n.title||T('Sem título','Untitled'))+'</b><small>'+esc(n.folder||T('Sem pasta','No folder'))
        +'</small></button>').join('')+'</div>':'')
    +'<h3 class="mmesa-sub">'+T('Agenda e tarefas','Schedule and tasks')
@@ -9226,7 +9308,7 @@ boot();
     +(e.date===today?T('Hoje','Today'):T('Amanhã','Tomorrow'))
     +(e.time?'<small>'+e.time+(e.end?'–'+e.end:'')+'</small>':'')+'</span>'
     +(e.kind==='task'
-      ?'<button class="mmesa-box" data-mmesa-task="'+e.n.id+'" data-mmesa-line="'+e.i
+      ?'<button class="mmesa-box" data-mmesa-task="'+esc(e.n.id)+'" data-mmesa-line="'+e.i
        +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
       :'')
     +'<button class="mmesa-evtx" data-mmesa-open="'+e.n.id+'"><b>'+esc(e.txt)
@@ -9242,7 +9324,7 @@ boot();
      +esc(g.n.title||T('Sem título','Untitled'))+'</b><small>'
      +esc(g.n.folder||T('Sem pasta','No folder'))+'</small></button>'
      +g.tasks.map(t=>'<div class="mmesa-task">'
-      +'<button class="mmesa-box" data-mmesa-task="'+t.n.id+'" data-mmesa-line="'+t.i
+      +'<button class="mmesa-box" data-mmesa-task="'+esc(t.n.id)+'" data-mmesa-line="'+t.i
       +'" aria-label="'+T('Marcar concluída','Mark done')+'"></button>'
       +'<span>'+esc(t.txt)+'</span>'+due(t)
       +'<button class="mbell" data-tbell="'+t.n.id+'|'+t.i+'|'+t.date+'|'+(t.time||'')+'" aria-label="'+T('Aviso desta tarefa','Task notification')+'">🔕</button></div>').join('')
@@ -9261,7 +9343,14 @@ boot();
   const home=$q('#mhome');if(!home)return;
   const html=mesaHTML();
   if(!force&&mesaSig===html&&home.innerHTML)return;
+  /* re-render por sincronização/ferramentas não pode apagar a captura
+     rápida a meio nem roubar o foco de quem está a escrever */
+  const q0=$q('#mhome-q'),keep=q0&&document.activeElement===q0?q0.value:null;
+  const sel=keep!=null?[q0.selectionStart,q0.selectionEnd]:null;
   mesaSig=html;home.innerHTML=html;
+  if(keep!=null){const q1=$q('#mhome-q');
+   if(q1){q1.value=keep;q1.focus();
+    try{q1.setSelectionRange(sel[0],sel[1])}catch(_){}}}
   if(window.taskBellPaint)window.taskBellPaint();
  }
  window.renderMesaHome=renderMesaHome;
@@ -9368,7 +9457,7 @@ boot();
    else grid.insertBefore(sib,card);
    const ids=[...grid.querySelectorAll('[data-mpin-id]')].map(c=>c.dataset.mpinId);
    if(typeof pinReorder==='function')pinReorder(ids);
-   const again=document.querySelector('[data-mpin-drag="'+card.dataset.mpinId+'"]');
+   const again=document.querySelector('[data-mpin-drag="'+CSS.escape(card.dataset.mpinId)+'"]');
    if(again)again.focus();
   },true);
  })();
@@ -9456,7 +9545,10 @@ function sanTags(raw){
   return out;
 }
 const validDate=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return false;
-  const x=new Date(d+'T12:00:00');return !isNaN(x)&&x.toISOString().slice(0,10)===d};
+  /* componentes locais: toISOString (UTC) rejeitava datas boas a
+     leste de UTC+12 */
+  const p=d.split('-').map(Number),x=new Date(p[0],p[1]-1,p[2]);
+  return x.getFullYear()===p[0]&&x.getMonth()===p[1]-1&&x.getDate()===p[2]};
 const validTime=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||'');
 function ensureFolder(folder){
   if(!folder)return;
@@ -9465,7 +9557,7 @@ function ensureFolder(folder){
   if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:folder}).catch(()=>{});
 }
 function findOrCreateNote(title,folder){
-  let n=S.notes.find(x=>(x.title||'').toLowerCase()===title.toLowerCase()
+  let n=S.notes.find(x=>!x.trash&&(x.title||'').toLowerCase()===title.toLowerCase()
     &&(!folder||x.folder===folder));
   if(n){
     /* corpo limpo: sem repetir o título da nota como cabeçalho
@@ -9482,7 +9574,13 @@ function findOrCreateNote(title,folder){
 }
 function appendLine(n,line,extra){
   const before=n.body;
-  n.body=(String(n.body||'').trim()?String(n.body).replace(/\s*$/,'\n'):'')+line+'\n'+(extra?'  '+extra+'\n':'');
+  /* extra indentado linha a linha e com o traço escapado nas linhas
+     que parecem tarefa/agendamento: indentar só não chega (subtarefa
+     também casa no parser) e uma 2.ª linha '- [ ] x 📅 … 🔔' no
+     parâmetro note virava tarefa com sino */
+  const extraIndented=extra?extra.split('\n').map(l=>'  '
+    +(/^\s*[-*]\s(\[.\]|📅)/.test(l)?'\\'+l.trimStart():l)).join('\n')+'\n':'';
+  n.body=(String(n.body||'').trim()?String(n.body).replace(/\s*$/,'\n'):'')+line+'\n'+extraIndented;
   n.updated=now();
   if(typeof persistNew==='function')persistNew(n);
   save();renderSB();
@@ -9507,7 +9605,7 @@ function undoAppend(n,before,created){
 }
 function handleTaskEvent(route,q){
   const en=UI.lang==='en';
-  const title=clean(q.get('title'),DL_MAX.title).replace(/\s+/g,' ').trim();
+  const title=clean(q.get('title'),DL_MAX.title).replace(/\s+/g,' ').trim().replace(/\s*🔔\s*$/,'').trim();
   const date=clean(q.get('date'),10).trim();
   const time=clean(q.get('time'),5).trim();
   const end=clean(q.get('end'),5).trim();
@@ -9522,9 +9620,15 @@ function handleTaskEvent(route,q){
   if(date&&!validDate(date))return bad(en?'Invalid date, link ignored':'Data inválida, link ignorado');
   if(time&&!validTime(time))return bad(en?'Invalid time, link ignored':'Hora inválida, link ignorado');
   if(end&&!validTime(end))return bad(en?'Invalid end time, link ignored':'Hora final inválida, link ignorado');
+  if(end&&!time)return bad(en?'End time needs a start time, link ignored':'Hora final precisa de hora inicial, link ignorado');
+  if(end&&time&&end<=time)return bad(en?'End time before start, link ignored':'Hora final antes da inicial, link ignorado');
   if(route==='event'&&!date)return bad(en?'Event needs a date, link ignored':'Agendamento precisa de data, link ignorado');
+  let tries=0;
   const doCreate=()=>{
-    if(!S||!Array.isArray(S.notes)||!S.notes.length){setTimeout(doCreate,300);return}
+    /* espera o boot carregar o cofre, mas com limite: cofre vazio ou
+       todas as notas apagadas não pode deixar o toque a retry infinito */
+    if((!S||!Array.isArray(S.notes)||!S.notes.length)&&tries++<40){setTimeout(doCreate,300);return}
+    if(!S||!Array.isArray(S.notes))return;
     const tagStr=tags.length?' '+tags.map(t=>'#'+t).join(' '):'';
     /* notify=1: sino ligado e agendado já ao nascer; txt tem de ser o
        texto da linha (título + tags), que é a chave do sino */
@@ -9568,7 +9672,10 @@ function handle(rawUrl){
     const raw=String(rawUrl||'');
     if(!raw||raw.length>DL_MAX.url*2)return false;
     const nowMs=Date.now();
-    if(seen.has(raw)&&nowMs-seen.get(raw)<8000)return true; /* get_current + evento duplicam */
+    /* get_current + evento duplicam; janela deslizante porque o poll
+       de arranque vai até aos 10s e get_current devolve sempre o
+       mesmo URL: sem renovar o carimbo, o poll dos 10s criava outra vez */
+    if(seen.has(raw)&&nowMs-seen.get(raw)<8000){seen.set(raw,nowMs);return true}
     let u;try{u=new URL(raw)}catch(e){return false}
     if(u.protocol!=='marginalia:')return false;
     const route=(u.hostname||'')+(u.pathname||'').replace(/\/+$/,'');
@@ -9589,8 +9696,10 @@ function handle(rawUrl){
     const tags=sanTags(q.get('tags'));
     const missing=tags.filter(t=>!new RegExp('(^|\\s)#'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\s|$)','iu').test(body));
     if(missing.length)body=(body?body+'\n\n':'')+missing.map(t=>'#'+t).join(' ');
+    let tries=0;
     const create=()=>{
-      if(!S||!Array.isArray(S.notes)||!S.notes.length){setTimeout(create,300);return}
+      if((!S||!Array.isArray(S.notes)||!S.notes.length)&&tries++<40){setTimeout(create,300);return}
+      if(!S||!Array.isArray(S.notes))return;
       if(folder){
         folder.split('/').reduce((p,s)=>{const x=p?p+'/'+s:s;if(!S.folders.includes(x))S.folders.push(x);return x},'');
         if(typeof TA!=='undefined'&&TA)inv('create_folder',{path:folder}).catch(()=>{});
@@ -9694,8 +9803,8 @@ try{
    if(diff<=0)return T('hoje','today');if(diff===1)return T('ontem','yesterday');
    return d.toLocaleDateString(loc(),{day:'numeric',month:'short'})};
  const taskCounts=n=>{const L=String(n.body||'').split('\n');
-   const done=L.filter(l=>/^\s*[-*]\s\[[xX]\]/.test(l)).length;
-   const open=L.filter(l=>/^\s*[-*]\s\[ \]/.test(l)).length;return{done,total:done+open}};
+   const done=L.filter(l=>/^\s*(?:[-*+]|\d+[.)])\s\[[xX]\]/.test(l)).length;
+   const open=L.filter(l=>/^\s*(?:[-*+]|\d+[.)])\s\[ \]/.test(l)).length;return{done,total:done+open}};
 
  /* ---------- estrutura injetada: só Folha/índice/foco ---------- */
  const mn=$q('#mn'),app=$q('#app');
@@ -9786,8 +9895,7 @@ try{
    +(tc.total?'<span class="dtag">'+T('Tarefas','Tasks')+' <b>'+tc.done+' '+T('de','of')+' '+tc.total+'</b></span>':'')
    +(prazo?'<span class="dtag">'+T('Prazo','Due')+' <b>'+esc(String(prazo).slice(0,10))+'</b></span>':'')
    +'<span class="dtag">'+T('Atualizada','Updated')+' <b>'+relDate(n)+'</b></span>';
-  const pr=$q('#pr');if(pr){const ks=Object.keys(n.props||{}).filter(k=>typeof RES==='undefined'||!RES.includes(k));
-   pr.style.display=ks.length?'':'none'}
+  const pr=$q('#pr');if(pr)pr.style.display='';
   const dedupePv=()=>{const pv=$q('#pv');if(pv){const h1=pv.querySelector('h1');
    if(h1){const dup=h1.textContent.trim().toLowerCase()===(n.title||'').trim().toLowerCase();
     const sum=h1.closest('summary');
@@ -9917,27 +10025,38 @@ try{
  const ANDR=/Android/i.test(navigator.userAgent)&&typeof AT!=='undefined'&&!!AT;
  let PREF={};try{PREF=JSON.parse(localStorage.getItem('ln:taskbell')||'{}')}catch(e){}
  const prefSave=()=>{try{localStorage.setItem('ln:taskbell',JSON.stringify(PREF))}catch(e){}};
- const validIso=iso=>{const d=new Date(iso+'T12:00:00');
-  return !isNaN(d)&&d.toISOString().slice(0,10)===iso};
+ /* componentes locais: toISOString (UTC) rejeitava datas boas em
+    fusos a leste de UTC+12 */
+ const validIso=iso=>{const p=String(iso).split('-').map(Number);
+  if(p.length!==3||p.some(isNaN))return false;
+  const d=new Date(p[0],p[1]-1,p[2]);
+  return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]};
+ const okTime=t=>!!t&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.padStart(5,'0'));
  function tasks(){
   const out=[];
   (typeof S!=='undefined'?S.notes:[]).forEach(n=>{
    if(n.trash)return;
+   let fence=false;
    String(n.body||'').split('\n').forEach((l,i)=>{
+    if(/^\s*```/.test(l)){fence=!fence;return}if(fence)return;
     const m=l.match(/^\s*[-*]\s\[ \]\s*(.+)$/);if(!m)return;
     const dm=m[1].match(/(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/);
     if(!dm||!validIso(dm[1]))return;
     const txt=m[1].replace(/(?:@|📅\s?)\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?/,'')
      .replace(/🔔\s*$/,'').replace(/\s+/g,' ').trim();
-    out.push({n,i,txt,date:dm[1],time:dm[2]||'',line:l,bell:/🔔\s*$/.test(l)});
+    /* hora impossível (25:99) vira sem hora (avisa às 9h), não NaN mudo */
+    out.push({n,i,txt,date:dm[1],time:okTime(dm[2])?dm[2].padStart(5,'0'):'',
+     line:l,bell:/🔔\s*$/.test(l)});
    });
    /* agendamentos '- 📅 data hora título' também podem avisar
       (link marginalia://event?...&notify=1) */
+   fence=false;
    String(n.body||'').split('\n').forEach((l,i)=>{
+    if(/^\s*```/.test(l)){fence=!fence;return}if(fence)return;
     const m=l.match(/^\s*-\s+📅\s(\d{4}-\d{2}-\d{2})(?:\s(\d{1,2}:\d{2})(?:–\d{1,2}:\d{2})?)?\s+(.+)$/);
     if(!m||!validIso(m[1]))return;
     out.push({n,i,txt:m[3].replace(/🔔\s*$/,'').replace(/\s+/g,' ').trim(),date:m[1],
-     time:m[2]||'',line:l,event:true,bell:/🔔\s*$/.test(l)});
+     time:okTime(m[2])?m[2].padStart(5,'0'):'',line:l,event:true,bell:/🔔\s*$/.test(l)});
    })});
 
   return out;
@@ -10010,8 +10129,11 @@ try{
   let known=[];try{known=JSON.parse(localStorage.getItem('ln:taskbell-ids')||'[]')}catch(e){}
   for(const id of known)if(!want.has(id))await cancelId(id);
   if(sig!==lastSig){
-   for(const {t,at} of want.values())await notify(t,at);
-   lastSig=sig;
+   let allOk=true;
+   for(const {t,at} of want.values())if(!await notify(t,at))allOk=false;
+   /* falha do plugin não marca como agendado: próximo sync tenta outra
+      vez (fora do Android notify é no-op, aí a assinatura assenta) */
+   if(allOk||!ANDR)lastSig=sig;
   }
   try{localStorage.setItem('ln:taskbell-ids',JSON.stringify([...want.keys()]))}catch(e){}
   paintBells();
@@ -10077,7 +10199,7 @@ try{
 
  function taskForm(){
   const notes=S.notes.filter(n=>!n.trash);
-  const today=new Date().toISOString().slice(0,10);
+  const today=typeof iso==='function'?iso(new Date()):new Date().toISOString().slice(0,10);
   const opts=notes.map(n=>'<option value="'+n.id+'">'+esc(n.title||T('Sem título','Untitled'))+'</option>').join('');
   modal('taskform','<div class="teh"><b>'+T('Nova tarefa','New task')
    +'</b><button data-tfx aria-label="'+T('Fechar','Close')+'">×</button></div>'
@@ -10101,7 +10223,7 @@ try{
   if(e.target.closest&&e.target.closest('[data-tfx]')){
    const m=document.querySelector('#taskform');if(m)m.hidden=true;return}
   if(e.target.id!=='tf-ok')return;
-  const title=document.querySelector('#tf-title').value.trim();
+  const title=document.querySelector('#tf-title').value.trim().replace(/\s*🔔\s*$/,'').trim();
   const date=document.querySelector('#tf-date').value;
   const time=document.querySelector('#tf-time').value;
   const lead=+document.querySelector('#tf-lead').value;
@@ -10127,13 +10249,15 @@ try{
   const t=tasks().find(x=>keyOf(x)===k);
   if(!t)return false;
   const L=String(t.n.body||'').split('\n');
-  if(L[t.i]&&/\[ \]/.test(L[t.i])){
-   L[t.i]=L[t.i].replace('[ ]','[x]');
+  if(L[t.i]!=null){
+   /* tira também o marcador 🔔: num agendamento (sem caixinha) ele
+      ficava e a adoção do sync religava o sino acabado de concluir */
+   L[t.i]=L[t.i].replace('[ ]','[x]').replace(/\s*🔔\s*$/,'');
    t.n.body=L.join('\n');t.n.updated=now();
    if(typeof persistNew==='function')persistNew(t.n);
    save();
   }
-  delete PREF[k];prefSave();
+  PREF[k]={on:false,lead:0};prefSave();
   await sync();
   if(typeof toast==='function')toast(T('Tarefa concluída','Task done'));
   return true;
@@ -10296,8 +10420,8 @@ try{
  const words=n=>{const t=String(n.body||'').replace(/```[\s\S]*?```/g,' ')
    .replace(/[#>*_`~\[\]()!|-]/g,' ');const m=t.match(/\S+/g);return m?m.length:0};
  const taskCounts=n=>{const L=String(n.body||'').split('\n');
-  return{done:L.filter(l=>/^\s*[-*]\s\[[xX]\]/.test(l)).length,
-         open:L.filter(l=>/^\s*[-*]\s\[ \]/.test(l)).length}};
+  return{done:L.filter(l=>/^\s*(?:[-*+]|\d+[.)])\s\[[xX]\]/.test(l)).length,
+         open:L.filter(l=>/^\s*(?:[-*+]|\d+[.)])\s\[ \]/.test(l)).length}};
  const fmtDate=v=>{const d=new Date(v);if(isNaN(d))return'';
   return d.toLocaleDateString(en()?'en-US':'pt-BR',{day:'numeric',month:'short'})};
  const pageLabel=n=>{const p=(n.props||{}).page||'free';
@@ -10332,13 +10456,8 @@ try{
     [T('Orientação','Orientation'),oriLabel(n)]];
    meta.innerHTML=rows.map(r=>'<div class="edetail-row"><b>'+escH(r[0])+'</b><span>'+escH(r[1])+'</span></div>').join('');
   }
-  document.addEventListener('keydown',e=>{
-  const t=e.target;
-  if(t.closest&&t.closest('.ehdr-title')&&(e.key==='Enter'||e.key===' ')){
-   e.preventDefault();focusTitle()}
- });
- const coverBox=$q('#ehdr-cover');
-  if(coverBox)coverBox.checked=!((n.props||{}).sectcover==='0');
+  const coverBox=$q('#ehdr-cover');
+  if(coverBox){coverBox.checked=!((n.props||{}).sectcover==='0');coverBox.disabled=B.dataset.m==='read'}
   paintCover();paintTitles();
  }
  function paintCover(){
@@ -10384,6 +10503,11 @@ try{
   });
  }
  window.__focusTitle=focusTitle;
+ document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.closest&&t.closest('.ehdr-title')&&(e.key==='Enter'||e.key===' ')){
+   e.preventDefault();focusTitle()}
+ });
  /* título grande uma vez: o #ti continua a ser o título editável;
     a linha fina só repete em tamanho pequeno para orientação */
  const ti=$q('#ti');
@@ -10427,7 +10551,7 @@ try{
 
  const coverBox=$q('#ehdr-cover');
  if(coverBox)coverBox.addEventListener('change',()=>{
-  const n=note();if(!n)return;n.props=n.props||{};
+  const n=note();if(!n||B.dataset.m==='read')return;n.props=n.props||{};
   if(coverBox.checked)delete n.props.sectcover;else n.props.sectcover='0';
   n.updated=typeof now==='function'?now():new Date().toISOString();
   if(typeof save==='function')save();
@@ -10552,7 +10676,7 @@ try{
  setInterval(()=>{
   const n=note();if(!n)return;
   const st=$q('#st');
-  const sig=n.id+'|'+n.title+'|'+n.folder+'|'+(st?st.textContent:'')+'|'+String(n.body||'').length;
+  const sig=n.id+'|'+n.title+'|'+n.folder+'|'+(st?st.textContent:'')+'|'+String(n.body||'').length+'|'+(n.updated||'');
   if(sig!==lastSig){lastSig=sig;paintMeta()}
  },700);
 
@@ -10624,7 +10748,9 @@ try{
   /* menus e popovers (inclui estilos do cabeçalho, .tm) */
   const pops=[...document.querySelectorAll('.pop,.tm,#hmm,#mlm,#ex,#te')]
    .filter(vis);
-  if(pops.length){pops.forEach(p=>{p.hidden=true;p.classList.remove('ehdr-pop')});return true}
+  /* só o de cima: menu + submenu abertos fecham um nível de cada vez */
+  if(pops.length){const p=pops[pops.length-1];
+   p.hidden=true;p.classList.remove('ehdr-pop');return true}
   /* Detalhes do cabeçalho do editor */
   const det=$q('#edetails');
   if(vis(det)){
@@ -10685,6 +10811,11 @@ try{
    const mq=$q('#mq');
    if(mq&&mq.value){mq.value='';
     if(window.__renderSearch)window.__renderSearch();return true}
+  }
+  if(B.classList.contains('mlib')){
+   const lq=$q('#mlib-q');
+   if(lq&&lq.value){lq.value='';
+    if(window.__renderLibrary)window.__renderLibrary();return true}
   }
   /* editor: volta para onde a nota foi aberta, ou para a lista */
   if(editorOpen()){

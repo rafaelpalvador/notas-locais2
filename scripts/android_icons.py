@@ -29,10 +29,18 @@ for d,sz in {'mdpi':24,'hdpi':36,'xhdpi':48,'xxhdpi':72,'xxxhdpi':96}.items():
 # o shrinkResources do build release apaga os dois, o plugin resolve
 # ícone 0 e o build da notificação derruba o app ao abrir (v0.1.108).
 os.makedirs(f'{R}/raw',exist_ok=True)
-open(f'{R}/raw/keep.xml','w').write(
+# junta com keeps que já existam (sobrescrever apagava keeps de outros
+# recursos referenciados só em runtime, que o shrinkResources comeria)
+keep={'@drawable/ic_stat_marginalia','@drawable/ic_notification_large'}
+kp=f'{R}/raw/keep.xml'
+if os.path.exists(kp):
+    import re as _re
+    for m in _re.findall(r'tools:keep="([^"]*)"',open(kp,encoding='utf-8').read()):
+        keep.update(x.strip() for x in m.split(',') if x.strip())
+open(kp,'w',encoding='utf-8').write(
  '<?xml version="1.0" encoding="utf-8"?>\n'
  '<resources xmlns:tools="http://schemas.android.com/tools"\n'
- '    tools:keep="@drawable/ic_stat_marginalia,@drawable/ic_notification_large" />\n')
+ '    tools:keep="'+','.join(sorted(keep))+'" />\n')
 print('android icons ok')
 # widgets de tarefas e notas: injetados aqui porque o workflow já chama
 # este script depois do tauri android init, sem mudar o workflow

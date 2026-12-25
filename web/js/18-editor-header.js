@@ -104,8 +104,8 @@
  const words=n=>{const t=String(n.body||'').replace(/```[\s\S]*?```/g,' ')
    .replace(/[#>*_`~\[\]()!|-]/g,' ');const m=t.match(/\S+/g);return m?m.length:0};
  const taskCounts=n=>{const L=String(n.body||'').split('\n');
-  return{done:L.filter(l=>/^\s*[-*]\s\[[xX]\]/.test(l)).length,
-         open:L.filter(l=>/^\s*[-*]\s\[ \]/.test(l)).length}};
+  return{done:L.filter(l=>/^\s*(?:[-*+]|\d+[.)])\s\[[xX]\]/.test(l)).length,
+         open:L.filter(l=>/^\s*(?:[-*+]|\d+[.)])\s\[ \]/.test(l)).length}};
  const fmtDate=v=>{const d=new Date(v);if(isNaN(d))return'';
   return d.toLocaleDateString(en()?'en-US':'pt-BR',{day:'numeric',month:'short'})};
  const pageLabel=n=>{const p=(n.props||{}).page||'free';
@@ -140,13 +140,8 @@
     [T('Orientação','Orientation'),oriLabel(n)]];
    meta.innerHTML=rows.map(r=>'<div class="edetail-row"><b>'+escH(r[0])+'</b><span>'+escH(r[1])+'</span></div>').join('');
   }
-  document.addEventListener('keydown',e=>{
-  const t=e.target;
-  if(t.closest&&t.closest('.ehdr-title')&&(e.key==='Enter'||e.key===' ')){
-   e.preventDefault();focusTitle()}
- });
- const coverBox=$q('#ehdr-cover');
-  if(coverBox)coverBox.checked=!((n.props||{}).sectcover==='0');
+  const coverBox=$q('#ehdr-cover');
+  if(coverBox){coverBox.checked=!((n.props||{}).sectcover==='0');coverBox.disabled=B.dataset.m==='read'}
   paintCover();paintTitles();
  }
  function paintCover(){
@@ -192,6 +187,11 @@
   });
  }
  window.__focusTitle=focusTitle;
+ document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.closest&&t.closest('.ehdr-title')&&(e.key==='Enter'||e.key===' ')){
+   e.preventDefault();focusTitle()}
+ });
  /* título grande uma vez: o #ti continua a ser o título editável;
     a linha fina só repete em tamanho pequeno para orientação */
  const ti=$q('#ti');
@@ -235,7 +235,7 @@
 
  const coverBox=$q('#ehdr-cover');
  if(coverBox)coverBox.addEventListener('change',()=>{
-  const n=note();if(!n)return;n.props=n.props||{};
+  const n=note();if(!n||B.dataset.m==='read')return;n.props=n.props||{};
   if(coverBox.checked)delete n.props.sectcover;else n.props.sectcover='0';
   n.updated=typeof now==='function'?now():new Date().toISOString();
   if(typeof save==='function')save();
@@ -360,7 +360,7 @@
  setInterval(()=>{
   const n=note();if(!n)return;
   const st=$q('#st');
-  const sig=n.id+'|'+n.title+'|'+n.folder+'|'+(st?st.textContent:'')+'|'+String(n.body||'').length;
+  const sig=n.id+'|'+n.title+'|'+n.folder+'|'+(st?st.textContent:'')+'|'+String(n.body||'').length+'|'+(n.updated||'');
   if(sig!==lastSig){lastSig=sig;paintMeta()}
  },700);
 

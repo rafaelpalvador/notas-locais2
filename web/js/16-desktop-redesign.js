@@ -20,8 +20,8 @@
    if(diff<=0)return T('hoje','today');if(diff===1)return T('ontem','yesterday');
    return d.toLocaleDateString(loc(),{day:'numeric',month:'short'})};
  const taskCounts=n=>{const L=String(n.body||'').split('\n');
-   const done=L.filter(l=>/^\s*[-*]\s\[[xX]\]/.test(l)).length;
-   const open=L.filter(l=>/^\s*[-*]\s\[ \]/.test(l)).length;return{done,total:done+open}};
+   const done=L.filter(l=>/^\s*(?:[-*+]|\d+[.)])\s\[[xX]\]/.test(l)).length;
+   const open=L.filter(l=>/^\s*(?:[-*+]|\d+[.)])\s\[ \]/.test(l)).length;return{done,total:done+open}};
 
  /* ---------- estrutura injetada: só Folha/índice/foco ---------- */
  const mn=$q('#mn'),app=$q('#app');
@@ -112,8 +112,7 @@
    +(tc.total?'<span class="dtag">'+T('Tarefas','Tasks')+' <b>'+tc.done+' '+T('de','of')+' '+tc.total+'</b></span>':'')
    +(prazo?'<span class="dtag">'+T('Prazo','Due')+' <b>'+esc(String(prazo).slice(0,10))+'</b></span>':'')
    +'<span class="dtag">'+T('Atualizada','Updated')+' <b>'+relDate(n)+'</b></span>';
-  const pr=$q('#pr');if(pr){const ks=Object.keys(n.props||{}).filter(k=>typeof RES==='undefined'||!RES.includes(k));
-   pr.style.display=ks.length?'':'none'}
+  const pr=$q('#pr');if(pr)pr.style.display='';
   const dedupePv=()=>{const pv=$q('#pv');if(pv){const h1=pv.querySelector('h1');
    if(h1){const dup=h1.textContent.trim().toLowerCase()===(n.title||'').trim().toLowerCase();
     const sum=h1.closest('summary');

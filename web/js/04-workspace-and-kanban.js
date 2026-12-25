@@ -81,7 +81,10 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 
 /* 4. lembretes nas tarefas */
 const REM=/(^|\s)(?:@|📅\s?)(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?(?=\s|$)/;
-function tasksDue(n){const o=[];let c=false;n.body.split('\n').forEach((l,i)=>{if(/^```/.test(l))c=!c;if(c)return;const t=l.match(/^\s*[-*]\s\[( |x|X)\]\s(.*)/);if(!t)return;const m=t[2].match(REM);if(m)o.push({n,i,done:t[1]!==' ',d:m[2],h:m[3]||'',txt:plain(t[2].replace(REM,'$1')).trim()})});return o}
+const validDue=d=>{const p=d.split('-').map(Number),x=new Date(p[0],p[1]-1,p[2]);
+ return x.getFullYear()===p[0]&&x.getMonth()===p[1]-1&&x.getDate()===p[2]};
+const okDueTime=h=>!!h&&/^([01]\d|2[0-3]):[0-5]\d$/.test(h.padStart(5,'0'));
+function tasksDue(n){const o=[];let c=false;String(n.body||'').split('\n').forEach((l,i)=>{if(/^\s*```/.test(l))c=!c;if(c)return;const t=l.match(/^\s*[-*]\s\[( |x|X)\]\s(.*)/);if(!t)return;const m=t[2].match(REM);if(m&&validDue(m[2]))o.push({n,i,done:t[1]!==' ',d:m[2],h:okDueTime(m[3])?m[3].padStart(5,'0'):'',txt:plain(t[2].replace(REM,'$1')).trim()})});return o}
 const _noteDates=noteDates;noteDates=function(n){const a=_noteDates(n),b=tasksDue(n).map(x=>x.d);return b.length?[...new Set(a.concat(b))]:a};
 SM.push(['sr','Lembretes',n=>tasksDue(n).some(x=>!x.done)]);
 const _inl=inl;inl=function(s){return _inl(s).replace(/(^|\s|>)@(\d{4}-\d{2}-\d{2})(?:([ T])(\d{1,2}:\d{2}))?(?=\s|$|<)/g,(m,p,d,sp,h)=>{const td=iso(new Date()),st=d<td?'late':d===td?'today':'';return p+'<span class="due '+st+'" data-due="'+d+'" title="Lembrete">@'+d+(h?sp+h:'')+'</span>'})};
@@ -91,7 +94,7 @@ let REMS={};try{REMS=JSON.parse(localStorage.getItem('ln:rem')||'{}')}catch(e){}
 async function remAsk(){if(!('Notification'in window)){toast('Avisos do sistema não estão disponíveis aqui; os lembretes aparecem dentro do app.');return}try{const p=await Notification.requestPermission();toast(p==='granted'?'Avisos ativados':'Os avisos foram bloqueados; os lembretes aparecem dentro do app.')}catch(e){toast('Avisos do sistema não estão disponíveis aqui; os lembretes aparecem dentro do app.')}}
 /* Android/Tauri: quem avisa é o plugin (tarefa com sino); o Notification web aqui duplicava (ícone i, '• tarefa') */
 function remCheck(){const nw=new Date(),td=iso(nw),hm=String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0'),due=[];
- S.notes.forEach(n=>tasksDue(n).forEach(x=>{if(x.done)return;const hh=x.h?x.h.padStart(5,'0'):'09:00',k=n.id+'|'+x.txt+'|'+x.d+'|'+hh;if(REMS[k])return;if(x.d<td||(x.d===td&&hh<=hm)){REMS[k]=1;due.push(x)}}));
+ S.notes.forEach(n=>{if(n.trash)return;tasksDue(n).forEach(x=>{if(x.done)return;const hh=x.h?x.h.padStart(5,'0'):'09:00',k=n.id+'|'+x.txt+'|'+x.d+'|'+hh;if(REMS[k])return;if(x.d<td||(x.d===td&&hh<=hm)){REMS[k]=1;due.push(x)}})});
  if(!due.length)return;try{localStorage.setItem('ln:rem',JSON.stringify(REMS))}catch(e){}
  const x=due[0],msg=(due.length>1?due.length+' lembretes: ':'Lembrete: ')+x.txt;
  try{if(!(/Android/i.test(navigator.userAgent)&&window.__TAURI__)&&window.Notification&&Notification.permission==='granted'){const nt=new Notification('Marginália Notes',{body:due.map(y=>'• '+y.txt+(y.d<td?' (atrasado)':'')).join('\n')});nt.onclick=()=>{window.focus();openId(x.n.id)}}}catch(e){}

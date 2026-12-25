@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 use std::{fs, io::{BufRead, Write}, path::{Path, PathBuf}};
 
-use crate::{expand_path, find, render, safe, safe_title_stem, walk, write_atomic, Note};
+use crate::{expand_path, find, note_path, render, safe, safe_title_stem, walk, write_atomic, Note};
 
 const APP_ID: &str = "app.notaslocais";
 
@@ -120,9 +120,7 @@ fn save(root: &Path, note: &Note) -> Result<(), String> {
     for s in note.folder.split('/').filter(|s| !s.is_empty() && *s != "..") { dir.push(safe(s)); }
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let old = find(root, &note.id);
-    let stem = safe_title_stem(&note.title);
-    let mut path = dir.join(format!("{stem}.md"));
-    if path.exists() && old.as_ref() != Some(&path) { let short: String = note.id.chars().take(4).collect(); path = dir.join(format!("{stem} ({short}).md")); }
+    let path = note_path(&dir, &safe_title_stem(&note.title), &note.id, old.as_deref());
     write_atomic(&path, render(note).as_bytes())?;
     if let Some(o) = old { if o != path { let _ = fs::remove_file(o); } }
     Ok(())
@@ -303,11 +301,21 @@ pub fn install_claude_desktop(cmd: &str) -> Result<String, String> {
     let dir = dir.ok_or("Não achei a pasta do Claude")?;
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let f = dir.join("claude_desktop_config.json");
-    let mut j: Value = fs::read_to_string(&f).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
-    if !j.is_object() { j = json!({}); }
-    if f.exists() { let _ = fs::copy(&f, dir.join("claude_desktop_config.antes-marginalia.json")); }
-    if !j.get("mcpServers").map_or(false, |v| v.is_object()) { j["mcpServers"] = json!({}); }
+    // config existente mas ilegível/inválida: parar, nunca substituir a
+    // configuração inteira do Claude (outros conectores incluídos) por {}
+    let mut j: Value = match fs::read_to_string(&f) {
+        Ok(t) if !t.trim().is_empty() => serde_json::from_str(&t)
+            .map_err(|_| "A configuração do Claude (claude_desktop_config.json) está inválida; não mexi nela.".to_string())?,
+        _ => json!({}),
+    };
+    if !j.is_object() { return Err("A configuração do Claude não é um objeto JSON; não mexi nela.".into()); }
+    if let Some(v) = j.get("mcpServers") { if !v.is_object() { return Err("mcpServers na configuração do Claude está inválido; não mexi nela.".into()); } }
+    // backup só da primeira vez: repetir a instalação não pode sobrescrever
+    // a cópia original (antes do Marginália) com a já modificada
+    let backup = dir.join("claude_desktop_config.antes-marginalia.json");
+    if f.exists() && !backup.exists() { let _ = fs::copy(&f, &backup); }
+    if j.get("mcpServers").is_none() { j["mcpServers"] = json!({}); }
     j["mcpServers"]["marginalia-notes"] = json!({"command": cmd, "args": ["--mcp"]});
-    fs::write(&f, serde_json::to_string_pretty(&j).unwrap()).map_err(|e| e.to_string())?;
+    write_atomic(&f, serde_json::to_string_pretty(&j).unwrap().as_bytes())?;
     Ok(f.to_string_lossy().into())
 }

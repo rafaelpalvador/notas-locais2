@@ -63,7 +63,7 @@ fn set_vault(app: tauri::AppHandle, path: String) -> Result<String, String> {
         let dir = expand_path(p);
         fs::create_dir_all(dir.join("assets")).map_err(|e| e.to_string())?;
         let abs = fs::canonicalize(&dir).unwrap_or(dir);
-        fs::write(&c, abs.to_string_lossy().as_ref()).map_err(|e| e.to_string())?;
+        write_atomic(&c, abs.to_string_lossy().as_bytes())?;
     }
     Ok(root(&app)?.to_string_lossy().into())
 }
@@ -184,16 +184,49 @@ pub(crate) fn write_atomic(path: &Path, data: &[u8]) -> Result<(), String> {
     } else { path.to_path_buf() };
     let dir = target.parent().ok_or_else(|| "caminho inválido".to_string())?;
     let name = target.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-    let tmp = dir.join(format!(".{name}.tmp-{}", std::process::id()));
+    // tmp único por chamada e criado com create_new: duas gravações da mesma
+    // nota no mesmo processo (ou um symlink pré-plantado com o nome previsível
+    // antigo) não partilham nem desviam o ficheiro temporário.
+    static TMP_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let mut tmp = PathBuf::new();
+    let mut file = None;
+    for _ in 0..100 {
+        let seq = TMP_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        tmp = dir.join(format!(".{name}.tmp-{}-{seq}", std::process::id()));
+        match fs::OpenOptions::new().write(true).create_new(true).open(&tmp) {
+            Ok(f) => { file = Some(f); break; }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    let mut f = file.ok_or_else(|| "não consegui criar ficheiro temporário".to_string())?;
     let grava = (|| -> Result<(), String> {
-        let mut f = fs::File::create(&tmp).map_err(|e| e.to_string())?;
         f.write_all(data).map_err(|e| e.to_string())?;
         f.sync_all().map_err(|e| e.to_string())?;
         drop(f);
-        fs::rename(&tmp, &target).map_err(|e| e.to_string())
+        fs::rename(&tmp, &target).map_err(|e| e.to_string())?;
+        // durabilidade do rename em si (sem isto, queda de energia pode
+        // ressuscitar a versão antiga mesmo com o conteúdo sincronizado)
+        #[cfg(unix)]
+        if let Ok(d) = fs::File::open(dir) { let _ = d.sync_all(); }
+        Ok(())
     })();
     if grava.is_err() { let _ = fs::remove_file(&tmp); }
     grava
+}
+/// Primeiro nome livre para a nota: "Título.md", depois "Título (id4).md",
+/// "Título (id4-2).md"... Sem o ciclo, se o nome com id4 já fosse de outra
+/// nota, a gravação sobrescrevia essa outra nota em silêncio.
+pub(crate) fn note_path(dir: &Path, stem: &str, id: &str, old: Option<&Path>) -> PathBuf {
+    let first = dir.join(format!("{stem}.md"));
+    if !first.exists() || old == Some(first.as_path()) { return first; }
+    let short: String = id.chars().take(4).collect();
+    for k in 1.. {
+        let name = if k == 1 { format!("{stem} ({short}).md") } else { format!("{stem} ({short}-{k}).md") };
+        let p = dir.join(name);
+        if !p.exists() || old == Some(p.as_path()) { return p; }
+    }
+    unreachable!()
 }
 #[tauri::command]
 fn save_note(app: tauri::AppHandle, note: Note) -> Result<(), String> {
@@ -202,12 +235,7 @@ fn save_note(app: tauri::AppHandle, note: Note) -> Result<(), String> {
     for s in note.folder.split('/').filter(|s| !s.is_empty() && *s != "..") { dir.push(safe(s)); }
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let old = find(&r, &note.id);
-    let stem = safe_title_stem(&note.title);
-    let mut path = dir.join(format!("{stem}.md"));
-    if path.exists() && old.as_ref() != Some(&path) {
-        let short: String = note.id.chars().take(4).collect();
-        path = dir.join(format!("{stem} ({short}).md"));
-    }
+    let path = note_path(&dir, &safe_title_stem(&note.title), &note.id, old.as_deref());
     let text = render(&note);
     write_atomic(&path, text.as_bytes())?;
     if let Some(o) = old { if o != path { let _ = fs::remove_file(o); } }
@@ -239,10 +267,14 @@ fn safe_path(base: &Path, rel: &str) -> PathBuf {
     p
 }
 fn prune_empty(d: &Path) -> bool {
+    // symlink para fora do cofre: não apagar nada do outro lado nem o link
+    if d.symlink_metadata().map_or(false, |m| m.file_type().is_symlink()) { return false; }
     let Ok(rd) = fs::read_dir(d) else { return true };
     for e in rd.flatten() {
         let p = e.path();
-        if p.is_dir() { if !prune_empty(&p) { return false; } } else { return false; }
+        if p.is_dir() && !p.symlink_metadata().map_or(false, |m| m.file_type().is_symlink()) {
+            if !prune_empty(&p) { return false; }
+        } else { return false; }
     }
     fs::remove_dir(d).is_ok()
 }
@@ -339,12 +371,17 @@ fn ext_open(app: tauri::AppHandle, id: String, with: Option<String>) -> Result<E
     {
         let ps = p.to_string_lossy().to_string();
         let w = with.unwrap_or_default();
+        // só nome de programa simples (notepad, TextEdit, __editor__): nada de
+        // caminho nem metacaracteres de shell vindos da webview
+        if !w.is_empty() && w != "__editor__" && !w.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-')) {
+            return Err("Editor externo inválido".into());
+        }
         let mut cmd: std::process::Command;
         #[cfg(target_os = "windows")]
         {
             use std::os::windows::process::CommandExt;
             if w.is_empty() { cmd = std::process::Command::new("cmd"); cmd.args(["/C", "start", "", ps.as_str()]); }
-            else { cmd = std::process::Command::new("cmd"); cmd.args(["/C", w.as_str(), ps.as_str()]); }
+            else { cmd = std::process::Command::new(w.as_str()); cmd.arg(ps.as_str()); }
             cmd.creation_flags(0x08000000);
         }
         #[cfg(target_os = "macos")]
@@ -444,6 +481,13 @@ async fn update_install(url: String, token: Option<String>, digest: Option<Strin
                 return Ok(());
             }
         };
+        // o instalador executado a seguir só pode vir do GitHub por HTTPS;
+        // um URL arbitrário aqui era download-e-executa com o token junto
+        let parsed = reqwest::Url::parse(&url).map_err(|e| e.to_string())?;
+        let host = parsed.host_str().unwrap_or_default();
+        if parsed.scheme() != "https" || !(host == "github.com" || host == "api.github.com" || host.ends_with(".githubusercontent.com")) {
+            return Err("URL de atualização não permitida".into());
+        }
         let client = reqwest::Client::builder().timeout(std::time::Duration::from_secs(300)).build().map_err(|e| e.to_string())?;
         let mut rq = client.get(&url).header("User-Agent", "MarginaliaNotes").header("Accept", "application/octet-stream");
         if let Some(t) = token.filter(|t| !t.trim().is_empty()) { rq = rq.header("Authorization", format!("Bearer {}", t.trim())); }
@@ -546,7 +590,17 @@ mod lan {
         let path = url.split('?').next().unwrap_or("");
         let mut out = root.to_path_buf();
         for part in decode(path).split('/') { if part.is_empty() || part == "." { continue; } if part == ".." || part.contains('\\') || part.contains(':') { return None; } out.push(part); }
-        Some(out)
+        // symlink dentro da pasta de sync a apontar para fora não pode
+        // transformar GET/PUT/DELETE em acesso ao resto do disco: o ancestral
+        // existente mais próximo tem de resolver para dentro da raiz.
+        let root_c = fs::canonicalize(root).ok()?;
+        let mut anc: &Path = &out;
+        loop {
+            if let Ok(c) = fs::canonicalize(anc) {
+                return if c == root_c || c.starts_with(&root_c) { Some(out) } else { None };
+            }
+            anc = anc.parent()?;
+        }
     }
     pub fn local_ips() -> Vec<String> {
         let mut v = Vec::new();
@@ -629,10 +683,7 @@ mod lan {
                                 Some(m) if Some(m.trim().to_string()) != cur => mk(412, vec![], cur),
                                 _ => {
                                     if let Some(d) = p.parent() { let _ = fs::create_dir_all(d); }
-                                    static TMP_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-                                    let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
-                                    let tmp = p.with_extension(format!("tmp-up-{seq}"));
-                                    match fs::write(&tmp, &body).and_then(|_| fs::rename(&tmp, &p)) { Ok(_) => { let t = etag(&body); mk(if cur.is_some() { 204 } else { 201 }, vec![], Some(t)) } Err(_) => { let _ = fs::remove_file(&tmp); mk(500, vec![], None) } }
+                                    match super::write_atomic(&p, &body) { Ok(_) => { let t = etag(&body); mk(if cur.is_some() { 204 } else { 201 }, vec![], Some(t)) } Err(_) => mk(500, vec![], None) }
                                 }
                             }
                         }

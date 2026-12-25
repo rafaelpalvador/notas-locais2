@@ -40,8 +40,10 @@ async function fsDir(path,root){let d=root||FH;for(const p of path)d=await d.get
 async function fsWalk(dir,path,out,fo){for await(const[name,h]of dir.entries()){
  if(h.kind==='directory'){if(name==='assets'||name[0]==='.')continue;const p=[...path,name];fo.push(p.join('/'));await fsWalk(h,p,out,fo)}
  else if(name.endsWith('.md')){const n=parseMd(await(await h.getFile()).text(),path.join('/'),name.slice(0,-3));n._f=name;out.push(n)}}}
-async function fsSaveNow(n){const path=n.folder.split('/').filter(Boolean).map(fsafe),key=path.join('/'),dir=await fsDir(path),o=FSM.get(n.id);let name=fsafeTitle(n.title)+'.md';
- if([...FSM].some(([id,m])=>id!==n.id&&m.file===name&&m.dir.join('/')===key))name=fsafeTitle(n.title)+' ('+n.id.slice(0,4)+').md';
+async function fsSaveNow(n){const path=n.folder.split('/').filter(Boolean).map(fsafe),key=path.join('/'),dir=await fsDir(path),o=FSM.get(n.id),stem=fsafeTitle(n.title);
+ /* primeiro nome livre: sem o ciclo, "Título (id4).md" de outra nota era truncado */
+ const taken=async nm=>{if(o&&o.file===nm&&o.dir.join('/')===key)return false;if([...FSM].some(([id,m])=>id!==n.id&&m.file===nm&&m.dir.join('/')===key))return true;try{await dir.getFileHandle(nm);return true}catch(e){return false}};
+ let name=stem+'.md';if(await taken(name)){name=stem+' ('+n.id.slice(0,4)+').md';let k=2;while(await taken(name))name=stem+' ('+n.id.slice(0,4)+'-'+k++ +').md'}
  const w=await(await dir.getFileHandle(name,{create:true})).createWritable();await w.write(fmMd(n));await w.close();
  if(o&&(o.file!==name||o.dir.join('/')!==key)){try{await(await fsDir(o.dir)).removeEntry(o.file)}catch(e){}}FSM.set(n.id,{dir:path,file:name})}
 const fsErr=()=>{$('#st').textContent='Erro ao gravar na pasta'};

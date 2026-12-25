@@ -13,7 +13,11 @@
 #edetails-btn:hover{opacity:1}
 #edetails{background:color-mix(in srgb,var(--ink) 6%,transparent);
  border:1px solid var(--bd);border-radius:18px;padding:16px;
- position:relative;z-index:20}
+ position:relative;z-index:20;min-height:0;overflow-y:auto;
+ overscroll-behavior:contain}
+/* sem isto o flex encolhia o cabeçalho e o título tapava Detalhes,
+   e o painel passava da tela sem rolar (fim inalcançável) */
+#bar,#emeta,#ft{flex:none}
 #edetails[hidden]{display:none!important}
 .edetails-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
  gap:18px 24px;align-items:start}
@@ -40,6 +44,9 @@ html[lang="en"] #edetail-actions [data-pop="mm"]::after{content:"Page and more"}
 .edetail-extra button{border:0;border-radius:999px;padding:10px 14px;min-height:42px;
  background:var(--chip);color:var(--ink);font:650 13.5px var(--ui);cursor:pointer}
 #edetail-pr #pr{margin:0!important;padding:0!important;width:auto!important}
+/* propriedades vazias eram escondidas no fluxo principal; dentro de
+   Detalhes têm de aparecer, senão não há como adicionar a primeira */
+body:not(.lkd) #edetail-pr #pr{display:block!important}
 #edetail-pr .prd summary{cursor:pointer;font-weight:650;padding:6px 0}
 .edetail-cover{display:flex;align-items:center;gap:10px;min-height:44px;
  font-size:14px;cursor:pointer}
