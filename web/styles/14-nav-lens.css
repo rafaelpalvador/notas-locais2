@@ -71,41 +71,19 @@ body.dlay .navlens-bubble{border-radius:18px}
 html[data-mglass=normal] .navlens-sheen{opacity:.45}
 html[data-mglass=liquid] .navlens-sheen{opacity:1}
 
-/* mobile: barra de 80px do protótipo, destinos recuados das
-   extremidades para a pílula larga assentar dentro da barra */
+/* mobile: barra original de 64px. A lente assenta perto do
+   tamanho do destino ativo, sem cobrir os vizinhos. */
 @media(max-width:760px){
- body.navlens-on.mlay:not([data-v=n]) #tbr,
- body.navlens-on.mlay:is(.mhome,.msrch,.mlib,.mset) #tbr{
-  height:80px;max-height:80px;padding:5px;gap:6px}
- body.navlens-on.mlay #tbr .navbtn:nth-of-type(1){margin-left:16px}
- body.navlens-on.mlay #tbr .navbtn:nth-of-type(5){margin-right:16px}
- body.navlens-on.mlay #tbr #mcreate-btn{
-  width:56px;height:56px!important;align-self:center}
- body.navlens-on.mlay.mlist #lv,
- body.navlens-on.mlay #sb{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}
- body.navlens-on.mlay.msrch #msrch,
- body.navlens-on.mlay.mlib #mlib,
- body.navlens-on.mlay.mhome #mhome{
-  padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
- body.navlens-on.mlay .stbox>section{
-  padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
- body.navlens-on.mlay.mlist.msel #mls{
-  bottom:calc(110px + env(safe-area-inset-bottom,0px))}
- body.navlens-on #ts{bottom:calc(126px + env(safe-area-inset-bottom,0px))!important}
- @media(max-width:400px){
-  body.navlens-on.mlay:not([data-v=n]) #tbr,
-  body.navlens-on.mlay:is(.mhome,.msrch,.mlib,.mset) #tbr{height:80px}
-  body.navlens-on.mlay #tbr #mcreate-btn{width:54px;height:54px!important}
-  body.navlens-on.mlay #tbr .navbtn:nth-of-type(1){margin-left:12px}
-  body.navlens-on.mlay #tbr .navbtn:nth-of-type(5){margin-right:12px}
- }
+ .navlens-item{flex-direction:column;gap:1px;font-size:10px}
+ .navlens-item[data-nav=biblioteca]{font-size:9.5px}
+ .navlens-item svg{width:20px;height:20px}
 }
 /* desktop: coluna larga, lente vertical do mesmo motor */
 @media(min-width:761px){
  body.navlens-on.dlay #tbr{overflow-x:visible}
  .navlens-clone{flex-direction:column}
  body.dlay .navlens-item{
-  justify-content:flex-start;gap:12px;padding:0 14px;font-size:14px}
+  justify-content:flex-start;gap:12px;padding:0 18px;font-size:14px}
  body.dlay .navlens-item svg{width:22px;height:22px}
 }
 @media(max-width:760px){
