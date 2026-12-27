@@ -298,7 +298,7 @@
    stOpen('apar');watchSettings()}
   saveLast();
  }
- window.__activateNav=activate;
+ window.__activateNav=activate;window.__moveNavInd=moveInd;
  /* clique (teclado/leitor de tela) e arrastar o indicador (toque) */
  let suppressClickUntil=0;
  tb.addEventListener('click',e=>{
@@ -319,8 +319,13 @@
    try{tb.setPointerCapture(pid)}catch(_){}});
   tb.addEventListener('pointermove',e=>{
    if(pid!==e.pointerId)return;
-   if(Math.hypot(e.clientX-startX,e.clientY-startY)>7)moved=true;
-   if(!moved)return;
+   /* No Liquid quem arrasta é a lente (20-nav-lens.js): o indicador
+      anterior não mexe nem o destino ativo troca antes de soltar.
+      Normal/Frost mantêm o arrastar anterior, com o indicador. */
+   const liquidLens=document.documentElement.dataset.mglass==='liquid'
+    &&B.classList.contains('navlens-on');
+   if(Math.hypot(e.clientX-startX,e.clientY-startY)>(liquidLens?4:7))moved=true;
+   if(!moved||liquidLens)return;
    tb.classList.add('dragging');
    const near=nearest(e.clientX,e.clientY);if(!near)return;
    navBtns().forEach(b=>b.classList.toggle('on',b===near));

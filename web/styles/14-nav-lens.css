@@ -1,54 +1,84 @@
-/* ===== Lente de navegação aprovada (27/12/2026) =====
-   Mesma técnica do Céu v0.1.58 e do protótipo da Marginália:
-   uma cópia só dos cinco destinos dentro da bolha, itens reais
-   recortados por máscara sob a elipse, refração SVG sobre a cópia,
-   escrita distorcida e cor ativa mudada mesmo assentada.
-   Criar fica fora da lente. Vidro Normal/Frost/Liquid muda a
-   superfície e o brilho; sem filtro suportado, a deformação das
-   letras mantém o efeito. */
+/* ===== Navegação: Normal/Frost anteriores, lente só no Liquid =====
+   Protótipo aprovado em 27/12/2026, cores v3 sem vermelho.
+   Normal e Frost usam o indicador deslizante anterior (.nav-ind).
+   No Liquid, assentada fica a pílula escura com a cor quente do tema;
+   arrastando nasce a bolha transparente centrada na barra, com uma
+   cópia só dos destinos, itens reais mascarados, refração SDF de
+   cápsula e aberração ouro/azul só no aro. Criar fica fora da lente. */
 #tbr{
- --lens-idle:201,195,184;
- --lens-active:255,209,102;
- --lens-a:.96;--lens-b:.97;
- --lens-bg1:72,72,72;--lens-bg2:38,38,38;--lens-bg3:22,22,22;
+ --lens-idle:237,230,214;
+ --lens-active:232,179,75;
+ --lens-bg1:24,24,24;--lens-bg2:5,5,5;--lens-bg3:0,0,0;
+ --lens-rim-warm:232,179,75;--lens-rim-cool:126,172,232;
 }
-html[data-mtheme=papel] #tbr{--lens-bg1:58,50,38;--lens-bg2:38,32,24;--lens-bg3:26,21,15}
-html[data-mtheme=roxo] #tbr{--lens-active:216,198,255;--lens-bg1:64,50,96;--lens-bg2:40,30,66;--lens-bg3:24,18,42}
-html[data-mtheme=vidro] #tbr{--lens-active:186,196,255;--lens-bg1:58,64,102;--lens-bg2:36,40,70;--lens-bg3:22,25,46}
-html[data-mtheme=salvia] #tbr{--lens-active:205,230,165;--lens-bg1:58,74,48;--lens-bg2:38,50,32;--lens-bg3:24,32,20}
-html[data-mtheme=ink] #tbr{--lens-active:255,209,102}
-html[data-mglass=normal] #tbr{--lens-a:1;--lens-b:1}
-html[data-mglass=frost] #tbr{--lens-a:.96;--lens-b:.97}
-html[data-mglass=liquid] #tbr{--lens-a:.88;--lens-b:.92}
-@media(prefers-reduced-transparency:reduce){
- #tbr{--lens-a:1!important;--lens-b:1!important}
-}
+/* Papel sem vermelho na navegação, nos três modos: escala ouro,
+   âmbar e bronze dourado combinando com branco e com preto. */
+html[data-mtheme=papel][data-mmode=light] #tbr{
+ --ac:#8a6214;--acs:#f3e5c8;--gold:#8a6214;--on-ac:#fffaf0;
+ --lens-idle:228,207,168;--lens-active:232,184,75;
+ --lens-bg1:46,40,28;--lens-bg2:32,28,20;--lens-bg3:23,20,14;
+ --lens-rim-warm:232,184,75;--lens-rim-cool:110,150,190}
+html[data-mtheme=papel][data-mmode=dark] #tbr{
+ --ac:#d9a84e;--acs:#3a2d16;--gold:#d9a84e;--on-ac:#211806;
+ --lens-idle:228,207,168;--lens-active:232,184,75;
+ --lens-bg1:46,40,28;--lens-bg2:32,28,20;--lens-bg3:23,20,14;
+ --lens-rim-warm:232,184,75;--lens-rim-cool:110,150,190}
+html[data-mtheme=roxo] #tbr{
+ --lens-idle:226,218,246;--lens-active:216,198,255;
+ --lens-bg1:43,34,66;--lens-bg2:29,22,48;--lens-bg3:18,13,34;
+ --lens-rim-warm:216,198,255;--lens-rim-cool:126,172,232}
+html[data-mtheme=vidro] #tbr{
+ --lens-idle:220,226,248;--lens-active:186,196,255;
+ --lens-bg1:38,43,72;--lens-bg2:25,29,54;--lens-bg3:15,18,38;
+ --lens-rim-warm:186,196,255;--lens-rim-cool:126,172,232}
+html[data-mtheme=salvia] #tbr{
+ --lens-idle:226,236,212;--lens-active:205,230,165;
+ --lens-bg1:38,50,32;--lens-bg2:26,36,22;--lens-bg3:16,23,14;
+ --lens-rim-warm:205,230,165;--lens-rim-cool:126,190,190}
+html[data-mtheme=ink] #tbr{
+ --lens-idle:237,230,214;--lens-active:232,179,75;
+ --lens-bg1:24,24,24;--lens-bg2:5,5,5;--lens-bg3:0,0,0;
+ --lens-rim-warm:232,179,75;--lens-rim-cool:126,172,232}
 
-/* o indicador antigo só volta se a lente não conseguir arrancar */
+/* A bolha só existe visualmente no Liquid com o motor pronto.
+   Sem motor, ou em Normal/Frost, quem aparece é o indicador anterior. */
+.navlens-bubble{display:none}
 body.navlens-on #tbr .nav-ind{display:none!important}
 body.navlens-on #tbr{overflow:visible}
 body.navlens-on #tbr .navbtn{position:relative;z-index:1}
 body.navlens-on #tbr #mcreate-btn{position:relative;z-index:5}
 body.navlens-on #tbr .navbtn:focus-visible{outline:none}
+#tbr .navbtn:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+body.navlens-on #tbr .navbtn:focus-visible{outline:none}
 
 .navlens-bubble{
  position:absolute;top:0;left:0;z-index:3;border-radius:999px;overflow:hidden;
  pointer-events:none;will-change:transform,width,height;
- border:1px solid rgba(255,255,255,.30);
+ border:1px solid rgba(255,255,255,var(--lens-rim,.16));
  background:linear-gradient(180deg,
-  rgba(var(--lens-bg1),calc(var(--lens-a) - var(--lens-drop,0))),
-  rgba(var(--lens-bg2),calc(var(--lens-b) - var(--lens-drop,0))) 55%,
-  rgba(var(--lens-bg3),calc(var(--lens-b) - var(--lens-drop,0))));
+  rgba(var(--lens-bg1),var(--lens-bga,.98)),
+  rgba(var(--lens-bg2),var(--lens-bgb,.99)) 58%,
+  rgba(var(--lens-bg3),var(--lens-bgb,.99)));
  box-shadow:
-  inset 0 1.5px 1px rgba(255,255,255,var(--lens-rimt,.42)),
-  inset 0 -2px 3px rgba(255,255,255,.20),
-  inset 3px 0 5px rgba(120,220,255,var(--lens-rimc,.12)),
-  inset -3px 0 5px rgba(255,180,110,var(--lens-rimc,.12)),
-  0 8px 22px rgba(0,0,0,.48);
+  inset 0 1.5px 1.5px rgba(255,255,255,var(--lens-rimt,.16)),
+  inset 0 -8px 16px rgba(255,255,255,var(--lens-rimsoft,.03)),
+  inset 7px 0 14px rgba(var(--lens-rim-warm),var(--lens-rimc,0)),
+  inset -7px 0 14px rgba(var(--lens-rim-cool),var(--lens-rimc,0)),
+  0 12px 30px rgba(0,0,0,var(--lens-shadow,.34));
 }
-body.dlay .navlens-bubble{border-radius:18px}
+body.navlens-on .navlens-bubble{display:block}
+body.dlay .navlens-bubble{border-radius:17px}
 #tbr.navlens-focus .navlens-bubble{
  outline:2px solid rgb(var(--lens-active));outline-offset:2px}
+/* Franja espectral fina do vídeo: só no aro e só arrastando. */
+.navlens-bubble::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;
+ pointer-events:none;opacity:var(--lens-fringe,0);
+ box-shadow:
+  inset 2px 0 2px rgba(var(--lens-rim-warm),.60),
+  inset -2px 0 2px rgba(var(--lens-rim-cool),.45),
+  inset 0 2px 2px rgba(255,248,235,.30),
+  inset 0 -2px 2px rgba(var(--lens-rim-warm),.38)}
 .navlens-wrap{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
 .navlens-clone{
  position:absolute;top:0;left:0;display:flex;align-items:stretch;
@@ -56,39 +86,143 @@ body.dlay .navlens-bubble{border-radius:18px}
 .navlens-item{
  flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:row;
  align-items:center;justify-content:center;gap:8px;overflow:visible;
- color:rgb(var(--lens-idle));font-size:15px;font-weight:700;line-height:1;
+ color:rgb(var(--lens-idle));font-size:15px;font-weight:600;line-height:1;
  white-space:nowrap;transform-origin:50% 50%;
  will-change:transform,color,opacity}
 .navlens-item svg{
- width:24px;height:24px;flex:none;fill:none;stroke:currentColor;
- stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ width:22px;height:22px;flex:none;fill:none;stroke:currentColor;
+ stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .navlens-item .navlens-lab{overflow:visible;white-space:nowrap}
 .navlens-ch{display:inline-block;will-change:transform}
 .navlens-sheen{
- position:absolute;inset:0;border-radius:inherit;pointer-events:none;
- background:radial-gradient(ellipse 72% 40% at var(--lens-sheenx,50%) -6%,
-  rgba(255,255,255,var(--lens-sheena,.13)),rgba(255,255,255,0) 70%)}
-html[data-mglass=normal] .navlens-sheen{opacity:.45}
-html[data-mglass=liquid] .navlens-sheen{opacity:1}
+ position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:1;
+ background:radial-gradient(ellipse 74% 42% at var(--lens-sheenx,50%) -8%,
+  rgba(255,255,255,var(--lens-sheena,.10)),rgba(255,255,255,0) 70%)}
 
-/* mobile: barra original de 64px. A lente assenta perto do
-   tamanho do destino ativo, sem cobrir os vizinhos. */
+/* ---------- mobile ---------- */
 @media(max-width:760px){
- .navlens-item{flex-direction:column;gap:1px;font-size:10px}
- .navlens-item[data-nav=biblioteca]{font-size:9.5px}
+ /* transição da barra flutuante iOS: encolhe rolando, volta parando */
+ body.mlay #tbr{transition:height .45s cubic-bezier(.25,.9,.25,1)}
+ body.mlay #tbr #mcreate-btn{
+  transition:width .45s cubic-bezier(.25,.9,.25,1),
+   height .45s cubic-bezier(.25,.9,.25,1)}
+ body.mlay #tbr .mnavlab{
+  transition:opacity .3s,transform .3s,height .3s}
+ body.mlay.nav-mini #tbr{height:54px!important;max-height:54px!important}
+ html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{width:48px!important;height:48px!important}
+ body.mlay.nav-mini #tbr .mnavlab{
+  opacity:0;transform:translateY(3px);height:0;overflow:hidden}
+ body.mlay.nav-mini .navlens-item .navlens-lab{opacity:0}
+
+ /* Liquid: barra de 68px, criar de 58px fora da lente, destinos com
+    respiro de 3px, como no protótipo aprovado. */
+ html[data-mglass=liquid] body.mlay:not([data-v=n]) #tbr,
+ html[data-mglass=liquid] body.mlay:is(.mhome,.msrch,.mlib,.mset) #tbr{
+  height:68px;max-height:68px;padding:5px;gap:10px;
+  background:color-mix(in srgb,var(--sf) 62%,transparent)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(125%)!important;
+  backdrop-filter:blur(20px) saturate(125%)!important;
+  border:1px solid color-mix(in srgb,var(--ink) 15%,transparent)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.35),
+   0 18px 42px rgba(0,0,0,.28)!important}
+ html[data-mtheme=ink][data-mglass=liquid] body.mlay #tbr{
+  background:rgba(18,18,18,.72)!important;
+  border-color:rgba(242,240,234,.15)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.24),
+   0 18px 42px rgba(0,0,0,.67)!important}
+ html[data-mtheme=papel][data-mmode=light][data-mglass=liquid] body.mlay #tbr{
+  background:rgba(255,243,220,.62)!important;
+  border-color:rgba(154,109,24,.30)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.85),
+   0 18px 42px rgba(90,69,20,.17)!important}
+ html[data-mglass=liquid] body.mlay #tbr::before{display:none!important}
+ html[data-mglass=liquid] body.mlay #tbr .navbtn{
+  margin-right:-7px;padding:4px 1px;gap:3px}
+ html[data-mglass=liquid] body.mlay #tbr .navbtn[data-nav=ajustes]{margin-right:0}
+ html[data-mglass=liquid] body.mlay #tbr .navbtn svg{width:21px;height:21px}
+ html[data-mglass=liquid] body.mlay #tbr .navbtn.on{color:rgb(var(--lens-active))}
+ html[data-mtheme=papel][data-mmode=light][data-mglass=liquid]
+  body.mlay #tbr .navbtn.on{color:#8a6214}
+ html[data-mglass=liquid] body.mlay #tbr #mcreate-btn{
+  width:58px;height:58px!important}
+ html[data-mtheme=papel][data-mglass=liquid] body.mlay #tbr #mcreate-btn{
+  background:#9a6d18;color:#fffaf0;
+  box-shadow:0 14px 34px rgba(154,109,24,.25)}
+ body.mlay.nav-mini #tbr{height:54px!important;max-height:54px!important}
+ html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{width:48px!important;height:48px!important}
+
+ .navlens-clone{flex-direction:row;gap:3px}
+ .navlens-item{flex-direction:column;gap:3px;padding:4px 1px;
+  font-size:10.5px}
+ .navlens-item svg{width:21px;height:21px}
+}
+@media(max-width:400px){
+ html[data-mglass=liquid] body.mlay #tbr{height:68px;max-height:68px}
+ html[data-mglass=liquid] body.mlay #tbr #mcreate-btn{
+  width:58px;height:58px!important}
+ body.mlay.nav-mini #tbr{height:54px!important;max-height:54px!important}
+ html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{width:48px!important;height:48px!important}
+}
+@media(max-width:340px){
+ .navlens-item{font-size:9.5px}
  .navlens-item svg{width:20px;height:20px}
 }
-/* desktop: coluna larga, lente vertical do mesmo motor */
+
+/* ---------- desktop: mesma lente, eixo vertical ---------- */
 @media(min-width:761px){
- body.navlens-on.dlay #tbr{overflow-x:visible}
- .navlens-clone{flex-direction:column}
+ .navlens-clone{flex-direction:column;gap:4px}
  body.dlay .navlens-item{
-  justify-content:flex-start;gap:12px;padding:0 18px;font-size:14px}
+  justify-content:flex-start;gap:13px;padding:0 17px;font-size:14px}
  body.dlay .navlens-item svg{width:22px;height:22px}
+
+ /* Liquid: coluna de 254px, destinos de 53px, criar de 49px,
+    como no protótipo aprovado. Normal/Frost ficam nos 280/48/52. */
+ html[data-mglass=liquid] body.dlay{--dnavw:254px}
+ html[data-mglass=liquid] body.dlay #tbr{
+  padding:24px 15px;
+  background:color-mix(in srgb,var(--sf) 55%,transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(125%);
+  backdrop-filter:blur(20px) saturate(125%)}
+ html[data-mtheme=ink][data-mglass=liquid] body.dlay #tbr{
+  background:rgba(18,18,18,.72)}
+ html[data-mtheme=papel][data-mmode=light][data-mglass=liquid] body.dlay #tbr{
+  background:rgba(255,243,220,.62)}
+ html[data-mglass=liquid] body.dlay .navbrand{padding:0 10px 20px}
+ html[data-mglass=liquid] body.dlay .navbrand b{font-size:22px}
+ html[data-mglass=liquid] body.dlay #tbr .navbtn{
+  min-height:53px;padding:0 17px;border-radius:17px;gap:13px;
+  font-size:14px}
+ html[data-mglass=liquid] body.dlay #tbr .navbtn.on{
+  color:rgb(var(--lens-active))}
+ html[data-mtheme=papel][data-mmode=light][data-mglass=liquid]
+  body.dlay #tbr .navbtn.on{color:#8a6214}
+ html[data-mglass=liquid] body.dlay #tbr #mcreate-btn{
+  min-height:49px;margin-top:16px;border-radius:17px;font-size:14px}
+ html[data-mtheme=papel][data-mglass=liquid] body.dlay #tbr #mcreate-btn{
+  background:#9a6d18;color:#fffaf0;
+  box-shadow:0 14px 34px rgba(154,109,24,.25)}
 }
-@media(max-width:760px){
- .navlens-clone{flex-direction:row}
+@media(min-width:761px) and (max-width:1100px){
+ html[data-mglass=liquid] body.dlay{--dnavw:232px}
+}
+
+@media(prefers-reduced-transparency:reduce){
+ .navlens-bubble{--lens-bga:1!important;--lens-bgb:1!important}
+ html[data-mglass=liquid] body.mlay #tbr,
+ html[data-mglass=liquid] body.dlay #tbr{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html[data-mmode=dark][data-mglass=liquid] body.mlay #tbr,
+ html[data-mmode=dark][data-mglass=liquid] body.dlay #tbr{
+  background:#161616!important}
+ html[data-mmode=light][data-mglass=liquid] body.mlay #tbr,
+ html[data-mmode=light][data-mglass=liquid] body.dlay #tbr{
+  background:#fff!important}
 }
 @media(prefers-reduced-motion:reduce){
  .navlens-bubble,.navlens-clone,.navlens-item,.navlens-ch{will-change:auto}
+ body.mlay #tbr,body.mlay #tbr #mcreate-btn,
+ body.mlay #tbr .mnavlab{transition:none}
 }
+
+body.dlay .navbrand b{letter-spacing:.015em}
+body.dlay .navbrand b span{display:inline-block;margin-right:.42em}

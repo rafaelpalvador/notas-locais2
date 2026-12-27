@@ -6,8 +6,8 @@
 
 /* ---------- tokens por família/modo ---------- */
 :root{--disp:var(--ui);--chip:color-mix(in srgb,var(--ink) 7%,transparent);--faint:color-mix(in srgb,var(--mu) 72%,transparent);--on-ac:#fff;--mrad:16px}
-html[data-mtheme=papel][data-mmode=light]{--bg:#faf6ee;--sf:#fffdf7;--ink:#2b2620;--mu:#6f6152;--ln:#e7dcc6;--ac:#8c3a34;--acs:#f3e0d8;--hl:#f5dfae;--cd:#f6efe0;--gold:#8c3a34;--bd:rgba(90,64,32,.13);--chip:#f1e8d5;--on-ac:#fff8f2;--disp:Georgia,"Times New Roman",serif;color-scheme:light}
-html[data-mtheme=papel][data-mmode=dark]{--bg:#171310;--sf:#221c16;--ink:#f0e7d8;--mu:#b8a88f;--ln:#382e23;--ac:#d98a6a;--acs:#3d2718;--hl:#5c4020;--cd:#2a231b;--gold:#d98a6a;--bd:rgba(240,231,216,.1);--chip:#2e251c;--on-ac:#2a160d;--disp:Georgia,"Times New Roman",serif;color-scheme:dark}
+html[data-mtheme=papel][data-mmode=light]{--bg:#faf6ee;--sf:#fffdf7;--ink:#2b2620;--mu:#6f6152;--ln:#e7dcc6;--ac:#8a6214;--acs:#f3e5c8;--hl:#f5dfae;--cd:#f6efe0;--gold:#8a6214;--bd:rgba(90,64,32,.13);--chip:#f1e8d5;--on-ac:#fffaf0;--disp:Georgia,"Times New Roman",serif;color-scheme:light}
+html[data-mtheme=papel][data-mmode=dark]{--bg:#171310;--sf:#221c16;--ink:#f0e7d8;--mu:#b8a88f;--ln:#382e23;--ac:#d9a84e;--acs:#3a2d16;--hl:#5c4020;--cd:#2a231b;--gold:#d9a84e;--bd:rgba(240,231,216,.1);--chip:#2e251c;--on-ac:#211806;--disp:Georgia,"Times New Roman",serif;color-scheme:dark}
 html[data-mtheme=roxo][data-mmode=light]{--bg:#f4f1fa;--sf:#fcfaff;--ink:#2a2140;--mu:#5f5480;--ln:#ddd3f0;--ac:#6d4ac8;--acs:#e6dcfa;--hl:#e3d4ff;--cd:#f0eaf9;--gold:#6d4ac8;--bd:rgba(80,55,150,.13);--chip:#ece5f8;--on-ac:#fff;color-scheme:light}
 html[data-mtheme=roxo][data-mmode=dark]{--bg:#0c0a12;--sf:#17131f;--ink:#f1edfa;--mu:#a79cc0;--ln:#2a233d;--ac:#9d7bff;--acs:#2a1f4d;--hl:#3b2a6b;--cd:#1f1930;--gold:#9d7bff;--bd:rgba(241,237,250,.09);--chip:#221a38;--on-ac:#17102b;color-scheme:dark}
 html[data-mtheme=vidro][data-mmode=light]{--bg:#edf0f8;--sf:#ffffff;--ink:#1d2130;--mu:#565e7a;--ln:#d8deef;--ac:#4a4ac2;--acs:#e0e0f8;--hl:#d5dbff;--cd:#eef1fa;--gold:#4a4ac2;--bd:rgba(70,80,140,.14);--chip:#e6e9f7;--on-ac:#fff;color-scheme:light}
