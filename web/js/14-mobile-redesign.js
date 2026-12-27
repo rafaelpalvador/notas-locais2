@@ -70,7 +70,7 @@
   const labs={mesa:T('Mesa','Desk'),notas:T('Notas','Notes'),buscar:T('Buscar','Search'),
    biblioteca:T('Biblioteca','Library'),ajustes:T('Ajustes','Settings')};
   document.querySelectorAll('#tbr .navbtn').forEach(b=>{
-   const sp=b.querySelector('.mnavlab');if(sp)sp.textContent=labs[b.dataset.nav]||sp.textContent});
+   const sp=b.querySelector('.mnavlab'),lab=labs[b.dataset.nav];if(sp&&lab&&sp.textContent!==lab)sp.textContent=lab});
   const lt=$q('#mlib-t'),ls=$q('#mlib-sub'),lq=$q('#mlib-q');
   if(lt)lt.textContent=labs.biblioteca;
   if(ls)ls.textContent=T('Só pastas e tags','Folders and tags only');
@@ -249,18 +249,22 @@
  let curNav='mesa',navBeforeSettings='notas',lastList={t:'all'};
  function moveInd(){
   if(!tb||!ind)return;
-  const b=tb.querySelector('.navbtn.on')||navBtns()[0];if(!b)return;
-  if(innerWidth>760){ind.style.left='';ind.style.width='';
-   ind.style.top=b.offsetTop+'px';ind.style.height=b.offsetHeight+'px'}
-  else{ind.style.top='';ind.style.height='';
-   ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}
+  const b=tb.querySelector('.navbtn.on')||navBtns()[0];
+  if(!b||!b.offsetWidth||!b.offsetHeight)return;
+  /* só transform: animar left/width/top/height forçava layout a cada
+     quadro e a transição travava em Normal/Frost (backdrop repintando) */
+  ind.style.left='';ind.style.width='';ind.style.top='';ind.style.height='';
+  if(innerWidth>760)
+   ind.style.transform='translateY('+b.offsetTop+'px) scaleY('+(b.offsetHeight/48)+')';
+  else
+   ind.style.transform='translateX('+b.offsetLeft+'px) scaleX('+(b.offsetWidth/64)+')';
  }
  function reflect(name){
   curNav=name;
   navBtns().forEach(b=>{const on=b.dataset.nav===name;
    b.classList.toggle('on',on);
    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  localizeChrome();requestAnimationFrame(moveInd);setTimeout(moveInd,60);
+  localizeChrome();requestAnimationFrame(moveInd);
  }
  function closeSettings(){const m=$q('#stm');if(m)m.hidden=true;B.classList.remove('mset')}
  function clearScreens(){B.classList.remove('msrch','mlib','mhome')}
@@ -308,14 +312,19 @@
   activate(b.dataset.nav);
  },true);
  (function(){
-  let pid=null,startX=0,startY=0,moved=false,pressed=null;
+  let pid=null,startX=0,startY=0,moved=false,pressed=null,geom=null,nearCur=null;
   const nearest=(x,y)=>{let best=null,bd=1e9;
-   navBtns().forEach(b=>{const r=b.getBoundingClientRect();
-    const d=innerWidth>760?Math.abs(y-(r.top+r.height/2)):Math.abs(x-(r.left+r.width/2));
-    if(d<bd){bd=d;best=b}});return best};
+   (geom||[]).forEach(g=>{
+    const d=innerWidth>760?Math.abs(y-g.cy):Math.abs(x-g.cx);
+    if(d<bd){bd=d;best=g}});return best};
   tb.addEventListener('pointerdown',e=>{
    const b=e.target.closest('.navbtn');if(!b||e.button>0)return;
-   pid=e.pointerId;startX=e.clientX;startY=e.clientY;moved=false;pressed=b;
+   pid=e.pointerId;startX=e.clientX;startY=e.clientY;moved=false;pressed=b;nearCur=null;
+   const tr=tb.getBoundingClientRect();
+   geom=navBtns().map(x=>{const r=x.getBoundingClientRect();return{b:x,
+    cx:r.left+r.width/2,cy:r.top+r.height/2,left:x.offsetLeft,top:x.offsetTop,
+    w:x.offsetWidth,h:x.offsetHeight}});
+   geom.tr={left:tr.left,top:tr.top};
    try{tb.setPointerCapture(pid)}catch(_){}});
   tb.addEventListener('pointermove',e=>{
    if(pid!==e.pointerId)return;
@@ -328,21 +337,22 @@
    if(!moved||liquidLens)return;
    tb.classList.add('dragging');
    const near=nearest(e.clientX,e.clientY);if(!near)return;
-   navBtns().forEach(b=>b.classList.toggle('on',b===near));
-   const tr=tb.getBoundingClientRect(),last=navBtns()[navBtns().length-1];
-   if(innerWidth>760){const h=near.offsetHeight;
-    const maxTop=last.offsetTop+last.offsetHeight-h;
-    ind.style.height=h+'px';
-    ind.style.top=Math.max(near.offsetTop,Math.min(maxTop,e.clientY-tr.top-h/2))+'px'}
-   else{const w=near.offsetWidth;
-    const maxLeft=last.offsetLeft+last.offsetWidth-w;
-    ind.style.width=w+'px';
-    ind.style.left=Math.max(6,Math.min(maxLeft,e.clientX-tr.left-w/2))+'px'}
+   if(near!==nearCur){nearCur=near;
+    navBtns().forEach(b=>b.classList.toggle('on',b===near.b))}
+   const last=geom[geom.length-1];
+   if(innerWidth>760){const h=near.h;
+    const maxTop=last.top+last.h-h;
+    const top=Math.max(near.top,Math.min(maxTop,e.clientY-geom.tr.top-h/2));
+    ind.style.transform='translateY('+top+'px) scaleY('+(h/48)+')'}
+   else{const w=near.w;
+    const maxLeft=last.left+last.w-w;
+    const left=Math.max(6,Math.min(maxLeft,e.clientX-geom.tr.left-w/2));
+    ind.style.transform='translateX('+left+'px) scaleX('+(w/64)+') scaleY(1.08)'}
   });
   const end=e=>{
    if(pid!==e.pointerId)return;pid=null;tb.classList.remove('dragging');
    suppressClickUntil=Date.now()+350;
-   const target=moved?nearest(e.clientX,e.clientY):pressed;
+   const ng=moved?nearest(e.clientX,e.clientY):null;const target=ng?ng.b:pressed;
    moved=false;pressed=null;
    if(target)activate(target.dataset.nav);else reflect(curNav);
   };
@@ -352,7 +362,8 @@
    tb.classList.remove('dragging');reflect(curNav)});
  })();
  tb.addEventListener('contextmenu',e=>e.preventDefault());
- addEventListener('resize',moveInd);
+ addEventListener('resize',()=>{moveInd();
+  requestAnimationFrame(moveInd);setTimeout(moveInd,160)});
  addEventListener('orientationchange',()=>setTimeout(moveInd,120));
 
  /* gaveta antiga vira Biblioteca; topo da lista aponta para as telas novas */

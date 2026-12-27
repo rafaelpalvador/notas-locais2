@@ -40,8 +40,7 @@ html[data-mglassfb="1"][data-mmode=light][data-mglass=liquid]{--glass-bg:rgba(25
  html[data-mglass=liquid] body.mlay :is(#tbr,#mbb .mpill,#mtb .mr,#mtb .mpill,.sht .mdb,#hmm,#mlm,#mls,#mcreate .mdb){overflow:hidden}
  html[data-mglass=liquid] body.mlay #tbr::before{content:"";position:absolute;inset:0;border-radius:inherit;height:auto;background:linear-gradient(115deg,rgba(255,255,255,.28),rgba(255,255,255,0) 42%,rgba(255,255,255,.10) 78%,rgba(255,255,255,0));mix-blend-mode:screen;pointer-events:none;z-index:0}
  /* indicador estica ao mover, sem dominar a barra no Ink */
- body.mlay #tbr .nav-ind{transition:left .45s cubic-bezier(.32,.72,0,1),width .45s cubic-bezier(.32,.72,0,1),transform .45s cubic-bezier(.32,.72,0,1)}
- body.mlay #tbr.dragging .nav-ind{transform:scale(1.16,1.08)}
+ body.mlay #tbr .nav-ind{transition:transform .38s cubic-bezier(.32,.72,0,1)}
  html[data-mtheme=ink] body.mlay #tbr .nav-ind{background:rgba(242,240,234,.92);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
  html[data-mglass=frost] body.mlay #tbr .nav-ind,html[data-mglass=liquid] body.mlay #tbr .nav-ind{background:color-mix(in srgb,var(--acs) 72%,rgba(255,255,255,.35));border-color:transparent}
  html[data-mtheme=ink][data-mglass=frost] body.mlay #tbr .nav-ind,html[data-mtheme=ink][data-mglass=liquid] body.mlay #tbr .nav-ind{background:rgba(242,240,234,.88)}

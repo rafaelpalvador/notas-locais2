@@ -31,9 +31,9 @@
  body.dlay .navbrand b{display:block;font:700 23px var(--disp,var(--ui));letter-spacing:-.01em;color:var(--ink)}
  body.dlay .navbrand b span{color:var(--ac)}
  body.dlay .navbrand small{display:block;color:var(--mu);font-size:13px;margin-top:3px}
- body.dlay #tbr .nav-ind{position:absolute;left:16px;right:16px;top:0;height:48px;
+ body.dlay #tbr .nav-ind{position:absolute;left:16px;right:16px;top:0;height:48px;transform-origin:50% 0;will-change:transform;
   border-radius:999px;background:var(--ac);pointer-events:none;
-  transition:top .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1)}
+  transition:transform .38s cubic-bezier(.32,.72,0,1)}
  html[data-mtheme=ink] body.dlay #tbr .nav-ind{background:var(--ink)}
  body.dlay #tbr.dragging .nav-ind{transition:none}
  body.dlay #tbr .navbtn{position:relative;z-index:1;display:flex;align-items:center;

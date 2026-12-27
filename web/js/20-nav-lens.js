@@ -84,7 +84,7 @@
    fe.setAttribute('href',url);
    fe.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',url);
    const maps=[...svg.querySelectorAll('feDisplacementMap')];
-   return{setScale(v){
+   return{svg,setScale(v){
     const a=LENS.chromaticAberration;
     maps[0].setAttribute('scale',v.toFixed(1));
     maps[1].setAttribute('scale',(v*(1+a)).toFixed(1));
@@ -92,10 +92,21 @@
    }};
   }catch(e){return null}
  }
- let filterOK=false;
- try{filterOK=CSS.supports('filter','url(#navlens-disp-h)')}catch(e){filterOK=false}
- const dispH=filterOK?makeDisp('navlens-disp-h',false):null;
- const dispV=filterOK?makeDisp('navlens-disp-v',true):null;
+ /* filtros SDF só nascem no primeiro Liquid: em Normal/Frost não há
+    canvas, SVG nem clone a custar arranque ou transição */
+ let filterOK=false,dispH=null,dispV=null,filtersTried=false;
+ function ensureFilters(){
+  if(filtersTried){
+   if(dispH&&!dispH.svg.isConnected){
+    document.body.appendChild(dispH.svg);
+    if(dispV)document.body.appendChild(dispV.svg)}
+   return}
+  filtersTried=true;
+  try{filterOK=CSS.supports('filter','url(#navlens-disp-h)')}catch(e){filterOK=false}
+  if(filterOK){dispH=makeDisp('navlens-disp-h',false);
+   dispV=makeDisp('navlens-disp-v',true)}
+
+ }
 
  /* ---------- bolha e cópia única ---------- */
  const bub=document.createElement('div');
@@ -105,7 +116,14 @@
  const wrap=bub.querySelector('.navlens-wrap');
  const clone=bub.querySelector('.navlens-clone');
  const createBtn=tb.querySelector('#mcreate-btn');
- if(createBtn)tb.insertBefore(bub,createBtn);else tb.appendChild(bub);
+ function attachBubble(){
+  ensureFilters();
+  const labs=btns().map(b=>(b.querySelector('.mnavlab')||{}).textContent||'');
+  if(!cloneItems.length||cloneItems.some((el,i)=>
+   el.querySelector('.navlens-lab').textContent!==labs[i]))buildClone();
+  if(!bub.isConnected){
+   if(createBtn)tb.insertBefore(bub,createBtn);else tb.appendChild(bub)}
+ }
 
  let cloneItems=[],letterPos=[];
  function buildClone(){
@@ -120,8 +138,6 @@
   cloneItems=[...clone.querySelectorAll('.navlens-item')];
   letterPos=[];
  }
- buildClone();
-
  const S={
   x:null,vx:0,vel:0,tx:null,active:null,items:[],vert:null,
   drag:false,press:false,focusPress:false,inflate:0,lastVert:null,
@@ -180,18 +196,24 @@
    b.style.removeProperty('--navlens-my');
   });
  }
+ let lensWasOn=false;
  function syncMode(){
   const on=liquid()&&S.ready;
+  if(on===lensWasOn&&(!on||bub.isConnected))return on;
+  lensWasOn=on;
   B.classList.toggle('navlens-on',on);
-  if(!on){
+  if(on)attachBubble();
+  else{
    clearMasks();
    wrap.style.filter='none';
    if(dispH)dispH.setScale(0);
    if(dispV)dispV.setScale(0);
-   S.inflate=0;S.vel=0;S.vx=0;S.focusPress=false;
+   S.inflate=0;S.vel=0;S.vx=0;S.focusPress=false;S.drag=false;S.press=false;
    tb.classList.remove('navlens-focus');
-   if(window.__moveNavInd){window.__moveNavInd();
-    requestAnimationFrame(window.__moveNavInd)}
+   bub.remove();
+   if(dispH)dispH.svg.remove();
+   if(dispV)dispV.svg.remove();
+   if(window.__moveNavInd)requestAnimationFrame(window.__moveNavInd);
   }
   return on;
  }
@@ -358,6 +380,7 @@
   }else kick();
  }
  function refresh(snap){
+  if(!liquid()){syncMode();return}
   const wasLiquid=B.classList.contains('navlens-on');
   measure();
   if(S.lastVert!==null&&S.lastVert!==S.vert)snap=true;
@@ -379,6 +402,7 @@
 
  /* destino ativo muda por toque, arrastar, teclado ou código */
  new MutationObserver(()=>{
+  if(!liquid())return;
   const id=activeId();
   if(id&&id!==S.active&&!S.drag)target(id);
   else if(id)S.active=id;
@@ -502,7 +526,7 @@
   clearTimeout(miniTimer);miniTimer=null;
   if(B.classList.contains('nav-mini')){
    B.classList.remove('nav-mini');
-   setTimeout(()=>refresh(false),470);
+   setTimeout(()=>{if(liquid())refresh(false);else if(window.__moveNavInd)window.__moveNavInd()},400);
   }
  };
  const barVisible=()=>B.classList.contains('mlay')
@@ -510,7 +534,13 @@
   &&(!B.dataset.v||B.dataset.v!=='n'
    ||B.classList.contains('mhome')||B.classList.contains('msrch')
    ||B.classList.contains('mlib')||B.classList.contains('mset'));
+ let scrollTick=false,scrollPending=null;
  document.addEventListener('scroll',e=>{
+  scrollPending=e;
+  if(scrollTick)return;scrollTick=true;
+  requestAnimationFrame(()=>{scrollTick=false;onBarScroll(scrollPending)});
+ },{passive:true,capture:true});
+ function onBarScroll(e){
   if(reduced()||!barVisible())return;
   const el=e.target;
   if(!(el instanceof Element))return;
@@ -531,7 +561,7 @@
   }else if(!B.classList.contains('nav-mini')&&y>90&&y-st.anchor>24){
    B.classList.add('nav-mini');
    st.anchor=y;
-   setTimeout(()=>refresh(false),470);
+   setTimeout(()=>{if(liquid())refresh(false);else if(window.__moveNavInd)window.__moveNavInd()},400);
   }else if(B.classList.contains('nav-mini')&&st.anchor-y>18){
    expandBar();st.anchor=y;
   }
@@ -543,7 +573,7 @@
     if(cur)cur.anchor=cur.last;
    }
   },900);
- },{passive:true,capture:true});
+ }
  /* trocar de tela expande e zera as âncoras, para não ficar mini presa */
  new MutationObserver(()=>{
   const id=activeId();
@@ -558,6 +588,7 @@
     rotação e largura desktop/mobile ---------- */
  let refreshT=null;
  const queueRefresh=(snap,rebuild)=>{
+  if(!liquid())return;
   clearTimeout(refreshT);
   refreshT=setTimeout(()=>{
    if(rebuild)buildClone();
@@ -582,9 +613,9 @@
   ro.observe(tb);btns().forEach(b=>ro.observe(b));
   if(createBtn)ro.observe(createBtn);
  }
- addEventListener('resize',()=>{expandBar();queueRefresh(false,false)});
+ addEventListener('resize',()=>{expandBar();if(liquid())queueRefresh(false,false);else if(window.__moveNavInd)window.__moveNavInd()});
  addEventListener('orientationchange',
-  ()=>setTimeout(()=>{expandBar();queueRefresh(true,false)},120));
+  ()=>setTimeout(()=>{expandBar();if(liquid())queueRefresh(true,false);else if(window.__moveNavInd)window.__moveNavInd()},120));
  try{
   const mq=matchMedia('(prefers-reduced-motion: reduce)');
   const onMq=()=>{expandBar();refresh(true)};
@@ -601,12 +632,13 @@
    if(liquid())measureLetters();
    target(activeId(),true);S.lastVert=S.vert;
    if(S.x===null||!S.items.length)throw new Error('sem geometria');
-   paint();
-   setTimeout(()=>refresh(false),120);
-   setTimeout(()=>refresh(false),600);
+   if(liquid())paint();
+   if(liquid()){setTimeout(()=>refresh(false),120);setTimeout(()=>refresh(false),600)}
   }catch(e){
    S.ready=false;B.classList.remove('navlens-on');
-   bub.remove();clearMasks();
+   bub.remove();
+   if(dispH)dispH.svg.remove();
+   if(dispV)dispV.svg.remove();clearMasks();
   }
  });
  window.__navLens={refresh:()=>refresh(false),state:S,LENS};

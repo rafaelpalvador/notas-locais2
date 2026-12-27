@@ -102,16 +102,14 @@ body.dlay .navlens-bubble{border-radius:17px}
 /* ---------- mobile ---------- */
 @media(max-width:760px){
  /* transição da barra flutuante iOS: encolhe rolando, volta parando */
- body.mlay #tbr{transition:height .45s cubic-bezier(.25,.9,.25,1)}
- body.mlay #tbr #mcreate-btn{
-  transition:width .45s cubic-bezier(.25,.9,.25,1),
-   height .45s cubic-bezier(.25,.9,.25,1)}
- body.mlay #tbr .mnavlab{
-  transition:opacity .3s,transform .3s,height .3s}
+ body.mlay #tbr{transition:height .38s cubic-bezier(.25,.9,.25,1)}
+ body.mlay #tbr #mcreate-btn{transition:transform .38s cubic-bezier(.25,.9,.25,1)}
+ body.mlay #tbr .mnavlab{transition:opacity .25s,transform .25s}
  body.mlay.nav-mini #tbr{height:54px!important;max-height:54px!important}
- html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{width:48px!important;height:48px!important}
- body.mlay.nav-mini #tbr .mnavlab{
-  opacity:0;transform:translateY(3px);height:0;overflow:hidden}
+ html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{transform:scale(.83)}
+ html[data-mglass=normal] body.mlay.nav-mini #tbr #mcreate-btn,
+ html[data-mglass=frost] body.mlay.nav-mini #tbr #mcreate-btn{transform:scale(.92)}
+ body.mlay.nav-mini #tbr .mnavlab{opacity:0;transform:translateY(3px)}
  body.mlay.nav-mini .navlens-item .navlens-lab{opacity:0}
 
  /* Liquid: barra de 68px, criar de 58px fora da lente, destinos com
@@ -149,7 +147,7 @@ body.dlay .navlens-bubble{border-radius:17px}
   background:#9a6d18;color:#fffaf0;
   box-shadow:0 14px 34px rgba(154,109,24,.25)}
  body.mlay.nav-mini #tbr{height:54px!important;max-height:54px!important}
- html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{width:48px!important;height:48px!important}
+ html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{transform:scale(.86)}
 
  .navlens-clone{flex-direction:row;gap:3px}
  .navlens-item{flex-direction:column;gap:3px;padding:4px 1px;
@@ -161,7 +159,7 @@ body.dlay .navlens-bubble{border-radius:17px}
  html[data-mglass=liquid] body.mlay #tbr #mcreate-btn{
   width:58px;height:58px!important}
  body.mlay.nav-mini #tbr{height:54px!important;max-height:54px!important}
- html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{width:48px!important;height:48px!important}
+ html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{transform:scale(.86)}
 }
 @media(max-width:340px){
  .navlens-item{font-size:9.5px}
