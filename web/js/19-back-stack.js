@@ -126,6 +126,11 @@
    if(mq&&mq.value){mq.value='';
     if(window.__renderSearch)window.__renderSearch();return true}
   }
+  if(B.classList.contains('mhome')){
+   const dq=$q('#mhome-search');
+   if(dq&&dq.value){dq.value='';
+    dq.dispatchEvent(new Event('input',{bubbles:true}));return true}
+  }
   if(B.classList.contains('mlib')){
    const lq=$q('#mlib-q');
    if(lq&&lq.value){lq.value='';

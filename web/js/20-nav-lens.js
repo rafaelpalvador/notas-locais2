@@ -16,7 +16,7 @@
  if(!tb)return;
  const B=document.body,R=document.documentElement;
  const btns=()=>[...tb.querySelectorAll(':scope > .navbtn')];
- if(btns().length!==5)return;
+ if(btns().length!==4)return;
  const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
  const liquid=()=>R.dataset.mglass==='liquid';
  const lerp=(a,b,t)=>a+(b-a)*t;
@@ -147,7 +147,7 @@
   destX:0,destY:0,destW:0,destH:0,barW:0,barH:0
  };
  const activeId=()=>{
-  const b=tb.querySelector(':scope > .navbtn.on')||btns()[0];
+  const b=tb.querySelector(':scope > .navbtn.on');
   return b?b.dataset.nav:null;
  };
  function measure(){
@@ -369,8 +369,16 @@
  }
  function target(id,snap){
   measure();
-  const it=S.items.find(i=>i.id===id)||S.items[0];
-  if(!it)return;
+  const it=S.items.find(i=>i.id===id);
+  if(!it){
+   /* tela Buscar antiga, sem destino: lente some em vez de
+      destacar Desk por engano; volta ao trocar de destino. */
+   S.active=null;S.tx=null;S.drag=false;S.press=false;S.focusPress=false;
+   S.inflate=0;S.vel=0;S.vx=0;clearMasks();bub.remove();
+   if(window.__moveNavInd)window.__moveNavInd();
+   return;
+  }
+  if(liquid()&&!bub.isConnected)attachBubble();
   S.active=it.id;
   S.tx=S.vert?it.cy:it.cx;
   if(!liquid()){S.x=S.tx;syncMode();return}
@@ -395,8 +403,9 @@
    target(activeId(),snap);
    paint();
   }else{
-   const it=S.items.find(i=>i.id===activeId())||S.items[0];
+   const it=S.items.find(i=>i.id===activeId());
    if(it){S.active=it.id;S.tx=S.vert?it.cy:it.cx;S.x=S.tx}
+   else{S.active=null;S.tx=null}
   }
  }
 
@@ -404,7 +413,7 @@
  new MutationObserver(()=>{
   if(!liquid())return;
   const id=activeId();
-  if(id&&id!==S.active&&!S.drag)target(id);
+  if(id!==S.active&&!S.drag)target(id);
   else if(id)S.active=id;
  }).observe(tb,{attributes:true,subtree:true,attributeFilter:['class']});
 
@@ -631,7 +640,7 @@
    syncMode();
    if(liquid())measureLetters();
    target(activeId(),true);S.lastVert=S.vert;
-   if(S.x===null||!S.items.length)throw new Error('sem geometria');
+   if((activeId()&&S.x===null)||!S.items.length)throw new Error('sem geometria');
    if(liquid())paint();
    if(liquid()){setTimeout(()=>refresh(false),120);setTimeout(()=>refresh(false),600)}
   }catch(e){

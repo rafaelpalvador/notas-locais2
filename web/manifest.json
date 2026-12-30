@@ -15,7 +15,8 @@
   "web/styles/11-pin-mesa.css",
   "web/styles/12-editor-header.css",
   "web/styles/13-option-a-reading.css",
-  "web/styles/14-nav-lens.css"
+  "web/styles/14-nav-lens.css",
+  "web/styles/15-desk-search.css"
  ],
  "scripts": [
   "web/js/00-bus.js",

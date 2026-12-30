@@ -2989,6 +2989,90 @@ html[data-mglass] body.dlay #tbr .nav-ind{
 
 body.dlay .navbrand b{letter-spacing:.015em}
 body.dlay .navbrand b span{display:inline-block;margin-right:.42em}
+
+/* >>> web/styles/15-desk-search.css */
+/* Opção A aprovada em 30/12/2026: Search fora da barra flutuante.
+   Campo no topo da Mesa, resultados inline, mesma linguagem dos
+   cartões da Mesa e cores dos temas, sem vermelho. Desktop usa a
+   mesma Mesa larga, então o campo acompanha a coluna de conteúdo. */
+.mhome-search{
+ display:flex;align-items:center;gap:10px;height:52px;margin:16px 0 8px;
+ padding:0 8px 0 16px;border-radius:18px;background:var(--sf);
+ border:1px solid var(--bd);color:var(--ink);
+ box-shadow:0 10px 28px rgba(0,0,0,.08);
+}
+.mhome-search:focus-within{
+ border-color:color-mix(in srgb,var(--ac) 55%,transparent);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent),
+  0 10px 28px rgba(0,0,0,.08);
+}
+.mhome-search svg{
+ width:19px;height:19px;flex:none;fill:none;stroke:var(--mu);
+ stroke-width:2.1;stroke-linecap:round;
+}
+.mhome-search input{
+ flex:1;min-width:0;border:0;outline:0;background:transparent;
+ color:var(--ink);font:500 16px inherit;
+}
+.mhome-search input::placeholder{color:var(--mu);opacity:.72}
+.mhome-search button{
+ flex:none;width:38px;height:38px;border:0;border-radius:50%;
+ background:var(--chip);color:var(--mu);font-size:23px;line-height:1;
+ cursor:pointer;
+}
+.mhome-search-results{margin:0 0 8px}
+.mhome-search-results:empty{display:none}
+.mhome-search-count{
+ margin:10px 4px 6px;color:var(--mu);font-size:12px;font-weight:750;
+ letter-spacing:.08em;text-transform:uppercase;
+}
+.mhome-search-empty{
+ padding:16px 4px 20px;color:var(--mu);font-size:14.5px;line-height:1.5;
+}
+.mhome-search-result{
+ display:block;width:100%;text-align:left;border:1px solid var(--bd);
+ border-radius:17px;padding:14px 16px;margin-top:8px;background:var(--sf);
+ color:var(--ink);font:inherit;cursor:pointer;
+ box-shadow:0 8px 24px rgba(0,0,0,.06);
+}
+.mhome-search-result b{
+ display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis;
+}
+.mhome-search-result span{
+ display:block;margin-top:4px;color:var(--mu);font-size:13.5px;
+ line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;
+ -webkit-box-orient:vertical;overflow:hidden;
+}
+.mhome-search-result small{
+ display:block;margin-top:7px;color:var(--ac);font-size:12px;
+ font-weight:700;letter-spacing:.02em;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis;
+}
+.mhome-search-result mark{
+ background:var(--acs);color:var(--ac);border-radius:4px;padding:0 2px;
+}
+html[data-mtheme=ink][data-mmode=dark] .mhome-search,
+html[data-mtheme=ink][data-mmode=dark] .mhome-search-result{
+ background:#141414;border-color:rgba(255,255,255,.08);
+}
+html[data-mtheme=ink][data-mmode=dark] .mhome-search-result small,
+html[data-mtheme=ink][data-mmode=dark] .mhome-search-result mark{
+ color:#e8b34b;
+}
+html[data-mtheme=ink][data-mmode=dark] .mhome-search-result mark{
+ background:#3a2d12;
+}
+html[data-mtheme=papel][data-mmode=light] .mhome-search,
+html[data-mtheme=papel][data-mmode=light] .mhome-search-result{
+ background:#fffdf8;border-color:rgba(74,68,56,.10);
+ box-shadow:0 10px 28px rgba(90,69,20,.08);
+}
+@media(min-width:761px){
+ body.dlay .mhome-search{height:54px;margin-top:18px}
+ body.dlay .mhome-search-result{padding:16px 18px}
+}
+.mhome-search input::-webkit-search-cancel-button{display:none}
 </style>
 </head>
 <body data-m="view" data-v="n">
@@ -3005,7 +3089,7 @@ body.dlay .navbrand b span{display:inline-block;margin-right:.42em}
  <button id="qn" class="qn">Nota rápida de hoje</button>
  <div class="it" id="trk" style="margin-top:8px"><span>Lixeira</span><small id="trc"></small></div>
 </aside>
-<button id="lvm" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav id="tbr" aria-label="Navegação principal"><div class="navbrand"><b><span>§</span> marginália</b><small id="navbrand-sub"></small></div><span class="nav-ind" id="nav-ind"></span><button class="navbtn" data-nav="mesa"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg><span class="mnavlab">Mesa</span></button><button class="navbtn on" data-nav="notas"><svg viewBox="0 0 24 24"><path d="M6 3.5h9L19 7v13.5H6Z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span class="mnavlab">Notas</span></button><button class="navbtn" data-nav="buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="mnavlab">Buscar</span></button><button class="navbtn" data-nav="biblioteca"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="mnavlab">Biblioteca</span></button><button class="navbtn" data-nav="ajustes"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg><span class="mnavlab">Ajustes</span></button><button id="mcreate-btn" aria-label="Nova nota. Segurar para mais opções" title="Toque: nova nota · Segurar: mais opções"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav><button id="fab" aria-label="Nova nota" hidden>+</button>
+<button id="lvm" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav id="tbr" aria-label="Navegação principal"><div class="navbrand"><b><span>§</span> marginália</b><small id="navbrand-sub"></small></div><span class="nav-ind" id="nav-ind"></span><button class="navbtn" data-nav="mesa"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg><span class="mnavlab">Mesa</span></button><button class="navbtn on" data-nav="notas"><svg viewBox="0 0 24 24"><path d="M6 3.5h9L19 7v13.5H6Z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span class="mnavlab">Notas</span></button><button class="navbtn" data-nav="biblioteca"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="mnavlab">Biblioteca</span></button><button class="navbtn" data-nav="ajustes"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg><span class="mnavlab">Ajustes</span></button><button id="mcreate-btn" aria-label="Nova nota. Segurar para mais opções" title="Toque: nova nota · Segurar: mais opções"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav><button id="fab" aria-label="Nova nota" hidden>+</button>
 <section id="mhome" aria-label="Mesa"></section>
 <section id="msrch" aria-label="Buscar"><h1>Buscar</h1><p class="msub">Em títulos, texto, tags e pastas</p><label class="mfield"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mq" type="search" placeholder="Buscar nas suas notas" autocomplete="off"></label><div class="mchips" id="mqchips"></div><div class="mres" id="mres"></div></section>
 <section id="mlib" aria-label="Biblioteca"><h1 id="mlib-t">Biblioteca</h1><p class="msub" id="mlib-sub">Pastas, tags e coleções num lugar só</p><label class="mfield"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mlib-q" type="search" placeholder="Buscar pastas e tags" autocomplete="off"></label><div class="mlib-scroll" id="mlib-body"></div></section>
@@ -8699,7 +8783,9 @@ boot();
 
 /* >>> web/js/14-mobile-redesign.js */
 /* Navegação e telas partilhadas mobile/desktop (paridade aprovada):
-   Mesa, Notas, Buscar, Biblioteca e Ajustes são os mesmos nos dois;
+   Mesa, Notas, Biblioteca e Ajustes são os mesmos nos dois. Buscar
+   saiu da barra na opção A: campo no topo da Mesa, tela antiga só
+   por atalho, lupa da lista e Favoritas da Biblioteca;
    no telemóvel em barra inferior, no desktop em coluna larga. Criar com
    toque/toque longo, temas em 5 famílias x claro/escuro e vidro em 3 modos.
    Persistência: campos mtheme/mmode/mglass dentro de UI (ln:ui), junto
@@ -8949,7 +9035,10 @@ boot();
  let curNav='mesa',navBeforeSettings='notas',lastList={t:'all'};
  function moveInd(){
   if(!tb||!ind)return;
-  const b=tb.querySelector('.navbtn.on')||navBtns()[0];
+  const b=tb.querySelector('.navbtn.on');
+  /* Buscar antiga é tela sem destino na barra: nenhum segmento
+     fica destacado nem o indicador pousa no primeiro destino. */
+  ind.style.opacity=b?'1':'0';
   if(!b||!b.offsetWidth||!b.offsetHeight)return;
   /* Barra Apple: o indicador preenche o segmento em baixo-relevo.
      Largura e altura são medidas uma vez por troca; o movimento
@@ -9782,6 +9871,32 @@ boot();
     time:okTime(m[2])?m[2].padStart(5,'0'):'',end:okTime(m[3])?m[3].padStart(5,'0'):'',
     txt:(typeof plain==='function'?plain(m[4]):m[4]).replace(/🔔\s*$/,'').trim()})})});
   return out};
+ let deskSearchQuery='',deskSearchTimer=null;
+ function deskSearchHTML(){
+  const q=deskSearchQuery.trim();
+  if(!q)return '';
+  let ns=[];
+  try{ns=runQ(q).filter(n=>!n.trash)}catch(e){ns=[]}
+  const head='<div class="mhome-search-count" role="status">'
+   +ns.length+(en()?(ns.length===1?' result':' results')
+    :(ns.length===1?' resultado':' resultados'))+'</div>';
+  if(!ns.length)return head+'<div class="mhome-search-empty">'
+   +T('Nada por aqui com esse termo. Tente título, pasta, #tag ou uma palavra do texto.',
+      'Nothing here for that term. Try a title, folder, #tag or a word from the text.')
+   +'</div>';
+  return head+ns.slice(0,12).map(n=>{
+   const tags=(typeof tagsOf==='function'?tagsOf(n):[]).slice(0,3);
+   const meta=[n.folder||T('Sem pasta','No folder'),
+    ...tags.map(t=>'#'+t)].join(' · ');
+   return '<button type="button" class="mhome-search-result" data-mmesa-open="'
+    +esc(n.id)+'"><b>'+hl(n.title||T('Sem título','Untitled'),q)+'</b>'
+    +'<span>'+hl(snip(n,q),q)+'</span><small>'+esc(meta)+'</small></button>';
+  }).join('');
+ }
+ function paintDeskSearch(){
+  const box=$q('#mhome-search-results');
+  if(box)box.innerHTML=deskSearchHTML();
+ }
  function mesaHTML(){
   /* hoje/amanhã locais (iso() de 02): toISOString é UTC e depois da
      meia-noite local no verão a Mesa ainda mostrava o dia anterior */
@@ -9832,6 +9947,14 @@ boot();
   let h='<div class="mhome-in"><p class="mhome-date">'+esc(dateStr)+'</p>'
    +'<h1 class="mhome-h">'+greet+'</h1>'
    +(UI.mtheme==='ink'?'<p class="ink-hand">§ '+T('a margem é sua','the margin is yours')+'</p>':'')
+   +'<label class="mhome-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+   +'<input id="mhome-search" type="search" value="'+esc(deskSearchQuery)+'" placeholder="'
+   +T('Buscar notas, pastas e tags','Search notes, folders and tags')
+   +'" aria-label="'+T('Buscar','Search')+'" autocomplete="off">'
+   +(deskSearchQuery?'<button type="button" data-mhome-search-clear aria-label="'
+     +T('Limpar busca','Clear search')+'">×</button>':'')
+   +'</label><div id="mhome-search-results" class="mhome-search-results">'
+   +deskSearchHTML()+'</div>'
    +'<div class="mhome-quick"><input id="mhome-q" type="text" placeholder="'
    +T('Captura rápida…','Quick capture…')+'" aria-label="'+T('Captura rápida','Quick capture')+'">'
    +'<button data-mhome-add aria-label="'+T('Guardar captura','Save capture')+'">+</button></div>'
@@ -9896,10 +10019,13 @@ boot();
   if(!force&&mesaSig===html&&home.innerHTML)return;
   /* re-render por sincronização/ferramentas não pode apagar a captura
      rápida a meio nem roubar o foco de quem está a escrever */
-  const q0=$q('#mhome-q'),keep=q0&&document.activeElement===q0?q0.value:null;
+  const activeId=document.activeElement&&document.activeElement.id;
+  const q0=activeId==='mhome-q'||activeId==='mhome-search'
+   ?document.activeElement:null;
+  const keep=q0?q0.value:null;
   const sel=keep!=null?[q0.selectionStart,q0.selectionEnd]:null;
   mesaSig=html;home.innerHTML=html;
-  if(keep!=null){const q1=$q('#mhome-q');
+  if(keep!=null){const q1=$q('#'+activeId);
    if(q1){q1.value=keep;q1.focus();
     try{q1.setSelectionRange(sel[0],sel[1])}catch(_){}}}
   if(window.taskBellPaint)window.taskBellPaint();
@@ -10013,7 +10139,46 @@ boot();
   },true);
  })();
 
+ document.addEventListener('input',e=>{
+  if(!e.target||e.target.id!=='mhome-search')return;
+  deskSearchQuery=e.target.value;
+  clearTimeout(deskSearchTimer);
+  deskSearchTimer=setTimeout(()=>{
+   paintDeskSearch();
+   const field=e.target.closest('.mhome-search');
+   if(field&&deskSearchQuery&&!field.querySelector('[data-mhome-search-clear]')){
+    field.insertAdjacentHTML('beforeend',
+     '<button type="button" data-mhome-search-clear aria-label="'
+     +T('Limpar busca','Clear search')+'">×</button>');
+   }else if(field&&!deskSearchQuery){
+    const clear=field.querySelector('[data-mhome-search-clear]');
+    if(clear)clear.remove();
+   }
+  },80);
+ });
+ document.addEventListener('keydown',e=>{
+  if(!e.target||e.target.id!=='mhome-search')return;
+  if(e.key==='Enter'){
+   e.preventDefault();saveRecent(deskSearchQuery);paintDeskSearch();
+   const first=$q('#mhome-search-results .mhome-search-result');
+   if(first)first.click();
+  }else if(e.key==='Escape'&&deskSearchQuery){
+   e.preventDefault();deskSearchQuery='';e.target.value='';paintDeskSearch();
+   const clear=e.target.closest('.mhome-search')
+    &&e.target.closest('.mhome-search').querySelector('[data-mhome-search-clear]');
+   if(clear)clear.remove();
+  }
+ });
  document.addEventListener('click',e=>{
+  const clear=e.target.closest&&e.target.closest('[data-mhome-search-clear]');
+  if(clear){
+   e.preventDefault();deskSearchQuery='';
+   const input=$q('#mhome-search');
+   if(input){input.value='';input.focus()}
+   clear.remove();paintDeskSearch();return;
+  }
+  const result=e.target.closest&&e.target.closest('.mhome-search-result');
+  if(result)saveRecent(deskSearchQuery);
   const b=e.target.closest&&e.target.closest('[data-mhome-add]');if(!b)return;
   const inp=$q('#mhome-q');const txt=inp&&inp.value.trim();if(!txt)return;
   const n=mk(txt.split('\n')[0].slice(0,80),'',txt);S.notes.unshift(n);save();
@@ -11375,6 +11540,11 @@ try{
    if(mq&&mq.value){mq.value='';
     if(window.__renderSearch)window.__renderSearch();return true}
   }
+  if(B.classList.contains('mhome')){
+   const dq=$q('#mhome-search');
+   if(dq&&dq.value){dq.value='';
+    dq.dispatchEvent(new Event('input',{bubbles:true}));return true}
+  }
   if(B.classList.contains('mlib')){
    const lq=$q('#mlib-q');
    if(lq&&lq.value){lq.value='';
@@ -11484,7 +11654,7 @@ try{
  if(!tb)return;
  const B=document.body,R=document.documentElement;
  const btns=()=>[...tb.querySelectorAll(':scope > .navbtn')];
- if(btns().length!==5)return;
+ if(btns().length!==4)return;
  const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
  const liquid=()=>R.dataset.mglass==='liquid';
  const lerp=(a,b,t)=>a+(b-a)*t;
@@ -11615,7 +11785,7 @@ try{
   destX:0,destY:0,destW:0,destH:0,barW:0,barH:0
  };
  const activeId=()=>{
-  const b=tb.querySelector(':scope > .navbtn.on')||btns()[0];
+  const b=tb.querySelector(':scope > .navbtn.on');
   return b?b.dataset.nav:null;
  };
  function measure(){
@@ -11837,8 +12007,16 @@ try{
  }
  function target(id,snap){
   measure();
-  const it=S.items.find(i=>i.id===id)||S.items[0];
-  if(!it)return;
+  const it=S.items.find(i=>i.id===id);
+  if(!it){
+   /* tela Buscar antiga, sem destino: lente some em vez de
+      destacar Desk por engano; volta ao trocar de destino. */
+   S.active=null;S.tx=null;S.drag=false;S.press=false;S.focusPress=false;
+   S.inflate=0;S.vel=0;S.vx=0;clearMasks();bub.remove();
+   if(window.__moveNavInd)window.__moveNavInd();
+   return;
+  }
+  if(liquid()&&!bub.isConnected)attachBubble();
   S.active=it.id;
   S.tx=S.vert?it.cy:it.cx;
   if(!liquid()){S.x=S.tx;syncMode();return}
@@ -11863,8 +12041,9 @@ try{
    target(activeId(),snap);
    paint();
   }else{
-   const it=S.items.find(i=>i.id===activeId())||S.items[0];
+   const it=S.items.find(i=>i.id===activeId());
    if(it){S.active=it.id;S.tx=S.vert?it.cy:it.cx;S.x=S.tx}
+   else{S.active=null;S.tx=null}
   }
  }
 
@@ -11872,7 +12051,7 @@ try{
  new MutationObserver(()=>{
   if(!liquid())return;
   const id=activeId();
-  if(id&&id!==S.active&&!S.drag)target(id);
+  if(id!==S.active&&!S.drag)target(id);
   else if(id)S.active=id;
  }).observe(tb,{attributes:true,subtree:true,attributeFilter:['class']});
 
@@ -12099,7 +12278,7 @@ try{
    syncMode();
    if(liquid())measureLetters();
    target(activeId(),true);S.lastVert=S.vert;
-   if(S.x===null||!S.items.length)throw new Error('sem geometria');
+   if((activeId()&&S.x===null)||!S.items.length)throw new Error('sem geometria');
    if(liquid())paint();
    if(liquid()){setTimeout(()=>refresh(false),120);setTimeout(()=>refresh(false),600)}
   }catch(e){

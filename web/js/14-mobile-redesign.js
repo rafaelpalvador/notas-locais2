@@ -1,5 +1,7 @@
 /* Navegação e telas partilhadas mobile/desktop (paridade aprovada):
-   Mesa, Notas, Buscar, Biblioteca e Ajustes são os mesmos nos dois;
+   Mesa, Notas, Biblioteca e Ajustes são os mesmos nos dois. Buscar
+   saiu da barra na opção A: campo no topo da Mesa, tela antiga só
+   por atalho, lupa da lista e Favoritas da Biblioteca;
    no telemóvel em barra inferior, no desktop em coluna larga. Criar com
    toque/toque longo, temas em 5 famílias x claro/escuro e vidro em 3 modos.
    Persistência: campos mtheme/mmode/mglass dentro de UI (ln:ui), junto
@@ -249,7 +251,10 @@
  let curNav='mesa',navBeforeSettings='notas',lastList={t:'all'};
  function moveInd(){
   if(!tb||!ind)return;
-  const b=tb.querySelector('.navbtn.on')||navBtns()[0];
+  const b=tb.querySelector('.navbtn.on');
+  /* Buscar antiga é tela sem destino na barra: nenhum segmento
+     fica destacado nem o indicador pousa no primeiro destino. */
+  ind.style.opacity=b?'1':'0';
   if(!b||!b.offsetWidth||!b.offsetHeight)return;
   /* Barra Apple: o indicador preenche o segmento em baixo-relevo.
      Largura e altura são medidas uma vez por troca; o movimento
@@ -1082,6 +1087,32 @@
     time:okTime(m[2])?m[2].padStart(5,'0'):'',end:okTime(m[3])?m[3].padStart(5,'0'):'',
     txt:(typeof plain==='function'?plain(m[4]):m[4]).replace(/🔔\s*$/,'').trim()})})});
   return out};
+ let deskSearchQuery='',deskSearchTimer=null;
+ function deskSearchHTML(){
+  const q=deskSearchQuery.trim();
+  if(!q)return '';
+  let ns=[];
+  try{ns=runQ(q).filter(n=>!n.trash)}catch(e){ns=[]}
+  const head='<div class="mhome-search-count" role="status">'
+   +ns.length+(en()?(ns.length===1?' result':' results')
+    :(ns.length===1?' resultado':' resultados'))+'</div>';
+  if(!ns.length)return head+'<div class="mhome-search-empty">'
+   +T('Nada por aqui com esse termo. Tente título, pasta, #tag ou uma palavra do texto.',
+      'Nothing here for that term. Try a title, folder, #tag or a word from the text.')
+   +'</div>';
+  return head+ns.slice(0,12).map(n=>{
+   const tags=(typeof tagsOf==='function'?tagsOf(n):[]).slice(0,3);
+   const meta=[n.folder||T('Sem pasta','No folder'),
+    ...tags.map(t=>'#'+t)].join(' · ');
+   return '<button type="button" class="mhome-search-result" data-mmesa-open="'
+    +esc(n.id)+'"><b>'+hl(n.title||T('Sem título','Untitled'),q)+'</b>'
+    +'<span>'+hl(snip(n,q),q)+'</span><small>'+esc(meta)+'</small></button>';
+  }).join('');
+ }
+ function paintDeskSearch(){
+  const box=$q('#mhome-search-results');
+  if(box)box.innerHTML=deskSearchHTML();
+ }
  function mesaHTML(){
   /* hoje/amanhã locais (iso() de 02): toISOString é UTC e depois da
      meia-noite local no verão a Mesa ainda mostrava o dia anterior */
@@ -1132,6 +1163,14 @@
   let h='<div class="mhome-in"><p class="mhome-date">'+esc(dateStr)+'</p>'
    +'<h1 class="mhome-h">'+greet+'</h1>'
    +(UI.mtheme==='ink'?'<p class="ink-hand">§ '+T('a margem é sua','the margin is yours')+'</p>':'')
+   +'<label class="mhome-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+   +'<input id="mhome-search" type="search" value="'+esc(deskSearchQuery)+'" placeholder="'
+   +T('Buscar notas, pastas e tags','Search notes, folders and tags')
+   +'" aria-label="'+T('Buscar','Search')+'" autocomplete="off">'
+   +(deskSearchQuery?'<button type="button" data-mhome-search-clear aria-label="'
+     +T('Limpar busca','Clear search')+'">×</button>':'')
+   +'</label><div id="mhome-search-results" class="mhome-search-results">'
+   +deskSearchHTML()+'</div>'
    +'<div class="mhome-quick"><input id="mhome-q" type="text" placeholder="'
    +T('Captura rápida…','Quick capture…')+'" aria-label="'+T('Captura rápida','Quick capture')+'">'
    +'<button data-mhome-add aria-label="'+T('Guardar captura','Save capture')+'">+</button></div>'
@@ -1196,10 +1235,13 @@
   if(!force&&mesaSig===html&&home.innerHTML)return;
   /* re-render por sincronização/ferramentas não pode apagar a captura
      rápida a meio nem roubar o foco de quem está a escrever */
-  const q0=$q('#mhome-q'),keep=q0&&document.activeElement===q0?q0.value:null;
+  const activeId=document.activeElement&&document.activeElement.id;
+  const q0=activeId==='mhome-q'||activeId==='mhome-search'
+   ?document.activeElement:null;
+  const keep=q0?q0.value:null;
   const sel=keep!=null?[q0.selectionStart,q0.selectionEnd]:null;
   mesaSig=html;home.innerHTML=html;
-  if(keep!=null){const q1=$q('#mhome-q');
+  if(keep!=null){const q1=$q('#'+activeId);
    if(q1){q1.value=keep;q1.focus();
     try{q1.setSelectionRange(sel[0],sel[1])}catch(_){}}}
   if(window.taskBellPaint)window.taskBellPaint();
@@ -1313,7 +1355,46 @@
   },true);
  })();
 
+ document.addEventListener('input',e=>{
+  if(!e.target||e.target.id!=='mhome-search')return;
+  deskSearchQuery=e.target.value;
+  clearTimeout(deskSearchTimer);
+  deskSearchTimer=setTimeout(()=>{
+   paintDeskSearch();
+   const field=e.target.closest('.mhome-search');
+   if(field&&deskSearchQuery&&!field.querySelector('[data-mhome-search-clear]')){
+    field.insertAdjacentHTML('beforeend',
+     '<button type="button" data-mhome-search-clear aria-label="'
+     +T('Limpar busca','Clear search')+'">×</button>');
+   }else if(field&&!deskSearchQuery){
+    const clear=field.querySelector('[data-mhome-search-clear]');
+    if(clear)clear.remove();
+   }
+  },80);
+ });
+ document.addEventListener('keydown',e=>{
+  if(!e.target||e.target.id!=='mhome-search')return;
+  if(e.key==='Enter'){
+   e.preventDefault();saveRecent(deskSearchQuery);paintDeskSearch();
+   const first=$q('#mhome-search-results .mhome-search-result');
+   if(first)first.click();
+  }else if(e.key==='Escape'&&deskSearchQuery){
+   e.preventDefault();deskSearchQuery='';e.target.value='';paintDeskSearch();
+   const clear=e.target.closest('.mhome-search')
+    &&e.target.closest('.mhome-search').querySelector('[data-mhome-search-clear]');
+   if(clear)clear.remove();
+  }
+ });
  document.addEventListener('click',e=>{
+  const clear=e.target.closest&&e.target.closest('[data-mhome-search-clear]');
+  if(clear){
+   e.preventDefault();deskSearchQuery='';
+   const input=$q('#mhome-search');
+   if(input){input.value='';input.focus()}
+   clear.remove();paintDeskSearch();return;
+  }
+  const result=e.target.closest&&e.target.closest('.mhome-search-result');
+  if(result)saveRecent(deskSearchQuery);
   const b=e.target.closest&&e.target.closest('[data-mhome-add]');if(!b)return;
   const inp=$q('#mhome-q');const txt=inp&&inp.value.trim();if(!txt)return;
   const n=mk(txt.split('\n')[0].slice(0,80),'',txt);S.notes.unshift(n);save();
