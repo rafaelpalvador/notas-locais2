@@ -9,6 +9,8 @@
   "check:web": "node scripts/build-web.mjs --check",
   "test:e2e": "python3 tests/e2e.py",
   "tauri": "tauri",
+  "icons": "node scripts/generate-icons.mjs",
+  "prepare": "node scripts/generate-icons.mjs",
   "android:init": "tauri android init",
   "android:dev": "node scripts/build-web.mjs && tauri android dev",
   "android:build": "node scripts/build-web.mjs && tauri android build --apk",

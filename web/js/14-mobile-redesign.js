@@ -1160,7 +1160,7 @@
   const shownCount=shown.reduce((a,g)=>a+g.tasks.length,0);
   const agendaShown=mesaAll?agenda:agenda.slice(0,4);
   const hidden=(agenda.length-agendaShown.length)+(rest.length-shownCount);
-  let h='<div class="mhome-in"><p class="mhome-date">'+esc(dateStr)+'</p>'
+  let h='<div class="mhome-in"><div class="deskbrand"><svg class="brandmark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="27" fill="#050505"/><path d="M28 12v76" stroke="#e8b34b" stroke-width="7" stroke-linecap="round"/><path d="M72 27c-5-8-15-12-24-9-10 3-15 12-12 21 3 10 13 12 24 14 12 2 20 6 20 16 0 11-10 19-23 19-10 0-19-5-24-13" fill="none" stroke="#e8b34b" stroke-width="9" stroke-linecap="round"/></svg><span>marginália</span></div><p class="mhome-date">'+esc(dateStr)+'</p>'
    +'<h1 class="mhome-h">'+greet+'</h1>'
    +(UI.mtheme==='ink'?'<p class="ink-hand">§ '+T('a margem é sua','the margin is yours')+'</p>':'')
    +'<label class="mhome-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'

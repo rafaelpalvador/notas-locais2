@@ -357,19 +357,19 @@ class CreateTaskActivity : Activity() {
             setBackgroundColor(Color.parseColor("#221A33"))
         }
         val title = TextView(this).apply {
-            text = "Nova tarefa"; textSize = 20f; setTextColor(Color.parseColor("#F2EEFB"))
+            text = "Nova tarefa"; textSize = 20f; setTextColor(Color.parseColor("#F2EFE7"))
         }
         val input = EditText(this).apply {
             hint = "O que você tem para fazer?"
-            setTextColor(Color.parseColor("#F2EEFB")); setHintTextColor(Color.parseColor("#857AA3"))
+            setTextColor(Color.parseColor("#F2EFE7")); setHintTextColor(Color.parseColor("#8A6214"))
         }
         val date = EditText(this).apply {
             setText(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()))
-            setTextColor(Color.parseColor("#F2EEFB"))
+            setTextColor(Color.parseColor("#F2EFE7"))
         }
         val time = EditText(this).apply {
             hint = "Hora HH:MM (opcional)"
-            setTextColor(Color.parseColor("#F2EEFB")); setHintTextColor(Color.parseColor("#857AA3"))
+            setTextColor(Color.parseColor("#F2EFE7")); setHintTextColor(Color.parseColor("#8A6214"))
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
         val cancel = Button(this).apply { text = "Cancelar"; setOnClickListener { finish() } }
@@ -412,7 +412,7 @@ LAYOUTS = {
         android:orientation="horizontal" android:gravity="center_vertical">
         <TextView android:id="@+id/widget_title" android:layout_width="0dp"
             android:layout_height="wrap_content" android:layout_weight="1"
-            android:text="§ Tarefas" android:textColor="#F2EEFB"
+            android:text="§ Tarefas" android:textColor="#F2EFE7"
             android:textSize="17sp" android:textStyle="bold"/>
         <TextView android:id="@+id/widget_add" android:layout_width="36dp"
             android:layout_height="36dp" android:gravity="center"
@@ -430,7 +430,7 @@ LAYOUTS = {
     android:orientation="vertical" android:padding="16dp"
     android:background="@drawable/widget_bg">
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="§ Marginália" android:textColor="#F2EEFB"
+        android:text="§ Marginália" android:textColor="#F2EFE7"
         android:textSize="17sp" android:textStyle="bold"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:layout_marginTop="10dp">
@@ -459,7 +459,7 @@ LAYOUTS = {
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/group_title" android:layout_width="match_parent"
     android:layout_height="wrap_content" android:layout_marginTop="8dp"
-    android:textColor="#857AA3" android:textSize="12sp" android:textStyle="bold"/>
+    android:textColor="#8A6214" android:textSize="12sp" android:textStyle="bold"/>
 ''',
 'widget_task_row.xml': '''<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -470,7 +470,7 @@ LAYOUTS = {
         android:layout_height="34dp" android:gravity="center"
         android:text="☐" android:textColor="#9A7BFF" android:textSize="22sp"/>
     <TextView android:id="@+id/task_text" android:layout_width="0dp" android:layout_weight="1"
-        android:layout_height="wrap_content" android:textColor="#F2EEFB" android:textSize="15sp"
+        android:layout_height="wrap_content" android:textColor="#F2EFE7" android:textSize="15sp"
         android:maxLines="2" android:ellipsize="end"/>
     <TextView android:id="@+id/task_date" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:layout_marginStart="8dp"
@@ -484,7 +484,7 @@ LAYOUTS = {
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/note_title" android:layout_width="match_parent"
     android:layout_height="wrap_content" android:paddingTop="6dp" android:paddingBottom="6dp"
-    android:textColor="#F2EEFB" android:textSize="15sp"
+    android:textColor="#F2EFE7" android:textSize="15sp"
     android:maxLines="1" android:ellipsize="end"/>
 ''',
 }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Marginália Notes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='27' fill='%23050505'/%3E%3Cpath d='M28 12v76' stroke='%23e8b34b' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M72 27c-5-8-15-12-24-9-10 3-15 12-12 21 3 10 13 12 24 14 12 2 20 6 20 16 0 11-10 19-23 19-10 0-19-5-24-13' fill='none' stroke='%23e8b34b' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 /* >>> web/styles/01-core.css */
 :root{--on:#000;--chkb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l3 3 5-6' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chkw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l3 3 5-6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chk:var(--chkb);--bg:#eceef5;--sf:#fff;--ink:#1c1c1e;--mu:#6b6b74;--ln:#e3e3ea;--ac:#a86f00;--acs:#fff1bf;--hl:#ffe680;--cd:#f3f3f8;--gold:#ffcc00;--dim:transparent;--fz:17px;--sh:0 12px 40px rgba(30,30,60,.10);--bd:rgba(0,0,0,.07);--k:#ad3da4;--s:#d12f1b;--c:#707f8c;--n:#272ad8;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","HarmonyOS Sans","Segoe UI",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -3073,6 +3074,14 @@ html[data-mtheme=papel][data-mmode=light] .mhome-search-result{
  body.dlay .mhome-search-result{padding:16px 18px}
 }
 .mhome-search input::-webkit-search-cancel-button{display:none}
+
+/* Logo § Margem: ouro sobre preto, sem vermelho */
+.brandmark{width:34px;height:34px;border-radius:10px;vertical-align:-9px;margin-right:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.deskbrand{display:flex;align-items:center;gap:2px;margin:2px 0 18px;font-weight:760;letter-spacing:-.02em;color:var(--ink)}
+.deskbrand .brandmark{width:36px;height:36px}
+body.dlay .navbrand b{display:flex;align-items:center;gap:2px}
+body.dlay .navbrand .brandmark{width:38px;height:38px}
+.abh .mrg-logo{border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 </style>
 </head>
 <body data-m="view" data-v="n">
@@ -3089,7 +3098,7 @@ html[data-mtheme=papel][data-mmode=light] .mhome-search-result{
  <button id="qn" class="qn">Nota rápida de hoje</button>
  <div class="it" id="trk" style="margin-top:8px"><span>Lixeira</span><small id="trc"></small></div>
 </aside>
-<button id="lvm" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav id="tbr" aria-label="Navegação principal"><div class="navbrand"><b><span>§</span> marginália</b><small id="navbrand-sub"></small></div><span class="nav-ind" id="nav-ind"></span><button class="navbtn" data-nav="mesa"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg><span class="mnavlab">Mesa</span></button><button class="navbtn on" data-nav="notas"><svg viewBox="0 0 24 24"><path d="M6 3.5h9L19 7v13.5H6Z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span class="mnavlab">Notas</span></button><button class="navbtn" data-nav="biblioteca"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="mnavlab">Biblioteca</span></button><button class="navbtn" data-nav="ajustes"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg><span class="mnavlab">Ajustes</span></button><button id="mcreate-btn" aria-label="Nova nota. Segurar para mais opções" title="Toque: nova nota · Segurar: mais opções"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav><button id="fab" aria-label="Nova nota" hidden>+</button>
+<button id="lvm" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav id="tbr" aria-label="Navegação principal"><div class="navbrand"><b><svg class="brandmark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="27" fill="#050505"/><path d="M28 12v76" stroke="#e8b34b" stroke-width="7" stroke-linecap="round"/><path d="M72 27c-5-8-15-12-24-9-10 3-15 12-12 21 3 10 13 12 24 14 12 2 20 6 20 16 0 11-10 19-23 19-10 0-19-5-24-13" fill="none" stroke="#e8b34b" stroke-width="9" stroke-linecap="round"/></svg> marginália</b><small id="navbrand-sub"></small></div><span class="nav-ind" id="nav-ind"></span><button class="navbtn" data-nav="mesa"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg><span class="mnavlab">Mesa</span></button><button class="navbtn on" data-nav="notas"><svg viewBox="0 0 24 24"><path d="M6 3.5h9L19 7v13.5H6Z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span class="mnavlab">Notas</span></button><button class="navbtn" data-nav="biblioteca"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="mnavlab">Biblioteca</span></button><button class="navbtn" data-nav="ajustes"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg><span class="mnavlab">Ajustes</span></button><button id="mcreate-btn" aria-label="Nova nota. Segurar para mais opções" title="Toque: nova nota · Segurar: mais opções"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav><button id="fab" aria-label="Nova nota" hidden>+</button>
 <section id="mhome" aria-label="Mesa"></section>
 <section id="msrch" aria-label="Buscar"><h1>Buscar</h1><p class="msub">Em títulos, texto, tags e pastas</p><label class="mfield"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mq" type="search" placeholder="Buscar nas suas notas" autocomplete="off"></label><div class="mchips" id="mqchips"></div><div class="mres" id="mres"></div></section>
 <section id="mlib" aria-label="Biblioteca"><h1 id="mlib-t">Biblioteca</h1><p class="msub" id="mlib-sub">Pastas, tags e coleções num lugar só</p><label class="mfield"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mlib-q" type="search" placeholder="Buscar pastas e tags" autocomplete="off"></label><div class="mlib-scroll" id="mlib-body"></div></section>
@@ -6417,9 +6426,9 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#
  setTimeout(fix,80);setTimeout(()=>{if(!v.hasFocus)v.focus()},300)},true);
 
 /* ---------- identidade Marginália Notes ---------- */
-const MRG_SVG='<svg class="lume-logo mrg-logo mrg2" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#0B0A10"/><path d="M48 28H34v64h14" stroke="#8B5CF6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 46h28M60 60h18M60 74h24" stroke="#EDE7FF" stroke-width="7" stroke-linecap="round"/></svg>';
+const MRG_SVG='<svg class="lume-logo mrg-logo mrg2" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="27" fill="#050505"/><path d="M28 12v76" stroke="#e8b34b" stroke-width="7" stroke-linecap="round"/><path d="M72 27c-5-8-15-12-24-9-10 3-15 12-12 21 3 10 13 12 24 14 12 2 20 6 20 16 0 11-10 19-23 19-10 0-19-5-24-13" fill="none" stroke="#e8b34b" stroke-width="9" stroke-linecap="round"/></svg>';
 (function(){const br=document.querySelector('#sb .brand');if(br){br.innerHTML=MRG_SVG+'<span class="mrg-word mrg2w">marginália</span>';br.title='Marginália Notes'}document.title='Marginália Notes';
- const fl=document.querySelector('link[rel="icon"]');if(fl)fl.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="27" fill="#0B0A10"/><path d="M48 28H34v64h14" stroke="#8B5CF6" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 46h28M60 60h18M60 74h24" stroke="#EDE7FF" stroke-width="7" stroke-linecap="round"/></svg>');
+ let fl=document.querySelector('link[rel="icon"]');if(!fl){fl=document.createElement('link');fl.rel='icon';document.head.appendChild(fl)}fl.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="27" fill="#050505"/><path d="M28 12v76" stroke="#e8b34b" stroke-width="7" stroke-linecap="round"/><path d="M72 27c-5-8-15-12-24-9-10 3-15 12-12 21 3 10 13 12 24 14 12 2 20 6 20 16 0 11-10 19-23 19-10 0-19-5-24-13" fill="none" stroke="#e8b34b" stroke-width="9" stroke-linecap="round"/></svg>');
 })();
 const _stPage17=stPage;stPage=function(p){return _stPage17(p).replace('<h2>Lume</h2>','<h2>Marginália Notes</h2>').replace('Onde o Marginália guarda','Onde o Marginália guarda').replace('.zip do Marginália','.zip do Marginália')};
 /* ---------- rodapé da barra lateral: sincronizar + configurações ---------- */
@@ -9944,7 +9953,7 @@ boot();
   const shownCount=shown.reduce((a,g)=>a+g.tasks.length,0);
   const agendaShown=mesaAll?agenda:agenda.slice(0,4);
   const hidden=(agenda.length-agendaShown.length)+(rest.length-shownCount);
-  let h='<div class="mhome-in"><p class="mhome-date">'+esc(dateStr)+'</p>'
+  let h='<div class="mhome-in"><div class="deskbrand"><svg class="brandmark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="27" fill="#050505"/><path d="M28 12v76" stroke="#e8b34b" stroke-width="7" stroke-linecap="round"/><path d="M72 27c-5-8-15-12-24-9-10 3-15 12-12 21 3 10 13 12 24 14 12 2 20 6 20 16 0 11-10 19-23 19-10 0-19-5-24-13" fill="none" stroke="#e8b34b" stroke-width="9" stroke-linecap="round"/></svg><span>marginália</span></div><p class="mhome-date">'+esc(dateStr)+'</p>'
    +'<h1 class="mhome-h">'+greet+'</h1>'
    +(UI.mtheme==='ink'?'<p class="ink-hand">§ '+T('a margem é sua','the margin is yours')+'</p>':'')
    +'<label class="mhome-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'

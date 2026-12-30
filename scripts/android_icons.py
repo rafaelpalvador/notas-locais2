@@ -1,5 +1,10 @@
-import os,glob,sys
+import os,glob,sys,subprocess
 from PIL import Image,ImageDraw
+# Os PNG base não vão no push (só texto): regenera do SVG fonte antes de
+# compor launcher/notificação, para nunca usar binário antigo do repo.
+# O `prepare` do npm install já fez isto no CI; repetir aqui é barato e
+# cobre correr este script sozinho.
+subprocess.run(['node','scripts/generate-icons.mjs'],check=True)
 R='src-tauri/gen/android/app/src/main/res'
 fg=Image.open('src-tauri/icons/android-fg.png').convert('RGBA');full=Image.open('src-tauri/icons/android-full.png').convert('RGBA')
 D={'mdpi':(48,108),'hdpi':(72,162),'xhdpi':(96,216),'xxhdpi':(144,324),'xxxhdpi':(192,432)}
@@ -9,10 +14,10 @@ for d,(l,f) in D.items():
     sq=full.resize((l,l),Image.LANCZOS);m=Image.new('L',(l,l),0);ImageDraw.Draw(m).rounded_rectangle((0,0,l-1,l-1),radius=int(l*.22),fill=255);o=Image.new('RGBA',(l,l));o.paste(sq,(0,0),m);o.save(f'{p}/ic_launcher.png')
     m2=Image.new('L',(l,l),0);ImageDraw.Draw(m2).ellipse((0,0,l-1,l-1),fill=255);o2=Image.new('RGBA',(l,l));o2.paste(sq,(0,0),m2);o2.save(f'{p}/ic_launcher_round.png')
 for x in glob.glob(f'{R}/values*/ic_launcher_background.xml'):
-    s=open(x).read();import re;open(x,'w').write(re.sub(r'#[0-9A-Fa-f]{6,8}','#0B0A10',s))
+    s=open(x).read();import re;open(x,'w').write(re.sub(r'#[0-9A-Fa-f]{6,8}','#050505',s))
 os.makedirs(f'{R}/values',exist_ok=True)
 x=f'{R}/values/ic_launcher_background.xml'
-if not os.path.exists(x):open(x,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">#0B0A10</color>\n</resources>\n')
+if not os.path.exists(x):open(x,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">#050505</color>\n</resources>\n')
 # ícone de notificação: silhueta branca (small, 24dp) + grande colorido.
 # Sem isto o plugin usa android.R.drawable.ic_dialog_info (bola com i).
 for d,sz in {'mdpi':24,'hdpi':36,'xhdpi':48,'xxhdpi':72,'xxxhdpi':96}.items():
