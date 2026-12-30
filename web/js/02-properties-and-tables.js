@@ -553,7 +553,7 @@ $('#te').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  else if(d.te==='fs+'){teMut(m=>{const base=m.fs||UI.fz||17;m.fs=tbClamp(base+1,10,28)})}
  else if(d.te==='fs0'){teMut(m=>{m.fs=0})}
  else if(d.te==='fit'){teMut(m=>{tbAutoFit(m,null,$('#teg'))})}
- else if(d.te==='csvout'){const nm=((cur()&&cur().title)||'tabela').replace(/[\\/:*?"<>|]/g,'-').trim()||'tabela';saveFile(nm+'.csv',tbToCsv(TE.m));toast('CSV exportado')}
+ else if(d.te==='csvout'){const nm=exportName((cur()&&cur().title)||'tabela');saveFile(nm+'.csv',tbToCsv(TE.m)).then(()=>toast('CSV exportado')).catch(e=>toast(e&&e.code==='declined'?'Exportação cancelada':'Não foi possível exportar o CSV'))}
  else if(d.te==='csvin'){tbImportCsvFile(rows=>{teMut(m=>{const nc=rows[0].length;m.rows=rows;m.al=Array(nc).fill('');m.cb=Array(nc).fill('');m.cw=null;m.rh={};m.mg=[];m.cc=[];normW(m)});toast('CSV importado')})}
  else if(d.ta){const[a,i]=d.ta.split('|');teMut(m=>{m.al[+i]=m.al[+i]===a?'':a})}
  else if(d.tdc!==undefined)teMut(m=>{if(m.rows[0].length>1)tbColDel(m,+d.tdc)});
@@ -623,7 +623,7 @@ $('#szi').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const g=t.closest('#mm .seg[data-pg]');
  if(g&&t.dataset.v!==undefined){const n=cur();if(!n)return;n.props=n.props||{};const k=PGK[g.dataset.pg],def=g.dataset.pg==='bg'?(n.props.page==='notebook'?'ruled':'plain'):PGD[g.dataset.pg];if(t.dataset.v===def)delete n.props[k];else n.props[k]=t.dataset.v;n.updated=now();save();pgApply();renderPr()}
  else if(t.id==='pgw'){const n=cur();if(!n)return;n.props=n.props||{};if(t.checked)n.props.fullw='1';else delete n.props.fullw;n.updated=now();save();pgApply();renderPr()}
- else if(t.id==='prn'){try{window.print()}catch(x){toast('Imprimir não está disponível aqui. Use Exportar → PDF.')}}
+ else if(t.id==='prn'){if(window.__TAURI__&&/Android|iPhone|iPad/i.test(navigator.userAgent||'')){toast('No celular, imprimir vira PDF para compartilhar');doExport('pdf')}else try{window.print()}catch(x){toast('Imprimir não está disponível aqui. Use Exportar → PDF.')}}
  else if(t.dataset.cv){setCover(t.dataset.cv)}else if(t.id==='cvu')$('#cvf').click();else if(t.id==='cvr'||t.id==='cvr2'){setCover(null);$('#cvp').hidden=true}
  else if(t.dataset.fcl!==undefined){const f=$('#xm').dataset.f;if(t.dataset.fcl)FCLR[f]=t.dataset.fcl;else delete FCLR[f];fsv();renderSB()}});
 /*NEW4-END*/

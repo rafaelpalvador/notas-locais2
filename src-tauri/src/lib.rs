@@ -241,6 +241,35 @@ fn save_note(app: tauri::AppHandle, note: Note) -> Result<(), String> {
     if let Some(o) = old { if o != path { let _ = fs::remove_file(o); } }
     Ok(())
 }
+
+#[derive(Serialize)]
+struct ExportOutcome { outcome: String, path: Option<String> }
+/// Desktop: diálogo nativo de guardar e gravação atómica no caminho que a
+/// pessoa escolheu. Mobile responde unsupported e o JS abre a folha de
+/// compartilhar. O caminho nunca vem do frontend.
+#[tauri::command]
+async fn export_file(app: tauri::AppHandle, name: String, data: Vec<u8>) -> Result<ExportOutcome, String> {
+    #[cfg(mobile)]
+    { let _ = (app, name, data); Ok(ExportOutcome { outcome: "unsupported".into(), path: None }) }
+    #[cfg(not(mobile))]
+    {
+        use tauri_plugin_dialog::DialogExt;
+        let filename = safe(&name);
+        let ext = Path::new(&filename).extension().and_then(|e| e.to_str()).unwrap_or("").to_string();
+        let mut builder = app.dialog().file().set_file_name(&filename);
+        if !ext.is_empty() { builder = builder.add_filter(ext.to_uppercase(), &[ext.as_str()]); }
+        let Some(picked) = builder.blocking_save_file() else {
+            return Ok(ExportOutcome { outcome: "cancelled".into(), path: None });
+        };
+        let mut path = picked.into_path().map_err(|e| e.to_string())?;
+        if !ext.is_empty() && path.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case(&ext)) != Some(true) {
+            path.set_extension(&ext);
+        }
+        if let Some(parent) = path.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
+        write_atomic(&path, &data)?;
+        Ok(ExportOutcome { outcome: "saved".into(), path: Some(path.to_string_lossy().into()) })
+    }
+}
 #[tauri::command]
 fn delete_note(app: tauri::AppHandle, id: String) -> Result<(), String> {
     let r = root(&app)?;
@@ -810,7 +839,7 @@ pub fn run() {
             }
         }));
     }
-    builder
+    builder = builder
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_deep_link::init())
@@ -828,13 +857,16 @@ pub fn run() {
             });
             Ok(())
         })
-        .plugin(tauri_plugin_share_file::init())
+        .plugin(tauri_plugin_share_file::init());
+    #[cfg(not(mobile))]
+    { builder = builder.plugin(tauri_plugin_dialog::init()); }
+    builder
         // Linux: a janela nasce sem decoração nativa (tauri.linux.conf.json,
         // "decorations": false) porque os controles são os integrados (CSD) da
         // barra de abas. Tirar a decoração depois de a janela abrir, com
         // set_decorations(false) no setup, não é respeitado por alguns
         // compositores (ex.: KWin/Wayland) e os botões ficavam duplicados.
-        .invoke_handler(tauri::generate_handler![load_vault, save_note, delete_note, create_folder, save_asset, read_asset, set_vault, rename_folder, delete_folder, http_req, lan_discover, ext_open, ext_poll, ext_reveal, open_external, update_install, lan_start, lan_stop, lan_info, oauth_listen, oauth_poll, mcp_info, mcp_install, deep_link_current, win_ctrl])
+        .invoke_handler(tauri::generate_handler![load_vault, save_note, export_file, delete_note, create_folder, save_asset, read_asset, set_vault, rename_folder, delete_folder, http_req, lan_discover, ext_open, ext_poll, ext_reveal, open_external, update_install, lan_start, lan_stop, lan_info, oauth_listen, oauth_poll, mcp_info, mcp_install, deep_link_current, win_ctrl])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }

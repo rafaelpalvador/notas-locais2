@@ -256,8 +256,8 @@
   m.querySelector('.fmtg').onclick=async e=>{const b=e.target.closest('[data-fx]');if(!b)return;m.hidden=true;const f=b.dataset.fx,nm=n.title.replace(/[\\/:*?"<>|]/g,'-').trim()||'nota';
    if(['md','html','txt','pdf'].includes(f))return doExport(f);
    if(f==='txt2'){try{await navigator.clipboard.writeText(toTxt(n));toast('Texto copiado')}catch(_){toast('Não foi possível copiar')}return}
-   if(f==='doc'){const h=toHtml(n);await saveFile(nm+'.doc',new Blob(['﻿'+h],{type:'application/msword'}));toast('Arquivo Word salvo');return}
-   if(f==='img'){try{const blob=await noteImg(n);await saveFile(nm+'.png',blob);toast('Imagem salva')}catch(err){toast('Não foi possível gerar a imagem')}}}}
+   if(f==='doc'){try{const h=await toHtmlExport(n);const r=await saveFile(nm+'.doc',new Blob(['﻿'+h],{type:'application/msword'}));toast(r.outcome==='shared'?'Word pronto para compartilhar':'Arquivo Word salvo')}catch(e){toast(e&&e.code==='declined'?'Exportação cancelada':'Não foi possível exportar o Word')}return}
+   if(f==='img'){try{const blob=await noteImg(n);const r=await saveFile(nm+'.png',blob);toast(r.outcome==='shared'?'Imagem pronta para compartilhar':'Imagem salva')}catch(err){toast(err&&err.code==='declined'?'Exportação cancelada':'Não foi possível gerar ou exportar a imagem')}}}}
  window.fmtSheet=fmtSheet;
  async function noteImg(n){const W=820,html=toHtml(n),body=(html.match(/<body[^>]*>([\s\S]*)<\/body>/i)||[0,html])[1],sty=(html.match(/<style[^>]*>([\s\S]*?)<\/style>/i)||[0,''])[1];
   const cs=getComputedStyle(document.documentElement),gv=(k,d)=>cs.getPropertyValue(k).trim()||d,bg=gv('--bg','#fff'),ink=gv('--ink','#111');
@@ -267,7 +267,7 @@
   const xml=new XMLSerializer().serializeToString(box);box.remove();
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%">'+xml.replace(/left:\s*-99999px;?/,'left:0;')+'</foreignObject></svg>';
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
-  const c=document.createElement('canvas'),k=2;c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);g.fillStyle=bg;g.fillRect(0,0,W,H);g.drawImage(img,0,0);
+  const c=document.createElement('canvas'),k=Math.min(2,16000/Math.max(H,1),120000000/(W*Math.max(H,1)));if(H>30000)throw new Error('nota longa demais para uma imagem só');c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');g.scale(k,k);g.fillStyle=bg;g.fillRect(0,0,W,H);g.drawImage(img,0,0);
   return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'))}
  function bgSheet(){const m=sheet('pbgm','Fundo da página','<div class="fmtg">'+[['plain','Liso'],['ruled','Pautado'],['grid','Quadriculado'],['dots','Pontilhado']].map(x=>'<button data-bg="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>');
   m.querySelector('.fmtg').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;const t=document.querySelector('#mm [data-pg=bg] [data-v="'+b.dataset.bg+'"]');if(t)t.click();m.hidden=true;const x=$('#mm');if(x)x.hidden=true}}

@@ -117,7 +117,7 @@
   else if(a==='fc'){const on=!t.classList.contains('tbl-fc');apply(m=>{m.fc=on},false);toast(on?'1.ª coluna fixada':'1.ª coluna liberada')}
   else if(a==='csvout'){const n=S.notes.find(x=>x.id===G.id);if(!n)return;const L=n.body.split('\n');let l0=G.l0;while(l0<L.length&&!/^\s*\|/.test(L[l0]))l0++;let l1=l0;while(l1+1<L.length&&/^\s*\|/.test(L[l1+1]))l1++;if(/^<!--tbl /.test(L[l1+1]||''))l1++;
    const m=tblParse(L.slice(l0,l1+1).join('\n')),csv=tbToCsv(m);
-   const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a2.download=((n.title||'tabela').replace(/[\\/:*?"<>|]+/g,'-'))+'.csv';document.body.appendChild(a2);a2.click();setTimeout(()=>{URL.revokeObjectURL(a2.href);a2.remove()},400);toast('CSV exportado')}
+  saveFile(exportName(n.title||'tabela')+'.csv',csv).then(()=>toast('CSV exportado')).catch(e=>toast(e&&e.code==='declined'?'Exportação cancelada':'Não foi possível exportar o CSV'))}
   else if(a==='csvin'){tbImportCsvFile(rows=>{apply(m=>{const nc=rows[0].length;m.rows=rows;m.al=Array(nc).fill('');m.cb=Array(nc).fill('');m.cw=null;m.wset=false;m.rh={};m.mg=[];m.cc=[];normW(m)},false);toast('CSV importado ('+rows.length+'×'+rows[0].length+')')})}
   else if(a==='edit'){const tbw=t.closest('.tb');if(tbw)openTable(tbw)}});
  /* ---- menu dos pegadores ---- */

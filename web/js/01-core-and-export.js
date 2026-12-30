@@ -105,8 +105,8 @@ function newNote(f){const u=UI.lang==='en'?'Untitled':'Sem título',n=mk(u,f||''
 const isUntitled=t=>/^(Sem título|Untitled)( \d+)?$/.test(t||'');
 function openTitle(t){const n=S.notes.find(x=>x.title.toLowerCase()===t.toLowerCase());if(n)return openId(n.id);
  const m=mk(t,cur()?cur().folder:'','# '+t+'\n\n');S.notes.unshift(m);save();openId(m.id)}
-async function copy(t,b){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}
- const o=b.textContent;b.textContent='Copiado';setTimeout(()=>b.textContent=o,1200)}
+async function copy(t,b){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove()}
+ if(b){const o=b.textContent;b.textContent=ok?'Copiado':'Não copiou';setTimeout(()=>b.textContent=o,1200)}else toast(ok?'Copiado':'Não foi possível copiar');return ok}
 document.addEventListener('click',e=>{const t=e.target;let a;
  if(isR()&&t.closest&&t.closest(':is(#pv,.cmw-c) .wl,:is(#pv,.cmw-c) .tg,:is(#pv,.cmw-c) [data-ts],:is(#pv,.cmw-c) [data-id]')&&!t.closest('.emb,#rel')&&!(e.ctrlKey||e.metaKey))return;
  else if(t.id==='nn'){newNote(view.t==='f'?view.f:'')}
@@ -192,18 +192,61 @@ pre{background:var(--cd);padding:12px;border-radius:10px;overflow-x:auto}pre cod
 .wl{color:var(--ac)}.tg{color:var(--ac);background:var(--acs);border-radius:10px;padding:0 7px;font-size:.85em}.res{font-weight:600;color:var(--ac)}li.tk{list-style:none}li.dn{color:var(--mu)}
 .dw{margin:12px 0}.dc{display:block;width:100%;height:auto;border:1px solid var(--ln);border-radius:12px}@media print{body{background:#fff;color:#000}}`;
 function toHtml(n){const d=document.createElement('div');d.innerHTML=md(dupTitleBody(n));
- d.querySelectorAll('.cp,.dt,.te-b').forEach(e=>e.remove());d.querySelectorAll('[data-src]').forEach(e=>e.removeAttribute('data-src'));d.querySelectorAll('.mx').forEach(e=>{try{e.innerHTML=window.katex?katex.renderToString(e.dataset.tex,{output:'mathml',displayMode:e.tagName==='DIV',throwOnError:false}):esc(e.dataset.tex)}catch(x){e.textContent=e.dataset.tex}});d.querySelectorAll('img[data-a]').forEach(i=>i.replaceWith('[imagem: '+(i.alt||i.dataset.a)+']'));d.querySelectorAll('.au').forEach(a=>a.replaceWith('[áudio gravado]'));d.querySelectorAll('.pdfb').forEach(a=>a.replaceWith('[PDF anotado]'));
+ d.querySelectorAll('.cp,.dt,.te-b').forEach(e=>e.remove());d.querySelectorAll('[data-src]').forEach(e=>e.removeAttribute('data-src'));d.querySelectorAll('.mx').forEach(e=>{try{e.innerHTML=window.katex?katex.renderToString(e.dataset.tex,{output:'mathml',displayMode:e.tagName==='DIV',throwOnError:false}):esc(e.dataset.tex)}catch(x){e.textContent=e.dataset.tex}});d.querySelectorAll('img[data-a]').forEach(i=>i.replaceWith('[imagem: '+(i.alt||i.dataset.a)+' (assets/'+i.dataset.a+')]'));d.querySelectorAll('.au').forEach(a=>a.replaceWith('[áudio gravado]'));d.querySelectorAll('.pdfb').forEach(a=>a.replaceWith('[PDF anotado]'));
  d.querySelectorAll('a.wl[data-n],a.wl[data-f],a.wl[data-id]').forEach(a=>{const e=document.createElement('span');e.className='wl';e.textContent=a.textContent;a.replaceWith(e)});
  d.querySelectorAll('input[type=checkbox]').forEach(i=>i.disabled=true);
  d.querySelectorAll('details').forEach(x=>x.setAttribute('open',''));d.querySelectorAll('.dw').forEach(e=>e.removeAttribute('data-j'));
  return'<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(n.title)+'</title><style>'+EXCSS+'</style></head><body><article><h1 class="nt">'+esc(n.title)+'</h1>'+d.innerHTML+'</article></body></html>'}
 let DLp=Promise.resolve(null);try{if(window.claude&&claude.use){DLp=claude.use('downloads').catch(()=>null);DLp.then(d=>{if(!d)$('#exw').style.display='none'})}}catch(e){}
-async function saveFile(filename,data){const DL=await DLp;
- if(DL){await DL.save({filename,data});return}
- const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data]));a.href=u;a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000)}
-async function doExport(f){const n=cur();if(!n)return;const nm=n.title.replace(/[\\/:*?"<>|]/g,'-').trim()||'nota',xb=$('#xb'),o='Exportar';
- const D={md:[()=>toMd(n),'md'],html:[()=>toHtml(n),'html'],txt:[()=>toTxt(n),'txt'],pdf:[()=>toPdf(n),'pdf']}[f];
- try{await saveFile(nm+'.'+D[1],D[0]());xb.textContent='Exportado'}catch(e){xb.textContent=e&&e.code==='declined'?o:'Não foi possível exportar'}
+const EXPORT_MIME={md:'text/markdown;charset=utf-8',markdown:'text/markdown;charset=utf-8',html:'text/html;charset=utf-8',txt:'text/plain;charset=utf-8',csv:'text/csv;charset=utf-8',json:'application/json;charset=utf-8',pdf:'application/pdf',zip:'application/zip',doc:'application/msword',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg',webm:'audio/webm'};
+function exportName(filename){let name=String(filename||'nota').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').replace(/\.\./g,'-').trim().replace(/^\.+|\.+$/g,'')||'nota';
+ const dot=name.lastIndexOf('.'),ext=dot>0?name.slice(dot):'',enc=new TextEncoder();let base=dot>0?name.slice(0,dot):name;
+ while(enc.encode(base+ext).length>180&&base.length)base=base.slice(0,-1);
+ return (base.trim()||'nota')+ext}
+function exportBlob(filename,data){const ext=(filename.split('.').pop()||'').toLowerCase(),type=(data instanceof Blob&&data.type)||EXPORT_MIME[ext]||'application/octet-stream';
+ return data instanceof Blob?(data.type===type?data:new Blob([data],{type})):new Blob([data],{type})}
+async function exportBytes(blob){return new Uint8Array(await blob.arrayBuffer())}
+function bytesBase64(bytes){let out='';for(let i=0;i<bytes.length;i+=0x8000)out+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(out)}
+const exportCancelled=()=>{const e=new Error('cancelled');e.code='declined';return e};
+/* Uma só saída para compartilhar/exportar. Android abre a folha nativa pelo
+   plugin já instalado; desktop Tauri abre o diálogo nativo de guardar;
+   navegador baixa. Nunca fingir sucesso só porque um <a download> foi
+   clicado numa WebView, onde esse clique pode não fazer nada. */
+async function saveFile(filename,data){filename=exportName(filename);const blob=exportBlob(filename,data),mime=blob.type.split(';')[0];
+ const DL=await DLp;if(DL){await DL.save({filename,data:blob});return{outcome:'saved',filename}}
+ const core=window.__TAURI__&&window.__TAURI__.core;
+ if(core&&core.invoke){const bytes=await exportBytes(blob);
+  try{const r=await core.invoke('export_file',{name:filename,data:Array.from(bytes)});
+   if(r&&r.outcome==='saved')return{outcome:'saved',filename,path:r.path||null};
+   if(r&&r.outcome==='cancelled')throw exportCancelled();
+   if(!r||r.outcome!=='unsupported')throw new Error('export_file: resposta inesperada');
+  }catch(e){if(e&&e.code==='declined')throw e;
+   /* Versões antigas sem o comando desktop ainda podem compartilhar no
+      Android; qualquer outra falha sobe para o chamador avisar. */
+   if(!/export_file|unknown command|not found/i.test(String(e&&e.message||e)))throw e}
+  if(bytes.length>20*1024*1024)throw new Error('Arquivo maior que 20 MB: compartilhe pelo backup no computador ou reduza os anexos');
+  const shared=await core.invoke('plugin:share-file|share',{data:bytesBase64(bytes),name:filename,mime,title:filename});
+  if(shared&&shared.outcome==='shared')return{outcome:'shared',filename};
+  if(shared&&shared.outcome==='cancelled')throw exportCancelled();
+  if(!shared||shared.outcome!=='unsupported')throw new Error('Compartilhar: resposta inesperada')}
+ const file=typeof File!=='undefined'?new File([blob],filename,{type:mime}):null;
+ if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent||'')){
+  try{await navigator.share({files:[file],title:filename});return{outcome:'shared',filename}}
+  catch(e){if(e&&e.name==='AbortError')throw exportCancelled();throw e}}
+ const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);return{outcome:'downloaded',filename}}
+async function toHtmlExport(n){let html=toHtml(n);const names=[...new Set([...n.body.matchAll(/!\[[^\]]*\]\(assets\/([^\s)]+)\)/g)].map(m=>m[1]))];
+ for(const name of names){try{const b=await getA(name);if(!b)continue;const data='data:'+(b.type||mime(name))+';base64,'+bytesBase64(await exportBytes(b));
+  html=html.replace('[imagem: '+name+']','<img alt="" src="'+data+'">');
+  const escName=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  html=html.replace(new RegExp('\\[imagem: [^\\]]*'+escName+'[^\\]]*\\]'),'<img alt="" src="'+data+'">')}catch(e){}}
+ return html}
+async function doExport(f){const n=cur();if(!n)return;const nm=exportName(n.title||'nota'),xb=$('#xb'),o='Exportar';
+ const D={md:[()=>toMd(n),'md'],html:[()=>toHtmlExport(n),'html'],txt:[()=>toTxt(n),'txt'],pdf:[()=>toPdf(n),'pdf']}[f];if(!D)return;
+ try{const r=await saveFile(nm+'.'+D[1],await D[0]());xb.textContent=r.outcome==='shared'?'Compartilhado':'Exportado';
+  if(matchMedia('(max-width:760px)').matches)toast(r.outcome==='shared'?'Arquivo pronto para compartilhar: '+r.filename:'Arquivo exportado: '+r.filename)}
+ catch(e){const cancelled=e&&e.code==='declined';xb.textContent=cancelled?o:'Não foi possível exportar';
+  if(matchMedia('(max-width:760px)').matches)toast(cancelled?'Exportação cancelada':'Não foi possível exportar: '+(e&&e.message||e))}
  setTimeout(()=>xb.textContent=o,1800)}
 document.addEventListener('click',e=>{if(!e.target.closest('#exw'))$('#ex').hidden=true});
 $('#ed').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();const t=e.target;t.setRangeText('  ',t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}});

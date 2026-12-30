@@ -262,7 +262,7 @@ function nmPick(title,opts,cb){let p=$('#nmp');if(!p){p=document.createElement('
  p.hidden=false;p._cb=cb;p._o=opts;const m=$('#nmm');if(m){const r=m.getBoundingClientRect();if(innerWidth>760){p.style.left=Math.min(r.left,innerWidth-300)+'px';p.style.top=Math.max(6,Math.min(r.top,innerHeight-360))+'px'}else p.classList.add('sheet');m.hidden=true}setTimeout(()=>{const q=$('#nmpq');q&&q.focus()},30)}
 document.addEventListener('input',e=>{if(e.target.id!=='nmpq')return;const v=nz(e.target.value);document.querySelectorAll('#nmp .nml button').forEach(b=>b.hidden=!!v&&!nz(b.textContent).includes(v))});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nmp [data-pi]');if(!b)return;e.stopPropagation();const p=$('#nmp');p.hidden=true;p._cb(p._o[+b.dataset.pi][0])},true);
-function dlText(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/markdown'}));a.download=name.replace(/[\\/:*?"<>|]+/g,'-')+'.md';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function dlText(name,txt){try{const r=await saveFile(exportName(name||'nota')+'.md',txt);toast(r.outcome==='shared'?'Markdown pronto para compartilhar':'Markdown exportado')}catch(e){toast(e&&e.code==='declined'?'Exportação cancelada':'Não foi possível exportar o Markdown')}}
 async function clip(t){try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove()}}
 async function nmDo(a,n){const touch=()=>{n.updated=now();persistNew(n);save();renderSB();if(n.id===curId)show();if(document.body.dataset.v==='l')go(view)};
  switch(a){
@@ -281,7 +281,7 @@ async function nmDo(a,n){const touch=()=>{n.updated=now();persistNew(n);save();r
  case'hist':openId(n.id);setTimeout(()=>histOpen(),60);break;
  case'ext':openId(n.id);setTimeout(()=>extOpen(),60);break;
  case'dir':AT.invoke('save_note',{note:{id:n.id,title:n.title,folder:n.folder,created:n.created,updated:n.updated,body:n.body,tags:tagsOf(n),props:n.props||{}}}).then(()=>AT.invoke('ext_reveal',{id:n.id})).catch(e=>toast('Não foi possível: '+e));break;
- case'dl':dlText(n.title||'nota',n.body);break;
+ case'dl':dlText(n.title||'nota',toMd(n));break;
  case'sel':SELN.add(n.id);SELA=n.id;selPaint();break;
  case'ren':{const v=(await askText('Novo nome da nota',n.title));if(v&&v.trim()&&v.trim()!==n.title){const old=n.title;n.title=v.trim();if(typeof relink==='function')relink(old,n.title);touch()}break}
  case'del':{if(ST.confirmDel!==false&&!(await askConfirm('Mover "'+n.title+'" para a lixeira?')))break;const id=n.id;trash(n);if(FH)fsDel(id);if(AT)AT.invoke('delete_note',{id}).catch(()=>{});S.notes=S.notes.filter(x=>x.id!==id);save();if(id===curId){curId=S.notes[0]&&S.notes[0].id;go({t:'all'})}else renderSB();toast('Nota na lixeira','Desfazer',()=>{restoreNote(id);save();renderSB()});break}}}
@@ -382,7 +382,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
  else if(k==='wd'){$('#stm').hidden=true;wdOpen()}else if(k==='wdnow')wdSync(true).then(stRefresh)
  else if(k==='fp'){$('#stm').hidden=true;const b=document.querySelector('[data-pop="fp"]');b&&b.click()}
  else if(k==='imp'||k==='exp'){$('#stm').hidden=true;const b=$(k==='imp'?'#xi':'#xz');if(b)b.click();else toast('Use o menu Pasta de notas')}
- else if(k==='stexp'){const o={st:ST,ui:UI};['ln:sort'].forEach(x=>{try{o[x]=localStorage.getItem(x)}catch(e){}});const a2=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a2.href=u;a2.download='marginalia-configuracoes.json';a2.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+ else if(k==='stexp'){const o={st:ST,ui:UI};['ln:sort'].forEach(x=>{try{o[x]=localStorage.getItem(x)}catch(e){}});saveFile('marginalia-configuracoes.json',JSON.stringify(o,null,1)).then(()=>toast('Configurações exportadas')).catch(e=>toast(e&&e.code==='declined'?'Exportação cancelada':'Não foi possível exportar as configurações'))}
  else if(k==='stimp'){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const o=JSON.parse(await i.files[0].text());if(o.st)ST={...ST0,...o.st};if(o.ui)Object.assign(UI,o.ui);stSave();Object.keys(o).filter(x=>x.startsWith('ln:')).forEach(x=>{if(o[x]!=null)localStorage.setItem(x,o[x])});applyUI();stApply();toast('Configurações importadas');stRefresh()}catch(err){toast('Arquivo inválido')}};i.click()}
  else if(k==='streset'){if(!(await askConfirm('Restaurar todas as configurações?')))return;ST={...ST0};stSave();try{localStorage.removeItem('ln:ui')}catch(e){}location.reload()}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key===','){e.preventDefault();stOpen()}else if(e.key==='Escape'&&$('#stm')&&!$('#stm').hidden)$('#stm').hidden=true});
@@ -557,7 +557,7 @@ async function pdfExportReader(btn){const n=S.notes.find(x=>x.id===PR.id),bk=doc
    if(ss.length){const H=600*v0.height/v0.width,svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height+'" viewBox="0 0 600 '+H+'" font-family="Helvetica,Arial,sans-serif">'+dsvg(ss,[]).replace(/var\(--ink\)/g,'#1c1c1e')+'</svg>';const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});x.drawImage(im,0,0,c.width,c.height)}finally{URL.revokeObjectURL(u)}}
    let out=c,w=v0.width,h=v0.height;const r=ro[i]||0;if(r){out=document.createElement('canvas');const sw=r%180;out.width=sw?c.height:c.width;out.height=sw?c.width:c.height;const y=out.getContext('2d');y.translate(out.width/2,out.height/2);y.rotate(r*Math.PI/180);y.drawImage(c,-c.width/2,-c.height/2);if(sw){w=v0.height;h=v0.width}}
    const jb=await new Promise(rs=>out.toBlob(rs,'image/jpeg',.9));P.push({w,h,pw:out.width,ph:out.height,j:new Uint8Array(await jb.arrayBuffer())})}
-  await saveFile((n.title||'documento')+'-anotado.pdf',pdfFromJpegs(P));toast('PDF exportado')}catch(e){if(!(e&&e.code==='declined'))toast('Não foi possível exportar')}btn.disabled=false}
+  await saveFile((n.title||'documento')+'-anotado.pdf',pdfFromJpegs(P));toast('PDF exportado')}catch(e){toast(e&&e.code==='declined'?'Exportação cancelada':'Não foi possível exportar')}btn.disabled=false}
 /* abrir nota de PDF no modo leitor */
 const _show16=show;show=function(){const r=_show16.apply(this,arguments);try{const n=cur(),on=isPdfNote(n)&&view.t==='n';document.body.classList.toggle('pdfmode',on);if(on){if(PR.id!==n.id||!$('#pdfr')||!$('#pdfr .pdfb'))pdfReader(n)}else{const R=$('#pdfr');if(R){R.innerHTML='';PR.id=null}}}catch(e){console.error(e)}return r};
 const _go16=go;go=function(v){const r=_go16.apply(this,arguments);if(!v||v.t!=='n'){document.body.classList.remove('pdfmode')}return r};
@@ -585,7 +585,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(k==='ai'){if(window.VoiceAI&&VoiceAI.openMenu)VoiceAI.openMenu(name,b);else toast('IA de voz indisponível')}
  else if(k==='up'||k==='down')auMove(name,k);else if(k==='del')auDel(name);
  else if(k==='sp'){const v=au.querySelector('audio'),s=[1,1.25,1.5,2,.75],i=(s.indexOf(v.playbackRate)+1)%s.length;v.playbackRate=s[i];b.textContent=s[i]+'×'}
- else if(k==='dl'){getA(name).then(bl=>{if(!bl)return toast('Arquivo não encontrado');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=(cur()&&cur().title||'audio')+'-'+name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800)})}},true);
+ else if(k==='dl'){getA(name).then(async bl=>{if(!bl)return toast('Arquivo não encontrado');try{await saveFile(exportName((cur()&&cur().title||'audio')+'-'+name),bl);toast('Áudio exportado')}catch(e){toast(e&&e.code==='declined'?'Exportação cancelada':'Não foi possível exportar o áudio')}}).catch(()=>toast('Arquivo não encontrado'))}},true);
 (function(){let d=null,line=null;const ind=document.createElement('div');ind.id='audrop';document.body.appendChild(ind);ind.hidden=true;
  document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.aut [data-aum="drag"]');if(!g)return;e.preventDefault();e.stopPropagation();d=g.closest('.au').dataset.a;g.setPointerCapture&&g.setPointerCapture(e.pointerId);document.body.classList.add('audrag')},true);
  document.addEventListener('pointermove',e=>{if(!d)return;const v=window.cmView&&cmView();if(!v||!v.dom.offsetParent){line=null;return}const pos=v.posAtCoords({x:e.clientX,y:e.clientY},false);if(pos==null)return;const ln=v.state.doc.lineAt(pos),c=v.coordsAtPos(ln.from);line=ln.number-1;
