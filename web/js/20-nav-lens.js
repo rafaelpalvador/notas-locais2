@@ -1,6 +1,8 @@
-/* Navegação aprovada em 27/12/2026: Normal e Frost restaurados com o
-   indicador anterior; a lente vive só no Liquid Glass. Assentada fica
-   a pílula escura com a cor quente do tema. Encostando e arrastando,
+/* Barra Apple aprovada em 30/12/2026: cápsula cinza translúcida,
+   criar circular separado e selecionada assentada como pílula escura
+   em baixo-relevo preenchendo o segmento. Normal e Frost só deslizam
+   o indicador do segmento; a lente vive só no Liquid Glass.
+   Encostando e arrastando,
    sem clique prévio, nasce a bolha transparente centrada na barra,
    seguindo o dedo entre opções, ampliando e distorcendo as letras.
    Soltando, cai e assenta. Técnica do protótipo: uma cópia só dos
@@ -24,15 +26,15 @@
  /* Parâmetros internos nomeados da lente, medidos no vídeo do iOS e
     no protótipo aprovado. Não são ajustes para o usuário. */
  const LENS={
-  settledAlong:1.10,settledAlongVert:1.04,
-  settledAcross:.90,settledAcrossVert:.98,
+  settledAlong:.98,settledAlongVert:.98,
+  settledAcross:.92,settledAcrossVert:.98,
   dragAlong:1.55,dragAlongVert:1.58,
   dragAcross:1.23,dragAcrossVert:1.04,
   lensScale:1.26,lensScaleVert:1.22,
   refractionStrength:37,refractionStrengthVert:30,
   rimWidth:14,chromaticAberration:.10,
   springStiffness:190,springDamping:19,
-  glassTintAlpha:.16,glassTintAlphaDeep:.09
+  glassTintAlpha:.14,glassTintAlphaDeep:.07
  };
 
  /* ---------- mapa SDF de cápsula e aberração por canais ---------- */
@@ -244,7 +246,7 @@
    top=S.barH/2-h/2;
    const createVisible=createBtn
     &&getComputedStyle(createBtn).display!=='none';
-   const right=createVisible?createBtn.offsetLeft-7:S.barW-2;
+   const right=createVisible?createBtn.offsetLeft-10:S.barW-2;
    left=clamp(S.x-w/2,2,Math.max(2,right-w));
   }
   const bc=left+w/2,cc=top+h/2;
@@ -279,7 +281,7 @@
 
   /* morph contínuo de cor, peso, escala e opacidade por distância ao
      centro da lente; segurando entre duas, as duas ficam na cor quente */
-  const idle=rgbVar('--lens-idle',[237,230,214]);
+  const idle=rgbVar('--lens-idle',[255,255,255]);
   const active=rgbVar('--lens-active',[232,179,75]);
   const half=Math.max(along/2,1);
   cloneItems.forEach((el,i)=>{
@@ -289,17 +291,17 @@
    el.style.color='rgb('+Math.round(lerp(idle[0],active[0],t))+','
     +Math.round(lerp(idle[1],active[1],t))+','
     +Math.round(lerp(idle[2],active[2],t))+')';
-   el.style.opacity=(.72+.28*t).toFixed(3);
+   el.style.opacity=(.78+.22*t).toFixed(3);
    el.style.fontWeight=String(Math.round(lerp(600,750,t)));
    if(reduced()){el.style.transform='none'}
    else{
-    const grow=lerp(.96,1.06,t);
+    const grow=lerp(.97,1.05,t);
     el.style.transform='scale('+(grow*(1+.06*t*f)).toFixed(3)+','
      +(grow*(1-.04*t*f)).toFixed(3)+') skewX('
      +(-3.5*t*f).toFixed(2)+'deg)';
    }
    const svg=el.querySelector('svg');
-   if(svg)svg.style.strokeWidth=lerp(1.7,2.35,t).toFixed(2);
+   if(svg)svg.style.strokeWidth=lerp(1.8,2.4,t).toFixed(2);
    (letterPos[i]||[]).forEach(L=>{
     if(reduced()){L.el.style.transform='none';return}
     const dd=(vert?L.y+S.destY:L.x+S.destX)-S.x,u=Math.abs(dd)/half;
@@ -319,13 +321,11 @@
   const vn=clamp(S.vel/900,-1,1);
   bub.style.setProperty('--lens-sheenx',(50+vn*28)+'%');
   bub.style.setProperty('--lens-sheena',
-   (.05+f*.34+Math.abs(vn)*.10).toFixed(3));
-  bub.style.setProperty('--lens-rim',(.16+f*.62).toFixed(3));
-  bub.style.setProperty('--lens-rimt',(.16+f*.72).toFixed(3));
-  bub.style.setProperty('--lens-rimsoft',(.03+f*.16).toFixed(3));
+   (.04+f*.34+Math.abs(vn)*.10).toFixed(3));
+  bub.style.setProperty('--lens-rim',(.10+f*.66).toFixed(3));
   bub.style.setProperty('--lens-rimc',(f*.26).toFixed(3));
   bub.style.setProperty('--lens-fringe',f.toFixed(3));
-  bub.style.setProperty('--lens-shadow',(.34+f*.28).toFixed(3));
+  bub.style.setProperty('--lens-shadow',(.22+f*.40).toFixed(3));
   /* assentada é pílula escura opaca; arrastando vira vidro transparente */
   bub.style.setProperty('--lens-bga',
    lerp(.98,LENS.glassTintAlpha,f).toFixed(3));

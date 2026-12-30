@@ -251,13 +251,23 @@
   if(!tb||!ind)return;
   const b=tb.querySelector('.navbtn.on')||navBtns()[0];
   if(!b||!b.offsetWidth||!b.offsetHeight)return;
-  /* só transform: animar left/width/top/height forçava layout a cada
-     quadro e a transição travava em Normal/Frost (backdrop repintando) */
-  ind.style.left='';ind.style.width='';ind.style.top='';ind.style.height='';
-  if(innerWidth>760)
-   ind.style.transform='translateY('+b.offsetTop+'px) scaleY('+(b.offsetHeight/48)+')';
-  else
-   ind.style.transform='translateX('+b.offsetLeft+'px) scaleX('+(b.offsetWidth/64)+')';
+  /* Barra Apple: o indicador preenche o segmento em baixo-relevo.
+     Largura e altura são medidas uma vez por troca; o movimento
+     continua só com transform, porque animar left/width/top/height
+     forçava layout a cada quadro e travava Normal/Frost. */
+  if(innerWidth>760){
+   const w=b.offsetWidth*.98,h=b.offsetHeight*.98;
+   ind.style.left='';ind.style.top='0px';
+   ind.style.width=w+'px';ind.style.height=h+'px';
+   ind.style.transform='translate('+(b.offsetLeft+(b.offsetWidth-w)/2)
+    +'px,'+(b.offsetTop+(b.offsetHeight-h)/2)+'px)';
+  }else{
+   const w=b.offsetWidth*.98,h=tb.clientHeight*.92;
+   ind.style.left='';ind.style.top='0px';
+   ind.style.width=w+'px';ind.style.height=h+'px';
+   ind.style.transform='translate('+(b.offsetLeft+(b.offsetWidth-w)/2)
+    +'px,' +((tb.clientHeight-h)/2)+'px)';
+  }
  }
  function reflect(name){
   curNav=name;
@@ -339,15 +349,22 @@
    const near=nearest(e.clientX,e.clientY);if(!near)return;
    if(near!==nearCur){nearCur=near;
     navBtns().forEach(b=>b.classList.toggle('on',b===near.b))}
-   const last=geom[geom.length-1];
-   if(innerWidth>760){const h=near.h;
-    const maxTop=last.top+last.h-h;
-    const top=Math.max(near.top,Math.min(maxTop,e.clientY-geom.tr.top-h/2));
-    ind.style.transform='translateY('+top+'px) scaleY('+(h/48)+')'}
-   else{const w=near.w;
-    const maxLeft=last.left+last.w-w;
-    const left=Math.max(6,Math.min(maxLeft,e.clientX-geom.tr.left-w/2));
-    ind.style.transform='translateX('+left+'px) scaleX('+(w/64)+') scaleY(1.08)'}
+   const first=geom[0],last=geom[geom.length-1];
+   if(innerWidth>760){
+    const w=near.w*.98,h=near.h*.98;
+    ind.style.width=w+'px';ind.style.height=h+'px';
+    const minTop=first.top+(first.h-h)/2;
+    const maxTop=last.top+(last.h-h)/2;
+    const top=Math.max(minTop,Math.min(maxTop,e.clientY-geom.tr.top-h/2));
+    ind.style.transform='translate('+(near.left+(near.w-w)/2)+'px,'+top+'px)'}
+   else{
+    const w=near.w*.98,h=tb.clientHeight*.92;
+    ind.style.width=w+'px';ind.style.height=h+'px';
+    const minLeft=first.left+(first.w-w)/2;
+    const maxLeft=last.left+(last.w-w)/2;
+    const left=Math.max(minLeft,Math.min(maxLeft,e.clientX-geom.tr.left-w/2));
+    ind.style.transform='translate('+left+'px,'
+     +((tb.clientHeight-h)/2)+'px)'}
   });
   const end=e=>{
    if(pid!==e.pointerId)return;pid=null;tb.classList.remove('dragging');

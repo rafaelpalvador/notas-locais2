@@ -2672,31 +2672,43 @@ body.edetails-open :is(#ft,#fab){display:none!important}
 }
 
 /* >>> web/styles/14-nav-lens.css */
-/* ===== Navegação: Normal/Frost anteriores, lente só no Liquid =====
-   Protótipo aprovado em 27/12/2026, cores v3 sem vermelho.
-   Normal e Frost usam o indicador deslizante anterior (.nav-ind).
-   No Liquid, assentada fica a pílula escura com a cor quente do tema;
-   arrastando nasce a bolha transparente centrada na barra, com uma
-   cópia só dos destinos, itens reais mascarados, refração SDF de
-   cápsula e aberração ouro/azul só no aro. Criar fica fora da lente. */
+/* ===== Barra Apple aprovada em 30/12/2026 =====
+   Uma só barra: cápsula cinza translúcida de 54px, criar circular
+   de 50px separado, selecionada assentada como pílula escura em
+   baixo-relevo preenchendo o segmento, ativo em ouro e vizinhos
+   brancos no Ink, equivalente quente no Papel, sem vermelho.
+   Normal e Frost só deslizam o indicador do segmento, sem lente.
+   No Liquid, arrastando nasce a bolha transparente maior que a
+   barra, com uma cópia só dos destinos, itens reais mascarados,
+   refração SDF de cápsula e aberração ouro/azul só no aro. */
 #tbr{
- --lens-idle:237,230,214;
+ --lens-idle:255,255,255;
  --lens-active:232,179,75;
- --lens-bg1:24,24,24;--lens-bg2:5,5,5;--lens-bg3:0,0,0;
+ --lens-bg1:16,16,16;--lens-bg2:4,4,4;--lens-bg3:0,0,0;
  --lens-rim-warm:232,179,75;--lens-rim-cool:126,172,232;
+ --nav-idle:rgba(255,255,255,.94);
+ --nav-create-bg:rgba(58,58,60,.82);--nav-create-ink:#fff;
+ --nav-create-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 34px rgba(0,0,0,.60);
+ --ac:rgb(var(--lens-active));
 }
 /* Papel sem vermelho na navegação, nos três modos: escala ouro,
    âmbar e bronze dourado combinando com branco e com preto. */
 html[data-mtheme=papel][data-mmode=light] #tbr{
- --ac:#8a6214;--acs:#f3e5c8;--gold:#8a6214;--on-ac:#fffaf0;
+ --acs:#f3e5c8;--gold:#8a6214;--on-ac:#fffaf0;
  --lens-idle:228,207,168;--lens-active:232,184,75;
- --lens-bg1:46,40,28;--lens-bg2:32,28,20;--lens-bg3:23,20,14;
- --lens-rim-warm:232,184,75;--lens-rim-cool:110,150,190}
+ --lens-bg1:43,37,27;--lens-bg2:30,26,19;--lens-bg3:22,19,13;
+ --lens-rim-warm:232,184,75;--lens-rim-cool:126,158,196;
+ --nav-idle:#4a4438;
+ --nav-create-bg:rgba(255,252,246,.78);--nav-create-ink:#4a4438;
+ --nav-create-shadow:inset 0 1px 0 #fff,0 14px 34px rgba(90,69,20,.17)}
 html[data-mtheme=papel][data-mmode=dark] #tbr{
- --ac:#d9a84e;--acs:#3a2d16;--gold:#d9a84e;--on-ac:#211806;
+ --acs:#3a2d16;--gold:#d9a84e;--on-ac:#211806;
  --lens-idle:228,207,168;--lens-active:232,184,75;
- --lens-bg1:46,40,28;--lens-bg2:32,28,20;--lens-bg3:23,20,14;
- --lens-rim-warm:232,184,75;--lens-rim-cool:110,150,190}
+ --lens-bg1:43,37,27;--lens-bg2:30,26,19;--lens-bg3:22,19,13;
+ --lens-rim-warm:232,184,75;--lens-rim-cool:126,158,196;
+ --nav-idle:rgba(255,250,240,.94);
+ --nav-create-bg:rgba(66,58,46,.82);--nav-create-ink:#fffaf0;
+ --nav-create-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 14px 34px rgba(0,0,0,.55)}
 html[data-mtheme=roxo] #tbr{
  --lens-idle:226,218,246;--lens-active:216,198,255;
  --lens-bg1:43,34,66;--lens-bg2:29,22,48;--lens-bg3:18,13,34;
@@ -2710,48 +2722,87 @@ html[data-mtheme=salvia] #tbr{
  --lens-bg1:38,50,32;--lens-bg2:26,36,22;--lens-bg3:16,23,14;
  --lens-rim-warm:205,230,165;--lens-rim-cool:126,190,190}
 html[data-mtheme=ink] #tbr{
- --lens-idle:237,230,214;--lens-active:232,179,75;
- --lens-bg1:24,24,24;--lens-bg2:5,5,5;--lens-bg3:0,0,0;
+ --lens-idle:255,255,255;--lens-active:232,179,75;
+ --lens-bg1:16,16,16;--lens-bg2:4,4,4;--lens-bg3:0,0,0;
  --lens-rim-warm:232,179,75;--lens-rim-cool:126,172,232}
+html[data-mmode=light] #tbr{
+ --nav-idle:#4a4438;
+ --nav-create-bg:rgba(255,252,246,.78);--nav-create-ink:#4a4438;
+ --nav-create-shadow:inset 0 1px 0 #fff,0 14px 34px rgba(90,69,20,.17)}
+html[data-mtheme=papel][data-mmode=dark] #tbr{--nav-idle:rgba(255,250,240,.94)}
+
+/* Cápsula e coluna por modo. Normal opaco, Frost fosco translúcido,
+   Liquid cinza translúcido. Ink e Papel seguem os valores exatos do
+   protótipo; os outros temas usam o mesmo cinza, com a cor ativa da
+   família no segmento escuro. */
+html[data-mmode=dark] #tbr{
+ --nav-bar-bg:#2c2c2e;--nav-bar-edge:rgba(255,255,255,.10);
+ --nav-bar-blur:none;--nav-bar-shadow:0 16px 38px rgba(0,0,0,.67)}
+html[data-mmode=light] #tbr{
+ --nav-bar-bg:#e9e2d4;--nav-bar-edge:rgba(74,68,56,.14);
+ --nav-bar-blur:none;--nav-bar-shadow:0 16px 38px rgba(90,69,20,.17)}
+html[data-mmode=dark][data-mglass=frost] #tbr{
+ --nav-bar-bg:rgba(72,72,74,.48);--nav-bar-edge:rgba(255,255,255,.18);
+ --nav-bar-blur:blur(22px) saturate(135%);
+ --nav-bar-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 16px 38px rgba(0,0,0,.67)}
+html[data-mmode=light][data-mglass=frost] #tbr{
+ --nav-bar-bg:rgba(255,252,246,.55);--nav-bar-edge:rgba(255,255,255,.70);
+ --nav-bar-blur:blur(22px) saturate(120%);
+ --nav-bar-shadow:inset 0 1px 0 #fff,0 16px 38px rgba(90,69,20,.17)}
+html[data-mmode=dark][data-mglass=liquid] #tbr{
+ --nav-bar-bg:rgba(58,58,60,.66);--nav-bar-edge:rgba(255,255,255,.16);
+ --nav-bar-blur:blur(20px) saturate(130%);
+ --nav-bar-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 18px 42px rgba(0,0,0,.67)}
+html[data-mmode=light][data-mglass=liquid] #tbr{
+ --nav-bar-bg:rgba(244,238,228,.62);--nav-bar-edge:rgba(255,255,255,.72);
+ --nav-bar-blur:blur(20px) saturate(120%);
+ --nav-bar-shadow:inset 0 1px 0 #fff,0 18px 42px rgba(90,69,20,.17)}
+html[data-mtheme=papel][data-mmode=dark][data-mglass=normal] #tbr{
+ --nav-bar-bg:#2e2a24;--nav-bar-edge:rgba(255,250,240,.12)}
+html[data-mtheme=papel][data-mmode=dark][data-mglass=frost] #tbr{
+ --nav-bar-bg:rgba(72,64,54,.48)}
+html[data-mtheme=papel][data-mmode=dark][data-mglass=liquid] #tbr{
+ --nav-bar-bg:rgba(58,52,44,.66)}
 
 /* A bolha só existe visualmente no Liquid com o motor pronto.
-   Sem motor, ou em Normal/Frost, quem aparece é o indicador anterior. */
+   Sem motor, ou em Normal/Frost, quem aparece é o indicador do
+   segmento, com a mesma pílula escura em baixo-relevo. */
 .navlens-bubble{display:none}
 body.navlens-on #tbr .nav-ind{display:none!important}
 body.navlens-on #tbr{overflow:visible}
-body.navlens-on #tbr .navbtn{position:relative;z-index:1}
+body.dlay.navlens-on #tbr{overflow-y:auto;overflow-x:hidden}
+body.navlens-on #tbr .navbtn{position:relative;z-index:2}
 body.navlens-on #tbr #mcreate-btn{position:relative;z-index:5}
-body.navlens-on #tbr .navbtn:focus-visible{outline:none}
-#tbr .navbtn:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-body.navlens-on #tbr .navbtn:focus-visible{outline:none}
+#tbr .navbtn:focus-visible,#tbr #mcreate-btn:focus-visible{
+ outline:2px solid rgb(var(--lens-active));outline-offset:-3px}
 
 .navlens-bubble{
  position:absolute;top:0;left:0;z-index:3;border-radius:999px;overflow:hidden;
  pointer-events:none;will-change:transform,width,height;
- border:1px solid rgba(255,255,255,var(--lens-rim,.16));
+ border:1px solid rgba(255,255,255,var(--lens-rim,.10));
  background:linear-gradient(180deg,
   rgba(var(--lens-bg1),var(--lens-bga,.98)),
-  rgba(var(--lens-bg2),var(--lens-bgb,.99)) 58%,
+  rgba(var(--lens-bg2),var(--lens-bgb,.99)) 60%,
   rgba(var(--lens-bg3),var(--lens-bgb,.99)));
  box-shadow:
-  inset 0 1.5px 1.5px rgba(255,255,255,var(--lens-rimt,.16)),
-  inset 0 -8px 16px rgba(255,255,255,var(--lens-rimsoft,.03)),
+  inset 0 3px 7px rgba(0,0,0,.85),
+  inset 0 -1px 0 rgba(255,255,255,.16),
   inset 7px 0 14px rgba(var(--lens-rim-warm),var(--lens-rimc,0)),
   inset -7px 0 14px rgba(var(--lens-rim-cool),var(--lens-rimc,0)),
-  0 12px 30px rgba(0,0,0,var(--lens-shadow,.34));
+  0 10px 26px rgba(0,0,0,var(--lens-shadow,.22));
 }
 body.navlens-on .navlens-bubble{display:block}
 body.dlay .navlens-bubble{border-radius:17px}
 #tbr.navlens-focus .navlens-bubble{
  outline:2px solid rgb(var(--lens-active));outline-offset:2px}
-/* Franja espectral fina do vídeo: só no aro e só arrastando. */
+/* Franja espectral fina: só no aro e só arrastando. */
 .navlens-bubble::after{
  content:"";position:absolute;inset:0;border-radius:inherit;
  pointer-events:none;opacity:var(--lens-fringe,0);
  box-shadow:
   inset 2px 0 2px rgba(var(--lens-rim-warm),.60),
   inset -2px 0 2px rgba(var(--lens-rim-cool),.45),
-  inset 0 2px 2px rgba(255,248,235,.30),
+  inset 0 2px 2px rgba(255,248,235,.28),
   inset 0 -2px 2px rgba(var(--lens-rim-warm),.38)}
 .navlens-wrap{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
 .navlens-clone{
@@ -2765,130 +2816,170 @@ body.dlay .navlens-bubble{border-radius:17px}
  will-change:transform,color,opacity}
 .navlens-item svg{
  width:22px;height:22px;flex:none;fill:none;stroke:currentColor;
- stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .navlens-item .navlens-lab{overflow:visible;white-space:nowrap}
 .navlens-ch{display:inline-block;will-change:transform}
 .navlens-sheen{
  position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:1;
  background:radial-gradient(ellipse 74% 42% at var(--lens-sheenx,50%) -8%,
-  rgba(255,255,255,var(--lens-sheena,.10)),rgba(255,255,255,0) 70%)}
+  rgba(255,255,255,var(--lens-sheena,.04)),rgba(255,255,255,0) 70%)}
 
-/* ---------- mobile ---------- */
+/* Indicador Normal/Frost: mesma pílula escura em baixo-relevo da
+   lente assentada, preenchendo o segmento. A largura e a altura são
+   medidas uma vez por troca em 14-mobile-redesign.js; o movimento
+   continua só com transform, para a transição não travar. */
+html[data-mglass] body.mlay #tbr .nav-ind,
+html[data-mglass] body.dlay #tbr .nav-ind{
+ background:linear-gradient(180deg,
+  rgba(var(--lens-bg1),.98),
+  rgba(var(--lens-bg2),.99) 60%,
+  rgba(var(--lens-bg3),.99));
+ border:1px solid rgba(255,255,255,.10);
+ box-shadow:inset 0 3px 7px rgba(0,0,0,.85),
+  inset 0 -1px 0 rgba(255,255,255,.16),
+  0 10px 26px rgba(0,0,0,.22)}
+
+/* ---------- mobile: cápsula de 54px e criar circular de 50px ---------- */
 @media(max-width:760px){
  /* transição da barra flutuante iOS: encolhe rolando, volta parando */
- body.mlay #tbr{transition:height .38s cubic-bezier(.25,.9,.25,1)}
- body.mlay #tbr #mcreate-btn{transition:transform .38s cubic-bezier(.25,.9,.25,1)}
- body.mlay #tbr .mnavlab{transition:opacity .25s,transform .25s}
- body.mlay.nav-mini #tbr{height:54px!important;max-height:54px!important}
- html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{transform:scale(.83)}
- html[data-mglass=normal] body.mlay.nav-mini #tbr #mcreate-btn,
- html[data-mglass=frost] body.mlay.nav-mini #tbr #mcreate-btn{transform:scale(.92)}
- body.mlay.nav-mini #tbr .mnavlab{opacity:0;transform:translateY(3px)}
- body.mlay.nav-mini .navlens-item .navlens-lab{opacity:0}
+ body.mlay #tbr{transition:height .45s cubic-bezier(.25,.9,.25,1)}
+ body.mlay #tbr #mcreate-btn{transition:transform .45s cubic-bezier(.25,.9,.25,1)}
+ body.mlay #tbr .mnavlab{transition:opacity .3s,transform .3s,max-height .3s}
+ body.mlay.nav-mini #tbr{height:44px!important;max-height:44px!important}
+ html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{transform:scale(.84)}
+ body.mlay.nav-mini #tbr .mnavlab{
+  opacity:0;transform:translateY(3px);max-height:0;overflow:hidden}
+ body.mlay.nav-mini .navlens-item .navlens-lab{
+  opacity:0;max-height:0;overflow:hidden}
 
- /* Liquid: barra de 68px, criar de 58px fora da lente, destinos com
-    respiro de 3px, como no protótipo aprovado. */
- html[data-mglass=liquid] body.mlay:not([data-v=n]) #tbr,
- html[data-mglass=liquid] body.mlay:is(.mhome,.msrch,.mlib,.mset) #tbr{
-  height:68px;max-height:68px;padding:5px;gap:10px;
-  background:color-mix(in srgb,var(--sf) 62%,transparent)!important;
-  -webkit-backdrop-filter:blur(20px) saturate(125%)!important;
-  backdrop-filter:blur(20px) saturate(125%)!important;
-  border:1px solid color-mix(in srgb,var(--ink) 15%,transparent)!important;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.35),
-   0 18px 42px rgba(0,0,0,.28)!important}
- html[data-mtheme=ink][data-mglass=liquid] body.mlay #tbr{
-  background:rgba(18,18,18,.72)!important;
-  border-color:rgba(242,240,234,.15)!important;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.24),
-   0 18px 42px rgba(0,0,0,.67)!important}
- html[data-mtheme=papel][data-mmode=light][data-mglass=liquid] body.mlay #tbr{
-  background:rgba(255,243,220,.62)!important;
-  border-color:rgba(154,109,24,.30)!important;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.85),
-   0 18px 42px rgba(90,69,20,.17)!important}
- html[data-mglass=liquid] body.mlay #tbr::before{display:none!important}
- html[data-mglass=liquid] body.mlay #tbr .navbtn{
-  margin-right:-7px;padding:4px 1px;gap:3px}
- html[data-mglass=liquid] body.mlay #tbr .navbtn[data-nav=ajustes]{margin-right:0}
- html[data-mglass=liquid] body.mlay #tbr .navbtn svg{width:21px;height:21px}
- html[data-mglass=liquid] body.mlay #tbr .navbtn.on{color:rgb(var(--lens-active))}
- html[data-mtheme=papel][data-mmode=light][data-mglass=liquid]
-  body.mlay #tbr .navbtn.on{color:#8a6214}
- html[data-mglass=liquid] body.mlay #tbr #mcreate-btn{
-  width:58px;height:58px!important}
- html[data-mtheme=papel][data-mglass=liquid] body.mlay #tbr #mcreate-btn{
-  background:#9a6d18;color:#fffaf0;
-  box-shadow:0 14px 34px rgba(154,109,24,.25)}
- body.mlay.nav-mini #tbr{height:54px!important;max-height:54px!important}
- html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{transform:scale(.86)}
+ /* O DOM tem o criar dentro de #tbr. O contentor fica transparente
+    e a cápsula é o pseudo-elemento atrás dos cinco destinos, com o
+    criar circular separado por 10px, como no protótipo. Em Ajustes
+    o criar some e a cápsula ocupa a largura inteira. */
+ body.mlay:not([data-v=n]) #tbr,
+ body.mlay:is(.mhome,.msrch,.mlib,.mset) #tbr{
+  left:12px;right:12px;
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  height:54px;max-height:54px;padding:3px;gap:2px;
+  border-radius:999px;border:0!important;
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:none!important;overflow:visible}
+ html[data-mglass] body.mlay #tbr::before{
+  content:"";position:absolute;left:0;top:0;right:auto;bottom:0;z-index:0;
+  height:auto;box-sizing:border-box;opacity:1;mix-blend-mode:normal;
+  width:calc(100% - 60px);border-radius:999px;pointer-events:none;
+  background:var(--nav-bar-bg);
+  border:1px solid var(--nav-bar-edge);
+  -webkit-backdrop-filter:var(--nav-bar-blur);
+  backdrop-filter:var(--nav-bar-blur);
+  box-shadow:var(--nav-bar-shadow)}
+ html[data-mglass] body.mlay.mset #tbr::before{width:100%}
+ html[data-mglass] body.mlay #tbr .nav-ind{
+  top:0;bottom:auto;left:0;width:64px;height:48px;z-index:1;
+  border-radius:999px;transform-origin:0 50%}
+ html[data-mtheme] body.mlay #tbr .navbtn{
+  z-index:2;margin-right:0;padding:3px 0;gap:2px;min-height:44px;
+  color:var(--nav-idle);font-size:9.5px;font-weight:600}
+ html[data-mtheme] body.mlay #tbr .navbtn svg{width:19px;height:19px;stroke-width:1.9}
+ html[data-mtheme] body.mlay #tbr .navbtn.on{color:rgb(var(--lens-active));font-weight:700}
+ body.mlay #tbr .mnavlab{max-height:14px}
+ html[data-mtheme] body.mlay #tbr #mcreate-btn{
+  z-index:5;flex:0 0 50px!important;width:50px;height:50px!important;
+  margin-left:8px;align-self:center;border-radius:50%!important;
+  background:var(--nav-create-bg);color:var(--nav-create-ink);
+  box-shadow:var(--nav-create-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(120%);
+  backdrop-filter:blur(18px) saturate(120%)}
+ html[data-mglass=normal] body.mlay #tbr #mcreate-btn{
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+ html[data-mmode=dark][data-mglass=normal] body.mlay #tbr #mcreate-btn{
+  background:#3a3a3c}
+ html[data-mmode=light][data-mglass=normal] body.mlay #tbr #mcreate-btn{
+  background:#fffcf6}
+ body.mlay #tbr #mcreate-btn svg{width:25px;height:25px}
+ body.mlay #tbr #mcreate-btn .ring{
+  border-radius:50%!important;border-color:rgb(var(--lens-active))}
 
- .navlens-clone{flex-direction:row;gap:3px}
- .navlens-item{flex-direction:column;gap:3px;padding:4px 1px;
-  font-size:10.5px}
- .navlens-item svg{width:21px;height:21px}
+ .navlens-clone{flex-direction:row;gap:2px}
+ .navlens-item{flex-direction:column;gap:2px;padding:3px 0;
+  font-size:9.5px;font-weight:600}
+ .navlens-item svg{width:19px;height:19px}
 }
 @media(max-width:400px){
- html[data-mglass=liquid] body.mlay #tbr{height:68px;max-height:68px}
- html[data-mglass=liquid] body.mlay #tbr #mcreate-btn{
-  width:58px;height:58px!important}
- body.mlay.nav-mini #tbr{height:54px!important;max-height:54px!important}
- html[data-mglass] body.mlay.nav-mini #tbr #mcreate-btn{transform:scale(.86)}
+ body.mlay:not([data-v=n]) #tbr,
+ body.mlay:is(.mhome,.msrch,.mlib,.mset) #tbr{
+  left:12px;right:12px;height:54px;max-height:54px}
+ body.mlay #tbr #mcreate-btn{width:50px;height:50px!important}
+ body.mlay.nav-mini #tbr{height:44px!important;max-height:44px!important}
 }
 @media(max-width:340px){
- .navlens-item{font-size:9.5px}
- .navlens-item svg{width:20px;height:20px}
+ body.mlay #tbr .navbtn{font-size:9px}
+ body.mlay #tbr .navbtn svg{width:18px;height:18px}
+ .navlens-item{font-size:9px}
+ .navlens-item svg{width:18px;height:18px}
 }
 
-/* ---------- desktop: mesma lente, eixo vertical ---------- */
+/* ---------- desktop: mesma linguagem, eixo vertical ---------- */
 @media(min-width:761px){
  .navlens-clone{flex-direction:column;gap:4px}
  body.dlay .navlens-item{
   justify-content:flex-start;gap:13px;padding:0 17px;font-size:14px}
  body.dlay .navlens-item svg{width:22px;height:22px}
 
- /* Liquid: coluna de 254px, destinos de 53px, criar de 49px,
-    como no protótipo aprovado. Normal/Frost ficam nos 280/48/52. */
- html[data-mglass=liquid] body.dlay{--dnavw:254px}
- html[data-mglass=liquid] body.dlay #tbr{
-  padding:24px 15px;
-  background:color-mix(in srgb,var(--sf) 55%,transparent);
-  -webkit-backdrop-filter:blur(20px) saturate(125%);
-  backdrop-filter:blur(20px) saturate(125%)}
- html[data-mtheme=ink][data-mglass=liquid] body.dlay #tbr{
-  background:rgba(18,18,18,.72)}
- html[data-mtheme=papel][data-mmode=light][data-mglass=liquid] body.dlay #tbr{
-  background:rgba(255,243,220,.62)}
- html[data-mglass=liquid] body.dlay .navbrand{padding:0 10px 20px}
- html[data-mglass=liquid] body.dlay .navbrand b{font-size:22px}
- html[data-mglass=liquid] body.dlay #tbr .navbtn{
-  min-height:53px;padding:0 17px;border-radius:17px;gap:13px;
-  font-size:14px}
- html[data-mglass=liquid] body.dlay #tbr .navbtn.on{
-  color:rgb(var(--lens-active))}
- html[data-mtheme=papel][data-mmode=light][data-mglass=liquid]
-  body.dlay #tbr .navbtn.on{color:#8a6214}
- html[data-mglass=liquid] body.dlay #tbr #mcreate-btn{
-  min-height:49px;margin-top:16px;border-radius:17px;font-size:14px}
- html[data-mtheme=papel][data-mglass=liquid] body.dlay #tbr #mcreate-btn{
-  background:#9a6d18;color:#fffaf0;
-  box-shadow:0 14px 34px rgba(154,109,24,.25)}
+ /* Coluna equivalente nos três modos: 254px, destinos de 53px,
+    criar de 49px, selecionada escura em baixo-relevo preenchendo
+    o segmento, ativo na cor quente do tema e vizinhos legíveis. */
+ body.dlay{--dnavw:254px}
+ html[data-mglass] body.dlay #tbr{
+  padding:24px 5px 24px 15px;overflow-y:auto;overflow-x:hidden;
+  scrollbar-gutter:stable;
+  background:var(--nav-bar-bg);
+  -webkit-backdrop-filter:var(--nav-bar-blur);
+  backdrop-filter:var(--nav-bar-blur);
+  border-right:1px solid var(--nav-bar-edge);
+  box-shadow:var(--nav-bar-shadow)}
+ body.dlay .navbrand{padding:0 10px 20px}
+ body.dlay .navbrand b{font-size:22px}
+ body.dlay .navbrand b span{color:rgb(var(--lens-active))}
+ html[data-mglass] body.dlay #tbr .nav-ind{
+  left:0;right:auto;top:0;width:64px;height:48px;z-index:1;
+  border-radius:17px;transform-origin:0 0}
+ html[data-mtheme] body.dlay #tbr .navbtn{
+  z-index:2;min-height:53px;padding:0 17px;border-radius:17px;gap:13px;
+  color:var(--nav-idle);font-size:14px;font-weight:600}
+ html[data-mtheme] body.dlay #tbr .navbtn:hover{color:rgb(var(--lens-active))}
+ html[data-mtheme] body.dlay #tbr .navbtn.on{
+  color:rgb(var(--lens-active));font-weight:700}
+ html[data-mtheme] body.dlay #tbr #mcreate-btn{
+  z-index:5;min-height:49px;margin-top:16px;border-radius:17px;
+  background:var(--nav-create-bg);color:var(--nav-create-ink);
+  font-size:14px;font-weight:700;box-shadow:var(--nav-create-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(120%);
+  backdrop-filter:blur(18px) saturate(120%)}
+ html[data-mglass=normal] body.dlay #tbr #mcreate-btn{
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+ html[data-mmode=dark][data-mglass=normal] body.dlay #tbr #mcreate-btn{
+  background:#3a3a3c}
+ html[data-mmode=light][data-mglass=normal] body.dlay #tbr #mcreate-btn{
+  background:#fffcf6}
+ body.dlay #tbr #mcreate-btn .ring{
+  border-radius:17px;border-color:rgb(var(--lens-active))}
 }
 @media(min-width:761px) and (max-width:1100px){
- html[data-mglass=liquid] body.dlay{--dnavw:232px}
+ body.dlay{--dnavw:232px}
 }
 
 @media(prefers-reduced-transparency:reduce){
  .navlens-bubble{--lens-bga:1!important;--lens-bgb:1!important}
- html[data-mglass=liquid] body.mlay #tbr,
- html[data-mglass=liquid] body.dlay #tbr{
+ body.mlay #tbr::before,body.dlay #tbr,
+ body.mlay #tbr #mcreate-btn,body.dlay #tbr #mcreate-btn{
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
- html[data-mmode=dark][data-mglass=liquid] body.mlay #tbr,
- html[data-mmode=dark][data-mglass=liquid] body.dlay #tbr{
-  background:#161616!important}
- html[data-mmode=light][data-mglass=liquid] body.mlay #tbr,
- html[data-mmode=light][data-mglass=liquid] body.dlay #tbr{
-  background:#fff!important}
+ html[data-mtheme][data-mmode=dark] #tbr{
+  --nav-bar-bg:#2c2c2e;--nav-create-bg:#3a3a3c}
+ html[data-mtheme][data-mmode=light] #tbr{
+  --nav-bar-bg:#e9e2d4;--nav-create-bg:#fffcf6}
+ html[data-mtheme=papel][data-mmode=dark] #tbr{--nav-bar-bg:#2e2a24}
 }
 @media(prefers-reduced-motion:reduce){
  .navlens-bubble,.navlens-clone,.navlens-item,.navlens-ch{will-change:auto}
@@ -8860,13 +8951,23 @@ boot();
   if(!tb||!ind)return;
   const b=tb.querySelector('.navbtn.on')||navBtns()[0];
   if(!b||!b.offsetWidth||!b.offsetHeight)return;
-  /* só transform: animar left/width/top/height forçava layout a cada
-     quadro e a transição travava em Normal/Frost (backdrop repintando) */
-  ind.style.left='';ind.style.width='';ind.style.top='';ind.style.height='';
-  if(innerWidth>760)
-   ind.style.transform='translateY('+b.offsetTop+'px) scaleY('+(b.offsetHeight/48)+')';
-  else
-   ind.style.transform='translateX('+b.offsetLeft+'px) scaleX('+(b.offsetWidth/64)+')';
+  /* Barra Apple: o indicador preenche o segmento em baixo-relevo.
+     Largura e altura são medidas uma vez por troca; o movimento
+     continua só com transform, porque animar left/width/top/height
+     forçava layout a cada quadro e travava Normal/Frost. */
+  if(innerWidth>760){
+   const w=b.offsetWidth*.98,h=b.offsetHeight*.98;
+   ind.style.left='';ind.style.top='0px';
+   ind.style.width=w+'px';ind.style.height=h+'px';
+   ind.style.transform='translate('+(b.offsetLeft+(b.offsetWidth-w)/2)
+    +'px,'+(b.offsetTop+(b.offsetHeight-h)/2)+'px)';
+  }else{
+   const w=b.offsetWidth*.98,h=tb.clientHeight*.92;
+   ind.style.left='';ind.style.top='0px';
+   ind.style.width=w+'px';ind.style.height=h+'px';
+   ind.style.transform='translate('+(b.offsetLeft+(b.offsetWidth-w)/2)
+    +'px,' +((tb.clientHeight-h)/2)+'px)';
+  }
  }
  function reflect(name){
   curNav=name;
@@ -8948,15 +9049,22 @@ boot();
    const near=nearest(e.clientX,e.clientY);if(!near)return;
    if(near!==nearCur){nearCur=near;
     navBtns().forEach(b=>b.classList.toggle('on',b===near.b))}
-   const last=geom[geom.length-1];
-   if(innerWidth>760){const h=near.h;
-    const maxTop=last.top+last.h-h;
-    const top=Math.max(near.top,Math.min(maxTop,e.clientY-geom.tr.top-h/2));
-    ind.style.transform='translateY('+top+'px) scaleY('+(h/48)+')'}
-   else{const w=near.w;
-    const maxLeft=last.left+last.w-w;
-    const left=Math.max(6,Math.min(maxLeft,e.clientX-geom.tr.left-w/2));
-    ind.style.transform='translateX('+left+'px) scaleX('+(w/64)+') scaleY(1.08)'}
+   const first=geom[0],last=geom[geom.length-1];
+   if(innerWidth>760){
+    const w=near.w*.98,h=near.h*.98;
+    ind.style.width=w+'px';ind.style.height=h+'px';
+    const minTop=first.top+(first.h-h)/2;
+    const maxTop=last.top+(last.h-h)/2;
+    const top=Math.max(minTop,Math.min(maxTop,e.clientY-geom.tr.top-h/2));
+    ind.style.transform='translate('+(near.left+(near.w-w)/2)+'px,'+top+'px)'}
+   else{
+    const w=near.w*.98,h=tb.clientHeight*.92;
+    ind.style.width=w+'px';ind.style.height=h+'px';
+    const minLeft=first.left+(first.w-w)/2;
+    const maxLeft=last.left+(last.w-w)/2;
+    const left=Math.max(minLeft,Math.min(maxLeft,e.clientX-geom.tr.left-w/2));
+    ind.style.transform='translate('+left+'px,'
+     +((tb.clientHeight-h)/2)+'px)'}
   });
   const end=e=>{
    if(pid!==e.pointerId)return;pid=null;tb.classList.remove('dragging');
@@ -11358,9 +11466,11 @@ try{
 })();
 
 /* >>> web/js/20-nav-lens.js */
-/* Navegação aprovada em 27/12/2026: Normal e Frost restaurados com o
-   indicador anterior; a lente vive só no Liquid Glass. Assentada fica
-   a pílula escura com a cor quente do tema. Encostando e arrastando,
+/* Barra Apple aprovada em 30/12/2026: cápsula cinza translúcida,
+   criar circular separado e selecionada assentada como pílula escura
+   em baixo-relevo preenchendo o segmento. Normal e Frost só deslizam
+   o indicador do segmento; a lente vive só no Liquid Glass.
+   Encostando e arrastando,
    sem clique prévio, nasce a bolha transparente centrada na barra,
    seguindo o dedo entre opções, ampliando e distorcendo as letras.
    Soltando, cai e assenta. Técnica do protótipo: uma cópia só dos
@@ -11384,15 +11494,15 @@ try{
  /* Parâmetros internos nomeados da lente, medidos no vídeo do iOS e
     no protótipo aprovado. Não são ajustes para o usuário. */
  const LENS={
-  settledAlong:1.10,settledAlongVert:1.04,
-  settledAcross:.90,settledAcrossVert:.98,
+  settledAlong:.98,settledAlongVert:.98,
+  settledAcross:.92,settledAcrossVert:.98,
   dragAlong:1.55,dragAlongVert:1.58,
   dragAcross:1.23,dragAcrossVert:1.04,
   lensScale:1.26,lensScaleVert:1.22,
   refractionStrength:37,refractionStrengthVert:30,
   rimWidth:14,chromaticAberration:.10,
   springStiffness:190,springDamping:19,
-  glassTintAlpha:.16,glassTintAlphaDeep:.09
+  glassTintAlpha:.14,glassTintAlphaDeep:.07
  };
 
  /* ---------- mapa SDF de cápsula e aberração por canais ---------- */
@@ -11604,7 +11714,7 @@ try{
    top=S.barH/2-h/2;
    const createVisible=createBtn
     &&getComputedStyle(createBtn).display!=='none';
-   const right=createVisible?createBtn.offsetLeft-7:S.barW-2;
+   const right=createVisible?createBtn.offsetLeft-10:S.barW-2;
    left=clamp(S.x-w/2,2,Math.max(2,right-w));
   }
   const bc=left+w/2,cc=top+h/2;
@@ -11639,7 +11749,7 @@ try{
 
   /* morph contínuo de cor, peso, escala e opacidade por distância ao
      centro da lente; segurando entre duas, as duas ficam na cor quente */
-  const idle=rgbVar('--lens-idle',[237,230,214]);
+  const idle=rgbVar('--lens-idle',[255,255,255]);
   const active=rgbVar('--lens-active',[232,179,75]);
   const half=Math.max(along/2,1);
   cloneItems.forEach((el,i)=>{
@@ -11649,17 +11759,17 @@ try{
    el.style.color='rgb('+Math.round(lerp(idle[0],active[0],t))+','
     +Math.round(lerp(idle[1],active[1],t))+','
     +Math.round(lerp(idle[2],active[2],t))+')';
-   el.style.opacity=(.72+.28*t).toFixed(3);
+   el.style.opacity=(.78+.22*t).toFixed(3);
    el.style.fontWeight=String(Math.round(lerp(600,750,t)));
    if(reduced()){el.style.transform='none'}
    else{
-    const grow=lerp(.96,1.06,t);
+    const grow=lerp(.97,1.05,t);
     el.style.transform='scale('+(grow*(1+.06*t*f)).toFixed(3)+','
      +(grow*(1-.04*t*f)).toFixed(3)+') skewX('
      +(-3.5*t*f).toFixed(2)+'deg)';
    }
    const svg=el.querySelector('svg');
-   if(svg)svg.style.strokeWidth=lerp(1.7,2.35,t).toFixed(2);
+   if(svg)svg.style.strokeWidth=lerp(1.8,2.4,t).toFixed(2);
    (letterPos[i]||[]).forEach(L=>{
     if(reduced()){L.el.style.transform='none';return}
     const dd=(vert?L.y+S.destY:L.x+S.destX)-S.x,u=Math.abs(dd)/half;
@@ -11679,13 +11789,11 @@ try{
   const vn=clamp(S.vel/900,-1,1);
   bub.style.setProperty('--lens-sheenx',(50+vn*28)+'%');
   bub.style.setProperty('--lens-sheena',
-   (.05+f*.34+Math.abs(vn)*.10).toFixed(3));
-  bub.style.setProperty('--lens-rim',(.16+f*.62).toFixed(3));
-  bub.style.setProperty('--lens-rimt',(.16+f*.72).toFixed(3));
-  bub.style.setProperty('--lens-rimsoft',(.03+f*.16).toFixed(3));
+   (.04+f*.34+Math.abs(vn)*.10).toFixed(3));
+  bub.style.setProperty('--lens-rim',(.10+f*.66).toFixed(3));
   bub.style.setProperty('--lens-rimc',(f*.26).toFixed(3));
   bub.style.setProperty('--lens-fringe',f.toFixed(3));
-  bub.style.setProperty('--lens-shadow',(.34+f*.28).toFixed(3));
+  bub.style.setProperty('--lens-shadow',(.22+f*.40).toFixed(3));
   /* assentada é pílula escura opaca; arrastando vira vidro transparente */
   bub.style.setProperty('--lens-bga',
    lerp(.98,LENS.glassTintAlpha,f).toFixed(3));
