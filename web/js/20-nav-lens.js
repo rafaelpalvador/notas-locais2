@@ -793,6 +793,7 @@
  new MutationObserver(()=>sync()).observe(document.body,
   {attributes:true,attributeFilter:['class']});
  addEventListener('resize',()=>{sync(true);if(active&&enabled()&&areaWidth()>32){makeMap();x=goal=current*size();draw(0)}});
+ if(window.ResizeObserver)new ResizeObserver(()=>sync()).observe(bar);
  requestAnimationFrame(()=>sync(true));
  window.__claudeLiquid={sync,select,state:()=>({current,down,x,v,goal,lift,area:areaWidth(),size:size()})};
 })();
